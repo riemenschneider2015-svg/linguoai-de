@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "linguoai"
-version = "2.2.2"
-description = "Robuste Video-Transkription, Uebersetzung und Sprachsynchronisation"
+version = "2.3.0"
+description = "Videos mit vorhandenen SRT-Untertiteln übersetzen und synchron vertonen"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "LinguoAI" }]
@@ -13,14 +13,12 @@ dependencies = [
     "deepl>=1.22,<2",
     "deep-translator>=1.11.4,<2",
     "edge-tts>=7.2,<8",
-    "faster-whisper>=1.1.0,<2",
     "gTTS>=2.5.4,<3",
-    "numpy>=1.26,<3",
-    "sherpa-onnx>=1.12.11,<2",
     "ttkbootstrap>=1.10,<2",
 ]
 
 [project.optional-dependencies]
+whisper = ["faster-whisper>=1.1.0,<2"]
 parakeet = ["sherpa-onnx>=1.12.11,<2", "numpy>=1.26,<3"]
 web = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "httpx>=0.27,<1", "python-multipart>=0.0.18,<1"]
 drive = ["google-api-python-client>=2.150,<3", "google-auth>=2.35,<3", "google-auth-oauthlib>=1.2,<2", "google-auth-httplib2>=0.2,<1", "httplib2>=0.22,<1"]
@@ -35,6 +33,7 @@ local = [
     "transformers>=5,<6",
 ]
 desktop = [
+    "google-genai>=2,<3",
     "accelerate>=1,<2",
     "sentencepiece>=0.2,<1",
     "torch>=2.6,<3",
@@ -50,6 +49,9 @@ colab = [
     "transformers>=5,<6",
 ]
 all = [
+    "faster-whisper>=1.1.0,<2",
+    "sherpa-onnx>=1.12.11,<2",
+    "numpy>=1.26,<3",
     "accelerate>=1,<2",
     "google-genai>=2,<3",
     "gradio>=5.49,<7",
@@ -59,6 +61,7 @@ all = [
     "ttkbootstrap>=1.10,<2",
 ]
 dev = [
+    "numpy>=1.26,<3",
     "beautifulsoup4>=4.13,<5",
     "build>=1.2,<2",
     "pytest>=8,<10",
@@ -80,7 +83,8 @@ include = ["linguoai*"]
 
 [tool.setuptools.data-files]
 "share/linguoai-web" = ["web.html"]
-"share/linguoai-web/assets" = ["assets/simple.css", "assets/web-app.css", "assets/web-app.js", "assets/favicon.svg", "assets/logo-mark.svg"]
+"share/linguoai-web/assets" = ["assets/simple.css", "assets/editorial.css", "assets/site.js", "assets/web-app.css", "assets/web-app.js", "assets/favicon.svg", "assets/logo-mark.svg"]
+"share/linguoai-web/assets/fonts" = ["assets/fonts/Manrope-Variable.woff2", "assets/fonts/Manrope-OFL.txt"]
 
 [tool.ruff]
 line-length = 100

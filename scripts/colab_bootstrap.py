@@ -1,4 +1,4 @@
-# @title LinguoAI 2.2.2 installieren und starten
+# @title LinguoAI 2.3.0 installieren und starten
 # Quelltext der einzigen Startzelle; Notebook mit build_notebook.py erzeugen.
 import importlib
 import os
@@ -13,7 +13,7 @@ from getpass import getpass
 from pathlib import Path
 
 PROJECT_SOURCE = "download_zip"  # @param ["download_zip", "upload_zip", "git"]
-SOURCE_ZIP_URL = "https://raw.githubusercontent.com/riemenschneider2015-svg/linguoai-de/main/downloads/LinguoAI-2.2.2-source.zip"  # @param {type:"string"}  # noqa: E501
+SOURCE_ZIP_URL = "https://raw.githubusercontent.com/riemenschneider2015-svg/linguoai-de/main/downloads/LinguoAI-2.3.0-source.zip"  # @param {type:"string"}  # noqa: E501
 GIT_URL = ""  # @param {type:"string"}
 GIT_REF = ""  # @param {type:"string"}
 SHARE_PROVIDER = "gradio"  # @param ["gradio", "cloudflare"]
@@ -21,6 +21,7 @@ CLOUDFLARE_TUNNEL_HOSTNAME = ""  # @param {type:"string"}
 MOUNT_GOOGLE_DRIVE = False  # @param {type:"boolean"}
 CACHE_MODELS_IN_DRIVE = False  # @param {type:"boolean"}
 INSTALL_PARAKEET = False  # @param {type:"boolean"}
+INSTALL_WHISPER = False  # @param {type:"boolean"}
 LOCAL_TTS_EXTRA = "none"  # @param ["none", "piper", "chatterbox"]
 MAX_SOURCE_BYTES = 500 * 1024**2
 
@@ -87,7 +88,7 @@ def safe_extract_zip(archive_path: Path, destination: Path) -> None:
 
 print("[2/5] LinguoAI-Quellcode laden")
 # Ein frischer Ordner schützt frühere Sitzungen und verhindert vermischte Versionen.
-project_area = Path(tempfile.mkdtemp(prefix="linguoai-2.2.2-", dir="/content"))
+project_area = Path(tempfile.mkdtemp(prefix="linguoai-2.3.0-", dir="/content"))
 archive_path = project_area / "project.zip"
 extraction = project_area / "source"
 if PROJECT_SOURCE == "git":
@@ -107,7 +108,7 @@ if PROJECT_SOURCE == "git":
 elif PROJECT_SOURCE == "download_zip":
     if not SOURCE_ZIP_URL.startswith("https://"):
         raise ValueError("SOURCE_ZIP_URL muss eine HTTPS-Adresse sein.")
-    request = urllib.request.Request(SOURCE_ZIP_URL, headers={"User-Agent": "LinguoAI-Colab/2.2.2"})
+    request = urllib.request.Request(SOURCE_ZIP_URL, headers={"User-Agent": "LinguoAI-Colab/2.3.0"})
     downloaded = 0
     with urllib.request.urlopen(request, timeout=120) as response, archive_path.open("wb") as out:
         if not response.geturl().startswith("https://"):
@@ -123,7 +124,7 @@ elif PROJECT_SOURCE == "download_zip":
 elif PROJECT_SOURCE == "upload_zip":
     from google.colab import files
 
-    print("Bitte LinguoAI-2.2.2-source.zip auswählen.")
+    print("Bitte LinguoAI-2.3.0-source.zip auswählen.")
     uploaded = files.upload()
     archives = [(name, data) for name, data in uploaded.items() if name.lower().endswith(".zip")]
     if len(archives) != 1 or len(archives[0][1]) > MAX_SOURCE_BYTES:
@@ -164,6 +165,8 @@ apt-get install -y -qq cloudflared
     subprocess.run(["bash", "-c", cloudflared_install], check=True)
 
 extras = ["colab"]
+if INSTALL_WHISPER:
+    extras.append("whisper")
 if INSTALL_PARAKEET:
     extras.append("parakeet")
 if LOCAL_TTS_EXTRA == "piper":
@@ -192,8 +195,8 @@ importlib.invalidate_caches()
 from linguoai import __version__  # noqa: E402
 from linguoai.colab_ui import launch_colab  # noqa: E402
 
-if __version__ != "2.2.2":
-    raise RuntimeError(f"Erwartet LinguoAI 2.2.2, geladen wurde {__version__}.")
+if __version__ != "2.3.0":
+    raise RuntimeError(f"Erwartet LinguoAI 2.3.0, geladen wurde {__version__}.")
 print("LinguoAI", __version__, "ist bereit.")
 print("[5/5] Geschützte Oberfläche starten")
 print("Die Zelle bleibt aktiv. Ergebnisse vor Ende der Colab-Sitzung herunterladen.")

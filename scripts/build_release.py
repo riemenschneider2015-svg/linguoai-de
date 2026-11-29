@@ -26,6 +26,8 @@ ROOT_FILES = (
     "README.md",
     "main.py",
     "pyproject.toml",
+    "start.bat",
+    "linguoai.ico",
 )
 SOURCE_DIRECTORIES = ("linguoai", "notebooks", "scripts", "tests", "deploy")
 IGNORED_PARTS = {
@@ -56,6 +58,10 @@ def source_files() -> list[Path]:
     web_files = [
         "web.html",
         "assets/simple.css",
+        "assets/editorial.css",
+        "assets/site.js",
+        "assets/fonts/Manrope-Variable.woff2",
+        "assets/fonts/Manrope-OFL.txt",
         "assets/web-app.css",
         "assets/web-app.js",
         "assets/favicon.svg",

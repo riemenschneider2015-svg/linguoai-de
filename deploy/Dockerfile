@@ -19,9 +19,10 @@ RUN apt-get update \
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY linguoai ./linguoai
-COPY website/web.html ./website/web.html
-COPY website/assets ./website/assets
-RUN python -m pip install --no-cache-dir ".[web,drive,parakeet]"
+COPY web.html ./web.html
+COPY assets ./assets
+RUN python -m pip install --no-cache-dir ".[web,drive,gemini]" \
+    && mkdir website && mv web.html assets website/
 
 USER 10001:10001
 EXPOSE 8765

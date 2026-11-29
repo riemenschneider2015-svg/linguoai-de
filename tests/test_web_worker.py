@@ -323,6 +323,7 @@ def test_job_cannot_supply_local_paths_or_provider_secrets(tmp_path):
     for options in (
         {"parakeet_model_directory": "C:/secret"},
         {"gemini_api_key": "evil"},
+        {"gemini_model": "user-supplied-model"},
         {"temp_directory": "../outside"},
         {"tts_reference_audio": "secret.wav"},
         {"asr_engine": None},
@@ -364,7 +365,10 @@ def test_worker_capabilities_require_dependency_and_complete_model(tmp_path):
         assert capabilities["parakeet_profiles"] == ["multilingual-v3"]
         assert capabilities["tts_engines"] == ["edge", "gtts"]
     with mock.patch("linguoai.web_worker.importlib.util.find_spec", return_value=None):
-        assert worker_capabilities(environment)["parakeet_profiles"] == []
+        capabilities = worker_capabilities(environment)
+        assert capabilities["asr_engines"] == []
+        assert capabilities["parakeet_profiles"] == []
+        assert capabilities["subtitle_inputs"] == ["srt"]
 
 
 def test_worker_failure_redacts_operator_secrets():
@@ -475,6 +479,14 @@ def test_real_http_api_worker_roundtrip_with_authenticated_downloads(tmp_path, m
         lambda _path: SimpleNamespace(total=2**40, used=0, free=2**40),
     )
     uvicorn = pytest.importorskip("uvicorn")
+    subtitles = "1\n00:00:00,000 --> 00:00:01,000\nHallo!\n"
+
+    class SubtitlePipeline(FakePipeline):
+        def run_path(self, source, target):
+            assert self.config.subtitle_path.parent == source.parent
+            assert self.config.subtitle_path.read_text(encoding="utf-8") == subtitles
+            return super().run_path(source, target)
+
     pytest.importorskip("fastapi")
     from linguoai.web_api import create_app
     from linguoai.web_settings import ServerSettings, password_hash
@@ -512,7 +524,7 @@ def test_real_http_api_worker_roundtrip_with_authenticated_downloads(tmp_path, m
             assert login.status_code == 200, login.text
             upload = browser.post(
                 "/api/jobs",
-                data={"options": json.dumps({"target_language": "de", "asr_engine": "whisper"})},
+                data={"options": json.dumps({"target_language": "de", "subtitle_text": subtitles})},
                 files={"file": ("example.mp4", b"uploaded-video", "video/mp4")},
             )
             assert upload.status_code == 201, upload.text
@@ -522,7 +534,7 @@ def test_real_http_api_worker_roundtrip_with_authenticated_downloads(tmp_path, m
                 origin,
                 worker_token,
                 "worker-1",
-                pipeline_factory=FakePipeline,
+                pipeline_factory=SubtitlePipeline,
                 environment={},
                 request_timeout_seconds=10,
             ) as remote:
@@ -568,28 +580,34 @@ def test_worker_provider_failures_send_safe_typed_code(error_type, code, capsys)
     server = FakeServer(claim())
 
     def factory(*_args, **_kwargs):
-        raise error_type("worker-secret operator-key lease-secret")
+        raise error_type("worker-secret operator-key lease-secret google-key gemini-key")
 
-    with worker(server, factory=factory, environment={"DEEPL_API_KEY": "operator-key"}) as remote:
+    environment = {
+        "DEEPL_API_KEY": "operator-key",
+        "GOOGLE_API_KEY": "google-key",
+        "GEMINI_API_KEY": "gemini-key",
+    }
+    with worker(server, factory=factory, environment=environment) as remote:
         remote.run_once()
     assert server.calls[-1][0].endswith("/fail")
     failure = json.loads(server.calls[-1][1])
     assert failure["failure_code"] == code
     assert failure["cancelled"] is False
     logged = capsys.readouterr().out
-    for secret in ("worker-secret", "operator-key", "lease-secret"):
+    for secret in ("worker-secret", "operator-key", "lease-secret", "google-key", "gemini-key"):
         assert secret not in failure["error"]
         assert secret not in logged
 
 
-def test_optional_translation_capabilities_require_operator_credentials_and_dependencies():
+@pytest.mark.parametrize("key_name", ["GOOGLE_API_KEY", "GEMINI_API_KEY"])
+def test_optional_translation_capabilities_require_operator_credentials_and_dependencies(key_name):
     with mock.patch("linguoai.web_worker.importlib.util.find_spec", return_value=object()):
         no_keys = worker_capabilities({})["translation_services"]
         assert "deepl" not in no_keys and "gemini" not in no_keys
         configured = worker_capabilities(
             {
                 "DEEPL_API_KEY": "operator-deepl-key",
-                "GEMINI_API_KEY": "operator-gemini-key",
+                key_name: "operator-gemini-key",
             }
         )["translation_services"]
         assert "deepl" in configured and "gemini" in configured
@@ -597,10 +615,32 @@ def test_optional_translation_capabilities_require_operator_credentials_and_depe
         unavailable = worker_capabilities(
             {
                 "DEEPL_API_KEY": "operator-deepl-key",
-                "GEMINI_API_KEY": "operator-gemini-key",
+                key_name: "operator-gemini-key",
             }
         )["translation_services"]
         assert "deepl" not in unavailable and "gemini" not in unavailable
+
+
+def test_worker_gemini_configuration_uses_its_own_environment(monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "unrelated-process-key")
+    monkeypatch.setenv("LINGUOAI_GEMINI_MODEL", "unrelated-process-model")
+    monkeypatch.setenv("LINGUOAI_GEMINI_FALLBACK_MODELS", "unrelated-process-fallback")
+    options = {"translation_service": "gemini"}
+    environment = {"GOOGLE_API_KEY": "  ", "GEMINI_API_KEY": " operator-key "}
+    config = build_job_config(options, environment=environment)
+    assert config.gemini_api_key == "operator-key"
+    assert config.gemini_model == "gemini-3.5-flash"
+    assert config.gemini_fallback_models == ("gemini-3.5-flash-lite",)
+    config = build_job_config(
+        options,
+        environment={
+            **environment,
+            "LINGUOAI_GEMINI_MODEL": "m",
+            "LINGUOAI_GEMINI_FALLBACK_MODELS": " lite1, lite2 ,lite1 ",
+        },
+    )
+    assert config.gemini_model == "m"
+    assert config.gemini_fallback_models == ("lite1", "lite2")
 
 
 class ChunkServer(FakeServer):

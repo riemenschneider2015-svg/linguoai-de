@@ -1,20 +1,10 @@
 # LinguoAI aus dem eigenen GitHub-Konto veröffentlichen
 
 Quellcode, Website und Downloads liegen in `riemenschneider2015-svg/linguoai-de`, Branch `main`.
-Die GitHub-Actions-Datei `.github/workflows/pages.yml` veröffentlicht die statische Website unter
-`https://riemenschneider2015-svg.github.io/linguoai-de/`.
-`scripts/build_github_pages.py` passt dafür Links, Sprachwechsel, Assets und Metadaten an den
-Unterpfad an. Die Downloads bleiben bytegenau erhalten. Der alte `CNAME` wird nicht veröffentlicht.
-
-`linguoai.de` ist weiterhin dem bisherigen Repository zugeordnet. Ein Domainumzug benötigt
-Zugriff auf dessen Pages-Einstellungen und gegebenenfalls DNS; das neue Repository übernimmt
-diese Zuordnung nicht automatisch. Cloudflare Tunnel ist ausschließlich eine optionale
-Verbindung zur kurzlebigen Colab-App, kein Ersatz für das Website-Hosting.
-
-Bei privater Sichtbarkeit ist die Pages-Veröffentlichung im Workflow ausgesetzt. Für den
-kostenlosen GitHub-Tarif muss das Repository öffentlich sein, bevor Pages aktiviert wird.
-Danach Pages auf GitHub Actions stellen und den Workflow manuell starten. Bis dahin Colab
-mit heruntergeladenem Notebook und `PROJECT_SOURCE = "upload_zip"` verwenden.
+GitHub Actions veröffentlicht jeden Push auf main unter https://linguoai.de/.
+Die Domain ist in den Pages-Einstellungen dieses Repositorys hinterlegt. Der Workflow
+übergibt die von GitHub konfigurierte Basis-URL an scripts/build_github_pages.py.
+Colab lädt das versionsgebundene Quellcode-ZIP aus dem öffentlichen Repository.
 
 ## Release prüfen und erstellen
 

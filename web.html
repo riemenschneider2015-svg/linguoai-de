@@ -20,7 +20,7 @@
         }
       } catch (_themeError) {}
     </script>
-<script defer="" src="/assets/web-app.js?v=20261110-5"></script>
+<script defer="" src="/assets/web-app.js?v=20261128-1"></script>
 <script defer="" src="/assets/site.js?v=20261110-4"></script>
 </head>
 <body class="simple-site web-site editorial">
@@ -72,7 +72,11 @@
 <span id="connection-message">Verbindung wird geprüft …</span>
 <button class="web-text-button" hidden="" id="reconnect" type="button">Erneut verbinden</button>
 </div>
-<noscript><p class="web-notice">Für Uploads und den Auftragsstatus wird JavaScript benötigt. Alternativ kannst du LinguoAI auf deinem Rechner oder in <a href="https://linguoai.de/colab.html">Google Colab</a> nutzen.</p></noscript>
+<div class="web-notice" hidden="" id="studio-links">
+<a href="https://stayinleipzig.de/linguoai/web.html">Zum gehosteten Studio mit Anmeldung</a>
+<a href="https://colab.research.google.com/github/riemenschneider2015-svg/linguoai-de/blob/main/notebooks/LinguoAI_Colab.ipynb">Video mit vorhandener SRT in Google Colab übersetzen</a>
+</div>
+<noscript><p class="web-notice">Für das Studio wird JavaScript benötigt. <a href="https://stayinleipzig.de/linguoai/web.html">Gehostetes Studio öffnen</a> oder <a href="https://linguoai.de/colab.html">mit Video und SRT in Google Colab starten</a>.</p></noscript>
 <section aria-labelledby="login-heading" class="web-card web-login" hidden="" id="login-panel">
 <div class="web-login-copy">
 <span aria-hidden="true" class="web-login-symbol"><svg aria-hidden="true" class="web-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="11" rx="2" width="14" x="5" y="10"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"></path></svg></span>
@@ -115,6 +119,11 @@
 <p id="file-hint">MP4, MKV, MOV, AVI, WebM oder M4V</p>
 <p aria-live="polite" class="web-file-info" id="file-info">Noch keine Datei ausgewählt.</p>
 </div>
+<div class="web-field">
+<label for="subtitle-file">Vorhandene Original-Untertitel <span class="web-optional">(SRT)</span></label>
+<input accept=".srt" aria-describedby="subtitle-hint" id="subtitle-file" type="file"/>
+<p class="web-field-hint" id="subtitle-hint">Optional. Mit einer UTF-8-SRT-Datei (maximal 512 KiB) übernehmen wir Text und Zeitmarken direkt.</p>
+</div>
 <div class="web-language-grid">
 <div class="web-field" id="source-field">
 <label for="source-language">Originalsprache</label>
@@ -130,7 +139,7 @@
 <details class="web-settings">
 <summary>Erkennung &amp; Stimme <span class="web-settings-summary-note">Optional</span><span aria-hidden="true">⌄</span></summary>
 <div class="web-settings-grid">
-<div class="web-field">
+<div class="web-field" id="asr-field">
 <label for="asr-engine">Spracherkennung</label>
 <select aria-describedby="engine-hint" id="asr-engine" name="asr_engine"><option value="whisper">Whisper</option></select>
 <p class="web-field-hint" id="engine-hint"></p>
@@ -162,7 +171,7 @@
 <p class="web-field-hint" id="voice-hint">Bei Edge kannst du eine passende Stimme angeben, z. B. en-US-AriaNeural.</p>
 </div>
 </div>
-<p class="web-service-note" id="service-note">Google Translate erhält den erkannten Text. Microsoft Edge erhält den übersetzten Text für die Sprachausgabe.</p>
+<p class="web-service-note" id="service-note">Google Translate erhält den Ausgangstext. Microsoft Edge erhält den übersetzten Text für die Sprachausgabe.</p>
 </details>
 </fieldset>
 <p class="web-error" hidden="" id="upload-error" role="alert"></p>

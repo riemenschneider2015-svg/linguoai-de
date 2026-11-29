@@ -349,6 +349,81 @@ class ColabTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _batch_sources([], " ")
 
+    def test_batch_matches_srt_by_video_name_before_starting_jobs(self) -> None:
+        with mock.patch("linguoai.colab_ui.process_colab_job", return_value=("ready", [])) as job:
+            process_colab_batch(
+                **self.batch_options(),
+                asr_engine="parakeet",
+                uploaded_subtitles=["cache/second.srt", "cache/first.srt"],
+            )
+            self.assertEqual(
+                [call.kwargs["uploaded_subtitle"] for call in job.call_args_list],
+                ["cache/first.srt", "cache/second.srt"],
+            )
+            job.reset_mock()
+            with self.assertRaisesRegex(ValueError, "gleichnamige SRT"):
+                process_colab_batch(**self.batch_options(), uploaded_subtitles=["unknown.srt"])
+            job.assert_not_called()
+
+    def test_colab_preserves_uploaded_and_drive_sidecar_cues_without_recognition(self) -> None:
+        from functools import partial
+
+        from linguoai.pipeline import VideoDubbingPipeline
+        from tests.test_pipeline import FakeMedia, FakeSynthesizer, FakeTranslator
+
+        cue = "1\n00:00:00,100 --> 00:00:01,900\nHallo Welt\n"
+        for from_drive in (False, True):
+            with self.subTest(from_drive=from_drive), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                video = root / "video.mp4"
+                video.touch()
+                caption = root / ("video.SRT" if from_drive else "uploaded.srt")
+                caption.write_text(cue, encoding="utf-8")
+                options = self.batch_options()
+                options.pop("uploaded_videos")
+                options.pop("drive_paths")
+                media = FakeMedia()
+                media.probe_duration = mock.Mock(return_value=2.0)
+                media.extract_audio_chunks = mock.Mock(side_effect=AssertionError)
+                with (
+                    mock.patch("linguoai.colab_ui.COLAB_ROOT", root),
+                    mock.patch("linguoai.colab_ui.JOB_ROOT", root / "jobs"),
+                    mock.patch("linguoai.colab_ui.OUTPUT_ROOT", root / "outputs"),
+                    mock.patch("linguoai.colab_ui._schedule_output_cleanup"),
+                    mock.patch(
+                        "linguoai.colab_ui.shutil.disk_usage",
+                        return_value=SimpleNamespace(free=10 * 1024**3),
+                    ),
+                    mock.patch(
+                        "linguoai.colab_ui.resolve_input_video",
+                        partial(resolve_input_video, drive_root=root),
+                    ),
+                    mock.patch(
+                        "linguoai.colab_ui.resolve_optional_job_file",
+                        partial(resolve_optional_job_file, drive_root=root),
+                    ),
+                    mock.patch("linguoai.pipeline.create_transcriber", side_effect=AssertionError),
+                    mock.patch(
+                        "linguoai.colab_ui.VideoDubbingPipeline",
+                        partial(
+                            VideoDubbingPipeline,
+                            media=media,
+                            translator=FakeTranslator(),
+                            synthesizer=FakeSynthesizer(),
+                        ),
+                    ),
+                ):
+                    status, downloads = process_colab_job(
+                        None if from_drive else str(video),
+                        "video.mp4" if from_drive else "",
+                        uploaded_subtitle=None if from_drive else str(caption),
+                        asr_engine="parakeet",
+                        **options,
+                    )
+                self.assertEqual(Path(downloads[1]).read_text(encoding="utf-8"), cue)
+                self.assertNotIn("None", status)
+                media.extract_audio_chunks.assert_not_called()
+
     def test_batch_processes_in_order_and_aggregates_downloads(self) -> None:
         progress = mock.Mock()
         with mock.patch(

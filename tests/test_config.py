@@ -8,9 +8,31 @@ from linguoai.errors import ConfigurationError
 
 
 class AppConfigTests(unittest.TestCase):
+    def test_srt_source_language_is_required_only_by_local_translation(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            subtitle = Path(temporary) / "input.srt"
+            subtitle.touch()
+            settings = {"subtitle_path": subtitle, "asr_engine": "parakeet"}
+            AppConfig(**settings, translation_service="google").validated()
+            with self.assertRaisesRegex(ConfigurationError, "Quellsprache"):
+                AppConfig(**settings, translation_service="nllb").validated()
+            AppConfig(
+                **settings, translation_service="nllb", nllb_source_code="deu_Latn"
+            ).validated()
+
     def test_default_configuration_is_valid(self) -> None:
         config = AppConfig()
         self.assertIs(config.validated(), config)
+
+    def test_defaults_use_flash_with_lite_fallback(self) -> None:
+        config = AppConfig()
+        self.assertEqual(config.gemini_model, "gemini-3.5-flash")
+        self.assertEqual(config.gemini_fallback_models, ("gemini-3.5-flash-lite",))
+        self.assertEqual(config.gemini_request_pause_seconds, 6.0)
+
+    def test_fallback_models_are_normalised(self) -> None:
+        config = AppConfig(gemini_fallback_models=(" gemini-3.5-flash-lite ", "", "x"))
+        self.assertEqual(config.gemini_fallback_models, ("gemini-3.5-flash-lite", "x"))
 
     def test_deepl_requires_key(self) -> None:
         with self.assertRaisesRegex(ConfigurationError, "DEEPL_API_KEY"):

@@ -169,28 +169,32 @@
 
   function updateSourceLanguages() {
     const previous = byId("source-language").value;
-    const isParakeet = byId("asr-engine").value === "parakeet";
+    const hasSubtitle = Boolean(byId("subtitle-file").files[0]);
+    const isParakeet = !hasSubtitle && byId("asr-engine").value === "parakeet";
+    const needsSource = isParakeet || (hasSubtitle && byId("translation-service").value === "nllb");
     const languages = state.capabilities?.languages || {};
     const profile = profilesForEngine().find((item) => item.id === byId("parakeet-profile").value);
     const supported = isParakeet ? (profile?.languages || (byId("parakeet-profile").value === "german-primeline" ? ["de"] : parakeetLanguages)) : Object.keys(languages);
     const entries = supported.filter((code) => languages[code]).map((code) => [code, languages[code]])
       .sort((a, b) => a[1].localeCompare(b[1], "de"));
-    if (!isParakeet) entries.unshift(["", "Automatisch erkennen"]);
-    selectOptions(byId("source-language"), entries, previous || (isParakeet ? "de" : ""));
-    byId("source-language").required = isParakeet;
+    if (!needsSource) entries.unshift(["", hasSubtitle ? "Vom Übersetzungsdienst erkennen lassen" : "Automatisch erkennen"]);
+    selectOptions(byId("source-language"), entries, previous || (needsSource ? "de" : ""));
+    byId("source-language").required = needsSource;
+    byId("asr-field").hidden = hasSubtitle;
     byId("profile-field").hidden = !isParakeet;
-    byId("source-hint").textContent = isParakeet
+    byId("source-hint").textContent = hasSubtitle ? "Gib die Sprache deiner SRT-Untertitel an." : isParakeet
       ? "Wähle die Sprache, die im Video gesprochen wird."
       : "Whisper kann die Originalsprache automatisch erkennen.";
     byId("engine-hint").textContent = isParakeet
       ? "Parakeet unterstützt die Sprachen des gewählten Modells. Wähle die Originalsprache."
       : "Whisper bietet eine größere Sprachauswahl und automatische Spracherkennung.";
-    byId("engine-badge").textContent = isParakeet ? "Parakeet" : "Whisper";
+    byId("engine-badge").textContent = hasSubtitle ? "SRT" : (isParakeet ? "Parakeet" : byId("asr-engine").value ? "Whisper" : "SRT erforderlich");
   }
 
   function updateServiceNote() {
-    const translation = byId("translation-service").value === "nllb"
-      ? "NLLB übersetzt deinen Text direkt im Dienst." : "Google Translate erhält den erkannten Text.";
+    const provider = byId("translation-service").value;
+    const translation = provider === "nllb" ? "NLLB übersetzt deinen Text direkt im Dienst."
+      : `${({ google: "Google Translate", deepl: "DeepL", gemini: "Google Gemini" })[provider] || "Der Übersetzungsdienst"} erhält den Ausgangstext.`;
     const voice = byId("tts-engine").value === "gtts"
       ? "Google TTS erhält den übersetzten Text für die Sprachausgabe."
       : "Microsoft Edge erhält den übersetzten Text für die Sprachausgabe.";
@@ -230,13 +234,18 @@
     ]).map((engine) => [engine.id, engine.label || engine.id]), voice);
     updateSourceLanguages();
     updateServiceNote();
-    byId("upload-submit").disabled = state.uploading || engines.length === 0;
+    const supportsSrt = capabilities.subtitle_inputs?.includes("srt");
+    byId("subtitle-file").required = !engines.length && Boolean(supportsSrt);
+    byId("subtitle-hint").textContent = supportsSrt
+      ? `${engines.length ? "Optional." : "Für diesen Worker erforderlich."} Mit einer UTF-8-SRT-Datei (maximal 512 KiB) übernehmen wir Text und Zeitmarken direkt.`
+      : "Der verbundene Dienst unterstützt derzeit keine SRT-Dateien.";
+    byId("upload-submit").disabled = state.uploading || (!engines.length && !supportsSrt);
     byId("file-hint").textContent = `MP4, MKV, MOV, AVI, WebM oder M4V${capabilities.max_upload_bytes ? ` · maximal ${formatBytes(capabilities.max_upload_bytes)}` : ""}`;
     const retention = Number(capabilities.retention_hours);
     byId("storage-note").textContent = `Geschützte Aufbewahrung ist im Dienst enthalten.${retention > 0 ? ` Ergebnisse bleiben ${retention.toLocaleString("de")} Stunden nach Fertigstellung verfügbar.` : ""}`;
-    if (!engines.length) notice("Zurzeit steht keine Spracherkennung bereit. Bitte versuche es später erneut.", "warning", true);
+    if (!engines.length && !supportsSrt) notice("Zurzeit steht kein passender Worker bereit. Bitte versuche es später erneut.", "warning", true);
     else if (!capabilities.worker_online) notice("Die Verarbeitung pausiert gerade. Neue Aufträge werden gespeichert und warten, bis sie wieder verfügbar ist.", "warning");
-    else notice("Bereit. Wähle dein Video und die Zielsprache.");
+    else notice(engines.length ? "Bereit. Wähle dein Video und die Zielsprache." : "Bereit. Wähle dein Video, deine SRT-Datei und die Zielsprache.");
   }
 
   async function connect() {
@@ -245,8 +254,10 @@
     byId("reconnect").disabled = true;
     try {
       applyCapabilities(await api("capabilities"), !state.capabilities);
+      byId("studio-links").hidden = true;
       if (state.authenticated) await loadRecent(true);
     } catch (error) {
+      byId("studio-links").hidden = false;
       notice(error.message, "error", true);
     } finally {
       state.connecting = false;
@@ -488,7 +499,7 @@
   function setUploading(uploading) {
     state.uploading = uploading;
     byId("upload-fields").disabled = uploading;
-    byId("upload-submit").disabled = uploading || !state.capabilities?.engines?.length;
+    byId("upload-submit").disabled = uploading || (!state.capabilities?.engines?.length && !state.capabilities?.subtitle_inputs?.includes("srt"));
     byId("upload-submit").textContent = uploading ? "Video wird hochgeladen …" : "Übersetzung starten →";
     byId("prepare-job").disabled = uploading;
     byId("refresh-recent").disabled = uploading;
@@ -789,8 +800,9 @@
     }
   });
   byId("asr-engine").addEventListener("change", updateSourceLanguages);
+  byId("subtitle-file").addEventListener("change", updateSourceLanguages);
   byId("parakeet-profile").addEventListener("change", updateSourceLanguages);
-  byId("translation-service").addEventListener("change", updateServiceNote);
+  byId("translation-service").addEventListener("change", () => { updateServiceNote(); updateSourceLanguages(); });
   byId("tts-engine").addEventListener("change", updateServiceNote);
 
   byId("upload-form").addEventListener("submit", async (event) => {
@@ -801,17 +813,32 @@
     if (!file) { showError("upload-error", "Wähle zuerst ein Video aus."); return; }
     const fileError = validateFile(file);
     if (fileError) { showError("upload-error", fileError); return; }
+    const generation = state.generation;
     const options = {
       target_language: byId("target-language").value,
       source_language: byId("source-language").value || null,
-      asr_engine: byId("asr-engine").value,
-      parakeet_profile: byId("parakeet-profile").value || "multilingual-v3",
       translation_service: byId("translation-service").value,
       tts_engine: byId("tts-engine").value,
       tts_voice: byId("tts-engine").value === "edge" ? (byId("tts-voice").value.trim() || null) : null,
     };
-    if (options.asr_engine === "parakeet" && !options.source_language) { showError("upload-error", "Wähle die Originalsprache für Parakeet."); return; }
-    const generation = state.generation;
+    const subtitle = byId("subtitle-file").files[0];
+    if (subtitle) {
+      if (!state.capabilities?.subtitle_inputs?.includes("srt")) { showError("upload-error", "Der verbundene Dienst unterstützt derzeit keine SRT-Dateien."); return; }
+      if (!/\.srt$/i.test(subtitle.name) || !subtitle.size || subtitle.size > state.capabilities.max_subtitle_bytes) {
+        showError("upload-error", "Wähle eine nicht leere UTF-8-SRT-Datei mit maximal 512 KiB."); return;
+      }
+      try {
+        options.subtitle_text = new TextDecoder("utf-8", { fatal: true }).decode(await subtitle.arrayBuffer());
+      } catch (_error) {
+        showError("upload-error", "Die SRT-Datei konnte nicht als UTF-8 gelesen werden."); return;
+      }
+      if (generation !== state.generation || state.uploading) return;
+    } else {
+      options.asr_engine = byId("asr-engine").value;
+      options.parakeet_profile = byId("parakeet-profile").value || "multilingual-v3";
+      if (!options.asr_engine) { showError("upload-error", "Wähle die Original-Untertitel als SRT-Datei aus."); return; }
+      if (options.asr_engine === "parakeet" && !options.source_language) { showError("upload-error", "Wähle die Originalsprache für Parakeet."); return; }
+    }
     stopPolling();
     state.activeJob = null;
     state.filename = file.name;
@@ -895,6 +922,8 @@
     byId("result-preview").hidden = false;
     byId("downloads").replaceChildren();
     byId("video-file").value = "";
+    byId("subtitle-file").value = "";
+    updateSourceLanguages();
     showError("job-error");
     updateSelectedFile();
     renderRecent();

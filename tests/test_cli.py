@@ -23,9 +23,64 @@ class FakePipeline:
 
 
 class CliTests(unittest.TestCase):
+    def test_explicit_subtitle_path_reaches_pipeline(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            subtitle = Path(temporary) / "captions.srt"
+            subtitle.touch()
+            with mock.patch("linguoai.cli.VideoDubbingPipeline", FakePipeline):
+                result = main(
+                    [
+                        "-s",
+                        "google",
+                        "-i",
+                        "input.mp4",
+                        "-o",
+                        "out.mp4",
+                        "--no-use-existing-subtitles",
+                        "--srt",
+                        str(subtitle),
+                    ]
+                )
+            self.assertEqual(result, 0)
+            self.assertEqual(FakePipeline.last_config.subtitle_path, subtitle)
+            self.assertFalse(FakePipeline.last_config.use_existing_subtitles)
+
     def test_retry_default_matches_shared_config(self) -> None:
         arguments = build_parser().parse_args([])
         self.assertEqual(arguments.request_retries, AppConfig().request_retries)
+
+    def test_gemini_model_override_and_environment_keys(self) -> None:
+        environment = {
+            "GOOGLE_API_KEY": " google-key ",
+            "GEMINI_API_KEY": "gemini-key",
+            "LINGUOAI_GEMINI_MODEL": "operator-model",
+            "LINGUOAI_GEMINI_FALLBACK_MODELS": "operator-fallback",
+        }
+        with (
+            mock.patch.dict(os.environ, environment),
+            mock.patch("linguoai.cli.VideoDubbingPipeline", FakePipeline),
+        ):
+            self.assertEqual(build_parser().parse_args([]).gemini_model, "operator-model")
+            exit_code = main(
+                [
+                    "-i",
+                    "input.mp4",
+                    "-o",
+                    "out.mp4",
+                    "-s",
+                    "gemini",
+                    "--gemini-model",
+                    "job-model",
+                    "--gemini-fallback-model",
+                    "first",
+                    "--gemini-fallback-model",
+                    "second",
+                ]
+            )
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(FakePipeline.last_config.gemini_model, "job-model")
+        self.assertEqual(FakePipeline.last_config.gemini_fallback_models, ("first", "second"))
+        self.assertEqual(FakePipeline.last_config.gemini_api_key, "google-key")
 
     def test_optimize_uses_ui_independent_config(self) -> None:
         with (
@@ -46,13 +101,41 @@ class CliTests(unittest.TestCase):
         self.assertTrue(FakePipeline.last_config.optimize_transcript)
         self.assertFalse(hasattr(FakePipeline.last_config, "enable_optimization_var"))
 
+    def test_default_translation_service_is_gemini(self) -> None:
+        with (
+            mock.patch("linguoai.cli.VideoDubbingPipeline", FakePipeline),
+            mock.patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}, clear=False),
+        ):
+            exit_code = main(["-i", "input.mp4", "-o", "output.mp4", "--quiet"])
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(FakePipeline.last_config.translation_service, "gemini")
+
+    def test_gemini_pause_option_reaches_shared_config(self) -> None:
+        with (
+            mock.patch("linguoai.cli.VideoDubbingPipeline", FakePipeline),
+            mock.patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}, clear=False),
+        ):
+            exit_code = main(
+                [
+                    "-i",
+                    "input.mp4",
+                    "-o",
+                    "output.mp4",
+                    "--gemini-pause",
+                    "6",
+                    "--quiet",
+                ]
+            )
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(FakePipeline.last_config.gemini_request_pause_seconds, 6.0)
+
     def test_batch_failure_returns_exit_code_one(self) -> None:
         class FailedPipeline(FakePipeline):
             def run_path(self, source, output):
                 return BatchResult(failed=(JobFailure(Path(source), "kaputt"),))
 
         with mock.patch("linguoai.cli.VideoDubbingPipeline", FailedPipeline):
-            exit_code = main(["-i", "input.mp4", "-o", "output.mp4", "--quiet"])
+            exit_code = main(["-s", "google", "-i", "input.mp4", "-o", "output.mp4", "--quiet"])
         self.assertEqual(exit_code, 1)
 
     def test_local_nllb_options_reach_shared_config(self) -> None:
@@ -95,6 +178,8 @@ class CliTests(unittest.TestCase):
                         "output.mp4",
                         "--tts-engine",
                         "piper",
+                        "-s",
+                        "google",
                         "--tts-device",
                         "cpu",
                         "--piper-model",
@@ -129,6 +214,8 @@ class CliTests(unittest.TestCase):
                         "output.mp4",
                         "--tts-engine",
                         "chatterbox",
+                        "-s",
+                        "google",
                         "--tts-device",
                         "cuda",
                         "--tts-reference-audio",

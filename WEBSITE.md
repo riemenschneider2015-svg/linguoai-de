@@ -1,11 +1,11 @@
 # LinguoAI-Website
 
-Statische Produktwebsite für `https://riemenschneider2015-svg.github.io/linguoai-de/`.
+Statische Produktwebsite für `https://linguoai.de/`.
 
-Öffentliche Projektadresse: `https://riemenschneider2015-svg.github.io/linguoai-de/`. Website, Colab-Notebook und Downloads werden
+Öffentliche Projektadresse: `https://linguoai.de/`. Website, Colab-Notebook und Downloads werden
 dort angeboten. Das Notebook lädt das geprüfte Quellcode-ZIP beim Start direkt aus
-`riemenschneider2015-svg/linguoai-de` auf GitHub. Die bisherige Domain linguoai.de ist noch
-nicht auf dieses Konto umgezogen.
+`riemenschneider2015-svg/linguoai-de` auf GitHub. GitHub Pages veröffentlicht dieses
+Repository unter seiner konfigurierten Domain `linguoai.de`.
 
 ## Struktur
 
@@ -23,7 +23,7 @@ nicht auf dieses Konto umgezogen.
 - `assets/web-app.css` und `assets/web-app.js`: responsives Studio und `chunks-v1`-Uploads
 - `REMOTE_WORKER.md`: Betriebsübersicht für Upload, Remote-Verarbeitung und private Drive-Ablage
 - `downloads/`: direkt angebotene Projektdateien
-- `downloads/SHA256SUMS-2.2.2.txt`: Prüfsummen der aktuellen Release-Dateien
+- `downloads/SHA256SUMS-2.3.0.txt`: Prüfsummen der aktuellen Release-Dateien
 - `impressum.html` und `datenschutz.html`: noch auszufüllende Entwürfe
 - `404.html`, `robots.txt`, `sitemap.xml`, `site.webmanifest`: Veröffentlichungsdateien
 - `_headers`: optionale Sicherheits-/Cache-Header für Cloudflare Pages und kompatible Hoster
@@ -36,7 +36,7 @@ Sitzungscookie für Login und eigene Aufträge.
 ## Video Studio
 
 Die statische Studio-Oberfläche ist unter
-[Webversion öffnen](https://riemenschneider2015-svg.github.io/linguoai-de/web.html) erreichbar; GitHub Pages betreibt keine API.
+[Webversion öffnen](https://linguoai.de/web.html) erreichbar; GitHub Pages betreibt keine API.
 Die Oberfläche lädt Videos in maximal 8 MiB großen Blöcken mit SHA-256 und
 bestätigten Offsets hoch. Vorübergehende Verbindungsfehler werden begrenzt
 wiederholt; der Upload kann in der geöffneten Seite am bestätigten Stand fortsetzen.

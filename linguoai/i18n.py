@@ -14,12 +14,14 @@ import os
 import string
 import sys
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any
+
+from .config import LANGUAGES
 
 SUPPORTED_UI_LOCALES = ("de", "en", "ru", "uk", "tr", "es", "it")
 DEFAULT_UI_LOCALE = "en"
@@ -790,3 +792,377 @@ class Translator:
         return first
 
     __call__ = gettext
+
+
+# Desktop controls use reversible label translations when switching a live Tk window.
+DEFAULT_LANGUAGE = "de"
+
+LANGUAGE_DISPLAY: dict[str, str] = {
+    "de": "Deutsch",
+    "uk": "Українська",
+}
+
+# Auswahlliste der Oberflächensprachen: alle Sprachen, die das Tool vertont.
+UI_LANGUAGE_NAMES: dict[str, str] = {
+    "de": LANGUAGE_DISPLAY["de"],
+    "uk": LANGUAGE_DISPLAY["uk"],
+}
+for _code, _name in sorted(LANGUAGES.items(), key=lambda item: item[1]):
+    UI_LANGUAGE_NAMES.setdefault(_code, _name)
+
+_DISPLAY_TO_CODE = {name: code for code, name in UI_LANGUAGE_NAMES.items()}
+
+_UKRAINIAN: dict[str, str] = {
+    "Start": "Старт",
+    "Erweitert": "Додатково",
+    "Protokoll": "Журнал",
+    "01 Video und Ausgabe": "01 Відео та вивід",
+    "02 Sprache und Übersetzung": "02 Мова та переклад",
+    "03 Erkennung und Stimme": "03 Розпізнавання та голос",
+    "BEREIT": "ГОТОВО",
+    "LÄUFT": "ПРАЦЮЄ",
+    "ABBRUCH": "СКАСУВАННЯ",
+    "LOKAL": "ЛОКАЛЬНО",
+    "ABGEBROCHEN": "СКАСОВАНО",
+    "FEHLER": "ПОМИЛКА",
+    "TEILERGEBNIS": "ЧАСТКОВО",
+    "FERTIG": "ЗАВЕРШЕНО",
+    "Abgebrochen": "Скасовано",
+    "Verarbeitung fehlgeschlagen": "Обробка не вдалася",
+    "Kein Ergebnis erzeugt": "Результату не створено",
+    "Mit Fehlern abgeschlossen": "Завершено з помилками",
+    "Erfolgreich abgeschlossen": "Успішно завершено",
+    "Der Job wurde abgebrochen. Die Quelldatei blieb unverändert.": (
+        "Завдання скасовано. Вихідний файл не змінено."
+    ),
+    "Der Job konnte nicht abgeschlossen werden. Technische Details stehen im "
+    "Protokoll.": (
+        "Завдання не вдалося завершити. Технічні подробиці є в журналі."
+    ),
+    "Sprache": "Мова",
+    "Helles Design": "Світла тема",
+    "Dunkles Design": "Темна тема",
+    "Video übersetzen, neu vertonen und Untertitel erzeugen": (
+        "Перекласти відео, переозвучити та створити субтитри"
+    ),
+    "Eingabe": "Вхід",
+    "Ausgabe": "Вивід",
+    "Quelle": "Джерело",
+    "Zielsprache": "Цільова мова",
+    "Quellsprache": "Мова джерела",
+    "Übersetzungsart": "Спосіб перекладу",
+    "Gewählter Modus": "Обраний режим",
+    "Video öffnen": "Відкрити відео",
+    "Ordner öffnen": "Відкрити теку",
+    "Video …": "Відео …",
+    "Ordner …": "Тека …",
+    "Datei …": "Файл …",
+    "Audio …": "Аудіо …",
+    "JSON …": "JSON …",
+    "ONNX …": "ONNX …",
+    "Auswählen …": "Вибрати …",
+    "Lädt …": "Завантаження …",
+    "Leeren": "Очистити",
+    "Kopieren": "Копіювати",
+    "Abbrechen": "Скасувати",
+    "Verarbeitung starten": "Почати обробку",
+    "Video und Ausgabe": "Відео та вивід",
+    "Sprache und Übersetzung": "Мова та переклад",
+    "Erkennung und Stimme": "Розпізнавання та голос",
+    "Fortschritt und Ergebnis": "Прогрес і результат",
+    "Online-Dienste und Schlüssel": "Онлайн-сервіси та ключі",
+    "Audio und Netzwerk": "Аудіо та мережа",
+    "Technisches Protokoll": "Технічний журнал",
+    "Systemcheck": "Перевірка системи",
+    "Leistung": "Продуктивність",
+    "Lokale Stimme und TTS-Engine": "Локальний голос і рушій TTS",
+    "Lokales NLLB-Modell": "Локальна модель NLLB",
+    "Spracherkennungsmodell": "Модель розпізнавання мовлення",
+    "Parakeet-Modellordner": "Тека моделі Parakeet",
+    "Parakeet: Quellsprache auswählen, sherpa-onnx-Export lokal laden.": (
+        "Parakeet: виберіть мову джерела та завантажте локальний експорт sherpa-onnx."
+    ),
+    "Modell herunterladen": "Завантажити модель",
+    "Neu prüfen": "Перевірити знову",
+    "TTS-Engine": "Рушій TTS",
+    "Edge-Stimme": "Голос Edge",
+    "gTTS-Sprache": "Мова gTTS",
+    "Referenzaufnahme der gewünschten Stimme": "Референсний запис бажаного голосу",
+    "Piper-Stimmenmodell (.onnx)": "Голосова модель Piper (.onnx)",
+    "Modellkonfiguration (.json, optional)": "Конфігурація моделі (.json, необов’язково)",
+    "Modell-ID oder lokaler Ordner": "ID моделі або локальна тека",
+    "Sprecher-ID (optional)": "ID мовця (необов’язково)",
+    "Revision (optional)": "Ревізія (необов’язково)",
+    "FLORES-Quelle": "FLORES-джерело",
+    "FLORES-Ziel": "FLORES-ціль",
+    "DeepL API-Key": "Ключ API DeepL",
+    "Gemini API-Key": "Ключ API Gemini",
+    "Gemini-Modell": "Модель Gemini",
+    "Gemini-Fallback-Modelle (Komma)": "Резервні моделі Gemini (через кому)",
+    "DeepL-Key anlegen": "Створити ключ DeepL",
+    "Gemini-Key anlegen": "Створити ключ Gemini",
+    "Schlüssel anzeigen": "Показати ключі",
+    "Ich habe die Erlaubnis, diese Stimme zu verwenden.": (
+        "Я маю дозвіл використовувати цей голос."
+    ),
+    "Vorhandene Ausgaben ersetzen": "Замінити наявні результати",
+    "Vorhandene SRT nutzen (Video→Text überspringen)": (
+        "Використовувати наявні SRT (пропустити відео→текст)"
+    ),
+    "Transkript optional mit Gemini korrigieren": (
+        "За бажанням виправляти транскрипт через Gemini"
+    ),
+    "Strg+O: Datei · Strg+Enter: Start · Esc: Abbrechen": (
+        "Ctrl+O: файл · Ctrl+Enter: старт · Esc: скасувати"
+    ),
+    "Mindestabstand zwischen Gemini-Anfragen in Sekunden.": (
+        "Мінімальний інтервал між запитами до Gemini в секундах."
+    ),
+    "Original-Untertitel (SRT, optional)": "Оригінальні субтитри (SRT, необов’язково)",
+    "Original-Untertitel auswählen": "Вибрати оригінальні субтитри",
+
+    "Leer lassen für Zielsprache automatisch. Optional z. B. de, en, fr oder es.": (
+        "Залиште порожнім для автоматичного вибору цільової мови. Наприклад: de, en, fr або es."
+    ),
+    "float16 benötigt die explizite Auswahl NVIDIA-GPU (CUDA).": (
+        "float16 потребує явного вибору NVIDIA-GPU (CUDA)."
+    ),
+    "Piper nutzt dein lokales ONNX-Stimmenmodell. Modell, Sprecher-ID und Tempo "
+    "stellst du unter „Erweitert“ ein.": (
+        "Piper використовує вашу локальну голосову модель ONNX. Модель, ID мовця та "
+        "темп налаштовуються в розділі «Додатково»."
+    ),
+    "Chatterbox übernimmt die Stimme aus deiner Referenzaufnahme. Aufnahme und "
+    "Einwilligung stellst du unter „Erweitert“ ein.": (
+        "Chatterbox переймає голос із вашого референсного запису. Запис і згоду "
+        "налаштовуєте в розділі «Додатково»."
+    ),
+    "Automatisch nutzt CUDA, wenn die lokale Engine und deine Installation es "
+    "unterstützen; Edge TTS rechnet im Onlinedienst.": (
+        "Автоматично використовує CUDA, якщо локальний рушій і ваша інсталяція це "
+        "підтримують; Edge TTS працює онлайн."
+    ),
+    "Edge TTS benötigt kein lokales Stimmenmodell. Die Stimme wählst du im Tab "
+    "„Start“; die Textabschnitte werden online vertont.": (
+        "Edge TTS не потребує локальної голосової моделі. Голос обирається на вкладці "
+        "«Старт»; текст озвучується онлайн."
+    ),
+    "gTTS nutzt Google Translate Text-to-Speech online. Es gibt keine einzelnen "
+    "Stimmen wie bei Edge; im Start-Tab kann optional ein Sprachcode eingetragen "
+    "werden.": (
+        "gTTS використовує Google Translate Text-to-Speech онлайн. Окремих голосів, "
+        "як в Edge, немає; на вкладці «Старт» можна вказати код мови."
+    ),
+    "Ohne eigenen JSON-Pfad wird <modell>.onnx.json verwendet. Ein kleinerer "
+    "Längenfaktor spricht schneller.": (
+        "Без власного шляху JSON використовується <модель>.onnx.json. Менший "
+        "коефіцієнт довжини означає швидше мовлення."
+    ),
+    "Empfohlen: 6 bis 10 Sekunden saubere Sprache ohne Musik oder Hall. Chatterbox "
+    "versieht erzeugtes Audio mit einem nicht hörbaren PerTh-Wasserzeichen. Nutze "
+    "nur Stimmen mit ausdrücklicher Erlaubnis.": (
+        "Рекомендовано: 6–10 секунд чистого мовлення без музики та відлуння. "
+        "Chatterbox додає нечутний водяний знак PerTh. Використовуйте лише голоси "
+        "з явним дозволом."
+    ),
+    "Niedrige NLLB-Batches sparen Speicher. Bei CPU-Betrieb sind Whisper small, "
+    "int8 und ein NLLB-Batch von 2 bis 4 ein guter Start.": (
+        "Малі пакети NLLB економлять пам’ять. Для CPU гарний старт — Whisper small, "
+        "int8 і пакет NLLB 2–4."
+    ),
+    "Bereit für ein Video": "Готово до відео",
+    "Noch nicht gestartet": "Ще не запущено",
+    "Vorbereitung": "Підготовка",
+    "Abbruch": "Скасування",
+    "Abbruch wird sicher ausgeführt …": "Скасування виконується безпечно …",
+    "Der erste Modellstart kann einige Minuten dauern.": (
+        "Перший запуск моделі може тривати кілька хвилин."
+    ),
+    "Die Pipeline wurde beendet, hat aber kein Video erzeugt.": (
+        "Обробку завершено, але відео не створено."
+    ),
+    "Download fehlgeschlagen": "Не вдалося завантажити",
+    "Download wird vorbereitet …": "Підготовка завантаження …",
+    "Ein laufender Modell- oder Netzwerkaufruf darf noch zurückkehren.": (
+        "Поточний виклик моделі або мережі ще може завершитися."
+    ),
+    "Modell vollständig geladen ✓": "Модель повністю завантажена ✓",
+    "Pipeline und Modelle werden vorbereitet …": "Підготовка обробки та моделей …",
+    "Protokoll in die Zwischenablage kopiert": "Журнал скопійовано в буфер обміну",
+    "Verarbeitung läuft. Details stehen im Protokoll.": (
+        "Обробка триває. Подробиці в журналі."
+    ),
+    "System wird geprüft …": "Система перевіряється …",
+    "Sprachpaket wird vorbereitet …": "Готується мовний пакет …",
+    "Nach dem Lauf erscheinen hier die Ergebnisse.": (
+        "Після запуску тут з’являться результати."
+    ),
+}
+
+_tables: dict[str, dict[str, str]] = {}
+_reverse: dict[str, str] = {}
+_current_language = DEFAULT_LANGUAGE
+
+
+def normalize(text: str) -> str:
+    """Vergleichsform eines GUI-Textes: alle Whitespace-Folgen zu einem Leerzeichen."""
+    return " ".join(str(text).split())
+
+
+def _register_table(code: str, mapping: Mapping[str, str]) -> None:
+    table = {
+        normalize(german): translated
+        for german, translated in mapping.items()
+        if normalize(german) and translated
+    }
+    _tables[code] = table
+    for german, translated in table.items():
+        _reverse.setdefault(normalize(translated), german)
+
+
+_register_table("uk", _UKRAINIAN)
+
+
+def language_code(display: str | None) -> str:
+    """Wandelt den angezeigten Sprachnamen in einen Sprachcode um."""
+    return _DISPLAY_TO_CODE.get((display or "").strip(), DEFAULT_LANGUAGE)
+
+
+def display_name(code: str) -> str:
+    return UI_LANGUAGE_NAMES.get(code, UI_LANGUAGE_NAMES[DEFAULT_LANGUAGE])
+
+
+def cache_file(code: str) -> Path:
+    """Ort der zwischengespeicherten Oberflächentexte einer Sprache."""
+    return Path.home() / ".linguoai" / f"ui-{code}.json"
+
+
+def _match_case(source: str, translated: str) -> str:
+    """Einzelwörter kommen maschinell oft klein zurück; Beschriftungen bleiben groß."""
+    if not source or not translated:
+        return translated
+    if source[:1].isupper() and translated[:1].islower():
+        return translated[:1].upper() + translated[1:]
+    return translated
+
+
+_GTX_ENDPOINT = "https://translate.googleapis.com/translate_a/single"
+_GTX_BATCH_SIZE = 30
+
+
+def _gtx_request(text: str, target: str, timeout: float = 25.0) -> str:
+    """Eine Anfrage an den öffentlichen Google-Übersetzer-Endpunkt."""
+    import urllib.parse
+    import urllib.request
+
+    query = urllib.parse.urlencode(
+        {"client": "gtx", "sl": "de", "tl": target, "dt": "t", "q": text}
+    )
+    request = urllib.request.Request(
+        f"{_GTX_ENDPOINT}?{query}", headers={"User-Agent": "LinguoAI"}
+    )
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    return "".join(part[0] for part in payload[0] if part and part[0])
+
+
+def _google_translations(code: str, texts: Sequence[str]) -> dict[str, str]:
+    """Übersetzt Oberflächentexte über den öffentlichen Google-Endpunkt."""
+    import time
+
+    result: dict[str, str] = {}
+    for start in range(0, len(texts), _GTX_BATCH_SIZE):
+        chunk = list(texts[start : start + _GTX_BATCH_SIZE])
+        translated = ""
+        try:
+            translated = _gtx_request("\n".join(chunk), code)
+        except Exception:
+            translated = ""
+        lines = [line.strip() for line in translated.split("\n")] if translated else []
+        if len(lines) == len(chunk):
+            result.update(zip(chunk, lines, strict=True))
+            for key in chunk:
+                result[key] = _match_case(key, result[key])
+        else:
+            for text in chunk:
+                try:
+                    single = _gtx_request(text, code)
+                except Exception:
+                    continue
+                if single.strip():
+                    result[text] = _match_case(text, single.strip())
+        time.sleep(0.25)
+    return result
+
+
+def ensure_language(
+    code: str,
+    *,
+    translator: Callable[[str, Sequence[str]], Mapping[str, str]] | None = None,
+    cache_path: Path | None = None,
+) -> bool:
+    """Stellt die Texttabelle einer Sprache bereit (statisch, Cache oder online)."""
+    if code == DEFAULT_LANGUAGE or code in _tables:
+        return True
+    target = cache_path or cache_file(code)
+    try:
+        cached = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cached = None
+    if isinstance(cached, dict) and cached:
+        _register_table(code, {str(key): str(value) for key, value in cached.items()})
+        return True
+    build = translator or _google_translations
+    try:
+        built = dict(build(code, list(_UKRAINIAN)))
+    except Exception:
+        return False
+    built = {key: value for key, value in built.items() if value}
+    if not built:
+        return False
+    _register_table(code, built)
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            json.dumps(built, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+    except (OSError, TypeError, ValueError):
+        pass
+    return True
+
+
+def language_ready(code: str) -> bool:
+    """Ist die Texttabelle dieser Sprache schon geladen?"""
+    return code == DEFAULT_LANGUAGE or code in _tables
+
+
+def set_language(code: str) -> str:
+    """Setzt die aktive Oberflächensprache und gibt den gültigen Code zurück."""
+    global _current_language
+    _current_language = code if code in UI_LANGUAGE_NAMES else DEFAULT_LANGUAGE
+    return _current_language
+
+
+def current_language() -> str:
+    return _current_language
+
+
+def switch_text(text: str, language: str) -> str:
+    """Übersetzt einen bekannten Text in die Zielsprache; Unbekanntes bleibt."""
+    key = normalize(text)
+    if not key:
+        return text
+    if language == DEFAULT_LANGUAGE:
+        return _reverse.get(key, text)
+    return _tables.get(language, {}).get(key, text)
+
+
+def translate(text: str) -> str:
+    """Übersetzt in die aktive Oberflächensprache."""
+    return switch_text(text, _current_language)
+
+
+def has_translation(text: str) -> bool:
+    key = normalize(text)
+    return key in _tables.get("uk", {}) or key in _reverse

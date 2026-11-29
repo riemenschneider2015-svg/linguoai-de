@@ -171,7 +171,7 @@ function fixture(configuration = {}) {
 
   const window = { location: { href: "https://example.test/linguoai/web.html", origin: "https://example.test" }, addEventListener() {} };
   context = vm.createContext({
-    console, URL, Uint8Array, AbortController, Blob, crypto: webcrypto, XMLHttpRequest: Xhr,
+    console, URL, Uint8Array, AbortController, Blob, TextDecoder, crypto: webcrypto, XMLHttpRequest: Xhr,
     fetch, window,
     document: { getElementById: element, createElement: () => new Element(), body: new Element() },
     setTimeout: (callback, milliseconds) => {
@@ -201,12 +201,34 @@ function fixture(configuration = {}) {
   const file = new Blob([Buffer.alloc(configuration.size || 2 * chunkBytes + 137, 17)]);
   file.name = "sample.mp4";
   return {
-    client: context.__client, file, calls, delays, elements,
+    client: context.__client, file, calls, delays, element, elements,
     uniqueCreates: () => uniqueCreates, putAttempts: () => putAttempts,
     session: () => session,
     start: () => context.__client.uploadFile(file, { target_language: "en", source_language: "de", asr_engine: "parakeet" }),
   };
 }
+
+test("a selected SRT is sent as UTF-8 text and invalid encoding never starts an upload", async () => {
+  const f = fixture({ size: 12, fetchOverride: () => ({
+    ok: false, status: 422, json: async () => ({ detail: "Test response" }),
+  }) });
+  f.client.state.uploading = false;
+  f.client.state.capabilities = { subtitle_inputs: ["srt"], max_subtitle_bytes: 524288 };
+  f.element("video-file").files = [f.file];
+  f.element("asr-engine").value = "parakeet";
+  const submit = () => f.element("upload-form").listeners.submit[0]({ preventDefault() {} });
+  const source = "1\n00:00:00,000 --> 00:00:01,000\nGrüße!";
+  f.element("subtitle-file").files = [Object.assign(new Blob([Uint8Array.of(255)]), { name: "in.srt" })];
+  await submit();
+  assert.match(f.element("upload-error").textContent, /UTF-8/);
+  assert.equal(f.calls.length, 0);
+  f.element("subtitle-file").files = [Object.assign(new Blob([source]), { name: "in.srt" })];
+  await submit();
+  const request = f.calls.find((entry) => entry.path.endsWith("/uploads"));
+  const options = JSON.parse(request.body).options;
+  assert.equal(options.subtitle_text, source);
+  assert.equal(options.asr_engine, undefined);
+});
 
 test("a stalled response body times out with a recoverable API error", async () => {
   const f = fixture({

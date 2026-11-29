@@ -195,8 +195,10 @@ class ObservedHTTPTransport(httpx.BaseTransport):
 
 @pytest.mark.parametrize("recovery", ["normal", "lost_ack", "duplicate"])
 def test_real_http_browser_chunk_upload_worker_chunk_result_and_private_downloads(
-    live_api, recovery
+    live_api, recovery, monkeypatch
 ):
+    # The fixture's pipeline simulates the optional Whisper worker.
+    monkeypatch.setattr("linguoai.web_worker._installed", lambda module: module == "faster_whisper")
     api = live_api
     metrics = SimpleNamespace(
         lock=threading.Lock(),

@@ -137,7 +137,7 @@
 <li><div class="step-card-header"><span class="step-pill">02</span></div><div>
 <h3>Скачайте и распакуйте LinguoAI</h3>
 <p>Скачайте ZIP-файл. В папке загрузок нажмите на него правой кнопкой мыши и выберите «Извлечь всё». Затем откройте распакованную папку.</p>
-<p><a class="button button-secondary" download="" href="/downloads/LinguoAI-2.2.2-source.zip">Скачать LinguoAI 2.2.2 ↓</a></p>
+<p><a class="button button-secondary" download="" href="/downloads/LinguoAI-2.3.0-source.zip">Скачать LinguoAI 2.3.0 ↓</a></p>
 <p class="step-result">Вы в нужной папке, если видите файл <code>pyproject.toml</code> и папку <code>linguoai</code> .</p>
 </div></li>
 <li><div class="step-card-header"><span class="step-pill">03</span></div><div>
@@ -266,8 +266,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <summary>Python-Wheel</summary>
 <div>
 <p>Готовый пакет для существующей среды Python; FFmpeg по-прежнему требуется.</p>
-<p><a class="text-link" download="" href="/downloads/linguoai-2.2.2-py3-none-any.whl">Загрузить Wheel ↓</a></p>
-<pre><code>python -m pip install ".\linguoai-2.2.2-py3-none-any.whl[desktop]"
+<p><a class="text-link" download="" href="/downloads/linguoai-2.3.0-py3-none-any.whl">Загрузить Wheel ↓</a></p>
+<pre><code>python -m pip install ".\linguoai-2.3.0-py3-none-any.whl[desktop]"
 python -m linguoai</code></pre>
 </div>
 </details>
@@ -291,6 +291,9 @@ python -m linguoai</code></pre>
 <section aria-labelledby="asr-title" class="guide-section" id="spracherkennung">
 <p class="section-kicker">Дополнительный вариант для более быстрого распознавания на CPU</p>
 <h2 id="asr-title">Parakeet или Whisper?</h2>
+<p>Загрузите видео и исходные субтитры, затем укажите язык файла SRT. В настольной версии одноимённый файл SRT в папке видео определяется автоматически.</p>
+<pre><code>python -m linguoai --input film.mp4 --srt original.srt --source-language de --language en --output film.en.mp4</code></pre>
+<pre><code>python -m pip install -e ".[whisper]"</code></pre>
 <div class="guide-engine-grid">
 <article><h3>Parakeet · 25 языков</h3><p>NVIDIA Parakeet v3 распознаёт 25 европейских языков. Дополнительный адаптер sherpa-onnx работает локально на CPU, по умолчанию в четыре потока.</p><p><a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3">Карточка модели NVIDIA ↗</a></p></article>
 <article><h3>Whisper · универсальный</h3><p>Faster-Whisper остаётся вариантом по умолчанию: автоматическое определение языка, более широкий выбор языков и обработка на CPU или GPU.</p><p><a href="https://github.com/SYSTRAN/faster-whisper">Faster-Whisper ↗</a></p></article>
@@ -350,6 +353,7 @@ python -m linguoai</code></pre>
 <div>
 <ul>
 <li>NLLB-200 локальный, Google Translate без ключа, DeepL-SDK или Gemini.</li>
+<li>Сначала Gemini использует gemini-3.5-flash. Когда дневная квота исчерпана, LinguoAI продолжает перевод с помощью gemini-3.5-flash-lite.</li>
 <li>Необязательный возврат только после явного выбора — в противном случае будет связываться только с одним поставщиком.</li>
 <li>URL, адреса электронной почты, валюты, единицы измерения и проценты защищены во время перевода.</li>
 <li>Таймауты, ограниченное количество повторов и кэш для одинаковых текстовых разделов.</li>

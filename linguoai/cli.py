@@ -18,6 +18,9 @@ from .config import (
     TTS_DEVICES,
     TTS_ENGINES,
     AppConfig,
+    gemini_api_key_from_env,
+    gemini_fallback_models_from_env,
+    gemini_model_from_env,
 )
 from .domain import ProgressUpdate
 from .errors import CancelledError, LinguoAIError
@@ -27,18 +30,29 @@ from .pipeline import VideoDubbingPipeline
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="linguoai",
-        description="Transkribiert, übersetzt und synchronisiert die Tonspur von Videos.",
+        description="Übersetzt vorhandene SRT-Untertitel oder Sprache und vertont Videos.",
     )
     parser.add_argument("-i", "--input", help="Videodatei oder Ordner")
+    parser.add_argument(
+        "--srt",
+        type=Path,
+        help="Original-Untertitel für ein Video. Eine gleichnamige .srt wird automatisch erkannt.",
+    )
     parser.add_argument("-o", "--output", help="Zieldatei oder Zielordner")
+    parser.add_argument(
+        "--no-use-existing-subtitles",
+        action="store_false",
+        dest="use_existing_subtitles",
+        help="Automatische SRT-Suche ausschalten. Eine explizite --srt bleibt aktiv.",
+    )
     parser.add_argument("-l", "--language", default="en", help="Zielsprache, z. B. de oder en")
     parser.add_argument(
-        "--source-language", help="Quellsprache: Whisper automatisch, bei Parakeet erforderlich"
+        "--source-language", help="Sprache der Untertitel oder der Originaltonspur, z. B. de"
     )
     parser.add_argument(
         "-s",
         "--service",
-        default="google",
+        default="gemini",
         choices=TRANSLATION_SERVICES,
         help="Exklusiv verwendeter primärer Übersetzungsdienst",
     )
@@ -155,7 +169,18 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="ASR-Text cue-stabil mit Gemini korrigieren",
     )
-    parser.add_argument("--gemini-model", default="gemini-3.5-flash")
+    parser.add_argument("--gemini-model", default=gemini_model_from_env())
+    parser.add_argument(
+        "--gemini-fallback-model",
+        action="append",
+        help="Nächstes Gemini-Modell bei erschöpftem Tageskontingent. Mehrfach angebbar.",
+    )
+    parser.add_argument(
+        "--gemini-pause",
+        type=float,
+        default=AppConfig().gemini_request_pause_seconds,
+        help="Mindestabstand zwischen Gemini-Anfragen in Sekunden",
+    )
     parser.add_argument(
         "--nllb-model",
         default="facebook/nllb-200-distilled-600M",
@@ -206,6 +231,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--input und --output sind im CLI-Modus erforderlich")
 
     config = AppConfig(
+        subtitle_path=args.srt,
+        use_existing_subtitles=args.use_existing_subtitles,
         target_language=args.language,
         source_language=args.source_language,
         translation_service=args.service,
@@ -241,7 +268,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         translation_context_characters=args.translation_context_characters,
         optimize_transcript=args.optimize,
         gemini_model=args.gemini_model,
-        gemini_api_key=os.environ.get("GEMINI_API_KEY", ""),
+        gemini_fallback_models=(
+            tuple(args.gemini_fallback_model)
+            if args.gemini_fallback_model is not None
+            else gemini_fallback_models_from_env()
+        ),
+        gemini_request_pause_seconds=args.gemini_pause,
+        gemini_api_key=gemini_api_key_from_env(os.environ),
         deepl_api_key=os.environ.get("DEEPL_API_KEY", ""),
         nllb_model=args.nllb_model,
         nllb_device=args.nllb_device,

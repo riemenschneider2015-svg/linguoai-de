@@ -2,9 +2,11 @@ import importlib.util
 import re
 import threading
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 from urllib.parse import quote
 
+from linguoai import translation as translation_module
 from linguoai.cache import LRUCache
 from linguoai.config import AppConfig
 from linguoai.domain import Segment
@@ -12,10 +14,12 @@ from linguoai.errors import CancelledError, TranslationError
 from linguoai.translation import (
     GOOGLE_TARGET_LANGUAGE_ALIASES,
     DeepTranslatorAdapter,
+    GeminiRateLimitError,
     GeminiStructuredClient,
     GoogleBatchFormatError,
     GoogleRateLimitError,
     TranslationManager,
+    _gemini_rate_limit,
 )
 
 
@@ -53,6 +57,152 @@ class ContextAwareFakeAdapter(FakeAdapter):
             target_language=target_language,
             cancel_event=cancel_event,
         )
+
+
+class FakeGeminiClientError(Exception):
+    def __init__(self, code: int, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class GeminiRateLimitTests(unittest.TestCase):
+    def setUp(self) -> None:
+        translation_module._gemini_shared_interval = 0.0
+        translation_module._gemini_next_request_at = 0.0
+
+    def test_minute_limit_uses_provider_retry_delay(self) -> None:
+        error = FakeGeminiClientError(
+            429,
+            '{"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", '
+            '"details": [{"@type": "type.googleapis.com/google.rpc.RetryInfo", '
+            '"retryDelay": "37s"}]}}',
+        )
+        converted = _gemini_rate_limit(error)
+        self.assertIsNotNone(converted)
+        assert converted is not None
+        self.assertFalse(converted.daily)
+        self.assertEqual(converted.retry_after_seconds, 37.0)
+        self.assertTrue(GeminiStructuredClient.is_retryable(converted))
+
+    def test_rate_limit_redacts_credentials_before_truncating_provider_details(self) -> None:
+        key = "synthetic-private-key"
+        error = FakeGeminiClientError(429, f"RESOURCE_EXHAUSTED {key} 'retryDelay': '16s'")
+        converted = _gemini_rate_limit(error, api_key=key)
+        assert converted is not None
+        self.assertNotIn(key, str(converted))
+        self.assertNotIn(key, converted.detail)
+        self.assertEqual(converted.retry_after_seconds, 16.0)
+
+    def test_daily_quota_is_not_retried_and_explains_the_reset(self) -> None:
+        error = FakeGeminiClientError(
+            429,
+            '{"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": '
+            '"quotaId: GenerateRequestsPerDayPerProjectPerModel-FreeTier"}}',
+        )
+        converted = _gemini_rate_limit(error)
+        assert converted is not None
+        self.assertTrue(converted.daily)
+        self.assertFalse(GeminiStructuredClient.is_retryable(converted))
+        self.assertIn("Tageskontingent", str(converted))
+
+    def test_real_free_tier_day_limit_is_detected(self) -> None:
+        error = FakeGeminiClientError(
+            429,
+            "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your "
+            "current quota. Quota exceeded for metric: generativelanguage.googleapis.com/"
+            "generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, "
+            "description: Generate content requests per day limit exceeded on Free Tier. "
+            "Please retry in 15h27m30.877067149s.'}}",
+        )
+        converted = _gemini_rate_limit(error)
+        assert converted is not None
+        self.assertTrue(converted.daily)
+        self.assertFalse(GeminiStructuredClient.is_retryable(converted))
+        self.assertIn("Tageskontingent", str(converted))
+        self.assertIn("15 h 27 min", str(converted))
+        self.assertGreater(converted.retry_after_seconds, 3_600)
+
+    def test_minute_limit_reads_human_retry_text(self) -> None:
+        converted = _gemini_rate_limit(
+            FakeGeminiClientError(429, "requests per minute limit exceeded. Please retry in 30.5s.")
+        )
+        assert converted is not None
+        self.assertFalse(converted.daily)
+        self.assertEqual(converted.retry_after_seconds, 30.5)
+
+    def test_unrelated_errors_are_not_converted(self) -> None:
+        self.assertIsNone(_gemini_rate_limit(FakeGeminiClientError(500, "boom")))
+
+    def test_rate_limit_slows_the_shared_pace(self) -> None:
+        class FakeModels:
+            def generate_content(self, **kwargs):
+                raise FakeGeminiClientError(429, 'retryDelay": "12s"')
+
+        client = GeminiStructuredClient(api_key="key", model="model", minimum_interval_seconds=6.0)
+        client._types = SimpleNamespace(GenerateContentConfig=lambda **kwargs: None)
+        client._client = SimpleNamespace(models=FakeModels())
+        with self.assertRaises(GeminiRateLimitError):
+            client.rewrite(["Hallo"], system_instruction="system", task="task")
+        self.assertEqual(client.minimum_interval_seconds, 9.0)
+        self.assertEqual(translation_module._gemini_shared_interval, 9.0)
+
+    def test_second_client_shares_the_slowdown(self) -> None:
+        translation_module._gemini_shared_interval = 12.0
+        client = GeminiStructuredClient(api_key="key", model="model", minimum_interval_seconds=6.0)
+        client._wait_for_request_slot(None)
+        cancel = threading.Event()
+        cancel.set()
+        with self.assertRaises(CancelledError):
+            client._wait_for_request_slot(cancel)
+
+
+class GeminiModelFallbackTests(unittest.TestCase):
+    def setUp(self) -> None:
+        translation_module._gemini_shared_interval = 0.0
+        translation_module._gemini_next_request_at = 0.0
+
+    @staticmethod
+    def _client(models, **kwargs) -> GeminiStructuredClient:
+        client = GeminiStructuredClient(
+            api_key="key",
+            model="gemini-3.5-flash",
+            fallback_models=("gemini-3.5-flash-lite",),
+            **kwargs,
+        )
+        client._types = SimpleNamespace(GenerateContentConfig=lambda **config: None)
+        client._client = SimpleNamespace(models=models)
+        return client
+
+    def test_daily_quota_switches_to_fallback_model(self) -> None:
+        calls: list[str] = []
+
+        class FakeModels:
+            def generate_content(self, **kwargs):
+                calls.append(kwargs["model"])
+                if kwargs["model"] == "gemini-3.5-flash":
+                    raise FakeGeminiClientError(429, "requests per day limit exceeded on Free Tier")
+                return SimpleNamespace(
+                    text='{"segments": [{"id": "segment-00000", "text": "Hallo"}]}'
+                )
+
+        messages: list[str] = []
+        client = self._client(FakeModels(), logger=messages.append)
+        result = client.rewrite(["Hallo"], system_instruction="system", task="task")
+        self.assertEqual(result, ["Hallo"])
+        self.assertEqual(calls, ["gemini-3.5-flash", "gemini-3.5-flash-lite"])
+        self.assertEqual(client.model, "gemini-3.5-flash-lite")
+        self.assertTrue(any("wechsle auf" in message for message in messages))
+
+    def test_all_models_exhausted_reports_daily_quota(self) -> None:
+        class FakeModels:
+            def generate_content(self, **kwargs):
+                raise FakeGeminiClientError(429, "requests per day limit exceeded")
+
+        client = self._client(FakeModels())
+        with self.assertRaises(GeminiRateLimitError) as raised:
+            client.rewrite(["Hallo"], system_instruction="system", task="task")
+        self.assertTrue(raised.exception.daily)
+        self.assertEqual(client.model, "gemini-3.5-flash-lite")
 
 
 class TranslationTests(unittest.TestCase):

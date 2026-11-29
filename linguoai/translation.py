@@ -112,6 +112,99 @@ class GoogleBatchFormatError(TranslationError):
     """A successful response lost cue boundaries; only then retry individual cues."""
 
 
+_GEMINI_MINIMUM_RETRY_SECONDS = 5.0
+_GEMINI_MAXIMUM_RETRY_SECONDS = 90.0
+_GEMINI_MAXIMUM_INTERVAL_SECONDS = 30.0
+
+# Gemini limits gelten pro Projekt, nicht pro Client. Übersetzung, Optimierung und
+# Timing-Kürzung teilen sich daher einen gemeinsamen Anfragetakt.
+_gemini_pacing_lock = threading.Lock()
+_gemini_shared_interval = 0.0
+_gemini_next_request_at = 0.0
+_GEMINI_RETRY_DELAY = re.compile(r"""retryDelay["']?\s*[:=]\s*["']?([0-9.]+)s""", re.IGNORECASE)
+_GEMINI_RETRY_IN = re.compile(
+    r"retry in\s+(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:([0-9.]+)s)?", re.IGNORECASE
+)
+# Google formuliert das Tageslimit als "requests per day limit exceeded".
+_GEMINI_DAILY_QUOTA = re.compile(r"per\s*day|per_day|perday|daily", re.IGNORECASE)
+# "limit: 0" bedeutet: Modell ist im aktuellen Tarif gar nicht verfügbar.
+_GEMINI_UNAVAILABLE = re.compile(r"limit:\s*0\b")
+
+
+class GeminiRateLimitError(TranslationError):
+    """Gemini hat ein Kontingent überschritten (HTTP 429)."""
+
+    code = 429
+
+    def __init__(self, *, daily: bool, retry_after_seconds: float, detail: str = "") -> None:
+        self.daily = daily
+        self.retry_after_seconds = retry_after_seconds
+        self.detail = detail
+        if daily:
+            message = (
+                "Gemini-Tageskontingent erreicht oder Modellkontingent ausgeschöpft (HTTP 429)."
+            )
+            if retry_after_seconds:
+                message += (
+                    f" Die API meldet eine Wartezeit von {_format_duration(retry_after_seconds)}."
+                )
+        else:
+            message = (
+                "Gemini-Anfragelimit erreicht (HTTP 429). Der Abstand zwischen Anfragen wird "
+                f"erhöht. Nächster Versuch frühestens nach {math.ceil(retry_after_seconds)} s."
+            )
+        if detail:
+            message = f"{message} Details: {' '.join(detail.split())[:200]}"
+        super().__init__(message)
+
+
+def _format_duration(seconds: float) -> str:
+    total = round(max(0.0, seconds))
+    hours, remainder = divmod(total, 3600)
+    minutes, secs = divmod(remainder, 60)
+    if hours:
+        return f"{hours} h {minutes} min"
+    if minutes:
+        return f"{minutes} min {secs} s"
+    return f"{secs} s"
+
+
+def _parse_retry_delay(text: str) -> float:
+    """Liest sowohl ``retryDelay: 37s`` als auch ``Please retry in 15h27m30s``."""
+    match = _GEMINI_RETRY_DELAY.search(text)
+    if match:
+        try:
+            return float(match.group(1))
+        except ValueError:
+            pass
+    match = _GEMINI_RETRY_IN.search(text)
+    if match and any(match.groups()):
+        return (
+            float(match.group(1) or 0) * 3600
+            + float(match.group(2) or 0) * 60
+            + float(match.group(3) or 0)
+        )
+    return 0.0
+
+
+def _gemini_rate_limit(error: BaseException, *, api_key: str = "") -> GeminiRateLimitError | None:
+    """Erkennt 429-Antworten und macht daraus eine handlungsfähige Meldung."""
+    status = getattr(error, "code", None) or getattr(error, "status_code", None)
+    text = redact_secrets(error, api_key)
+    if status != 429 and "RESOURCE_EXHAUSTED" not in text:
+        return None
+    daily = bool(_GEMINI_DAILY_QUOTA.search(text) or _GEMINI_UNAVAILABLE.search(text))
+    delay = _parse_retry_delay(text)
+    if daily:
+        retry_after = delay
+    else:
+        retry_after = max(
+            _GEMINI_MINIMUM_RETRY_SECONDS,
+            min(_GEMINI_MAXIMUM_RETRY_SECONDS, delay or 20.0),
+        )
+    return GeminiRateLimitError(daily=daily, retry_after_seconds=retry_after, detail=text)
+
+
 def _google_batch_ranges(texts: Sequence[str]) -> list[tuple[int, int]]:
     """Budget markers and URL encoding as well as source characters for the GET request."""
     batches = []
@@ -385,7 +478,7 @@ class DeepTranslatorAdapter:
         self._deepl_client = client_class(self.api_key, send_platform_info=False)
         set_app_info = getattr(self._deepl_client, "set_app_info", None)
         if set_app_info:
-            set_app_info("LinguoAI", "2.2.2")
+            set_app_info("LinguoAI", "2.3.0")
         return self._deepl_client
 
     def _deepl_target(self) -> str | None:
@@ -422,15 +515,21 @@ class GeminiStructuredClient:
         model: str,
         request_timeout: float = 60.0,
         minimum_interval_seconds: float = 0.0,
+        fallback_models: Sequence[str] = (),
+        logger: Callable[[str], None] | None = None,
     ) -> None:
         self.api_key = api_key
         self.model = model
         self.request_timeout = request_timeout
         self.minimum_interval_seconds = max(0.0, float(minimum_interval_seconds))
+        # Bei erschöpftem Tageskontingent wird der Reihe nach auf diese Modelle gewechselt.
+        self._fallback_models = [
+            candidate for candidate in fallback_models if candidate and candidate != model
+        ]
+        self._log = logger or (lambda _message: None)
         self._client: Any | None = None
         self._types: Any | None = None
         self._request_lock = threading.Lock()
-        self._last_request_started = 0.0
 
     def rewrite(
         self,
@@ -470,13 +569,24 @@ class GeminiStructuredClient:
             response_json_schema=self._SCHEMA,
         )
         with self._request_lock:
-            self._wait_for_request_slot(cancel_event)
-            self._last_request_started = time.monotonic()
-            response = self._client.models.generate_content(
-                model=self.model,
-                contents=prompt,
-                config=config,
-            )
+            while True:
+                self._wait_for_request_slot(cancel_event)
+                try:
+                    response = self._client.models.generate_content(
+                        model=self.model,
+                        contents=prompt,
+                        config=config,
+                    )
+                    break
+                except Exception as exc:
+                    rate_limit = _gemini_rate_limit(exc, api_key=self.api_key)
+                    if rate_limit is None:
+                        raise
+                    if rate_limit.daily and self._switch_model():
+                        continue
+                    if not rate_limit.daily:
+                        self._slow_down()
+                    raise rate_limit from exc
         response_text = getattr(response, "text", None)
         if not response_text:
             raise TranslationError("Gemini lieferte keine Textantwort.")
@@ -505,10 +615,37 @@ class GeminiStructuredClient:
             raise TranslationError(f"Gemini-ID-Abweichung; fehlend={missing}, zusätzlich={extra}")
         return [by_id[segment_id] for segment_id in expected_ids]
 
+    def _switch_model(self) -> bool:
+        """Wechselt bei erschöpftem Tageskontingent auf das nächste Gemini-Modell."""
+        if not self._fallback_models:
+            return False
+        exhausted = self.model
+        self.model = self._fallback_models.pop(0)
+        self._log(f"Gemini-Tageskontingent für {exhausted} erschöpft, wechsle auf {self.model}.")
+        return True
+
+    def _slow_down(self) -> None:
+        """Nach einem 429 den gemeinsamen Takt senken, statt weiter dagegen zu laufen."""
+        global _gemini_shared_interval
+        increased = max(
+            self.minimum_interval_seconds * 1.5,
+            self.minimum_interval_seconds + 2.0,
+        )
+        self.minimum_interval_seconds = min(_GEMINI_MAXIMUM_INTERVAL_SECONDS, increased)
+        with _gemini_pacing_lock:
+            _gemini_shared_interval = max(_gemini_shared_interval, self.minimum_interval_seconds)
+
     def _wait_for_request_slot(self, cancel_event: threading.Event | None) -> None:
-        if self.minimum_interval_seconds <= 0 or self._last_request_started <= 0:
-            return
-        remaining = self.minimum_interval_seconds - (time.monotonic() - self._last_request_started)
+        """Reserviert projektweit den nächsten Gemini-Zeitplatz."""
+        with _gemini_pacing_lock:
+            global _gemini_next_request_at
+            interval = max(self.minimum_interval_seconds, _gemini_shared_interval)
+            if interval <= 0:
+                return
+            now = time.monotonic()
+            slot = max(now, _gemini_next_request_at)
+            _gemini_next_request_at = slot + interval
+            remaining = slot - now
         if remaining <= 0:
             return
         if cancel_event is None:
@@ -529,6 +666,8 @@ class GeminiStructuredClient:
 
     @staticmethod
     def is_retryable(error: BaseException) -> bool:
+        if isinstance(error, GeminiRateLimitError):
+            return not error.daily
         code = getattr(error, "code", None)
         if isinstance(code, int):
             return code in {408, 409, 429} or code >= 500
@@ -568,12 +707,16 @@ class GeminiTranslationAdapter:
         model: str,
         request_timeout: float = 60.0,
         minimum_interval_seconds: float = 0.0,
+        fallback_models: Sequence[str] = (),
+        logger: Callable[[str], None] | None = None,
     ) -> None:
         self.client = GeminiStructuredClient(
             api_key=api_key,
             model=model,
             request_timeout=request_timeout,
             minimum_interval_seconds=minimum_interval_seconds,
+            fallback_models=fallback_models,
+            logger=logger,
         )
 
     def preflight(self) -> None:
@@ -737,10 +880,8 @@ class TranslationManager:
                                     should_retry=getattr(
                                         adapter, "is_retryable", lambda _exc: True
                                     ),
-                                    retry_after=lambda exc: (
-                                        exc.retry_after_seconds
-                                        if isinstance(exc, GoogleRateLimitError)
-                                        else 0.0
+                                    retry_after=lambda exc: float(
+                                        getattr(exc, "retry_after_seconds", 0.0) or 0.0
                                     ),
                                     base_delay_seconds=self.config.request_retry_base_seconds,
                                     max_delay_seconds=self.config.request_retry_max_seconds,
@@ -845,6 +986,8 @@ class TranslationManager:
                 model=self.config.gemini_model,
                 request_timeout=self.config.request_timeout_seconds,
                 minimum_interval_seconds=self.config.gemini_request_pause_seconds,
+                fallback_models=self.config.gemini_fallback_models,
+                logger=self.logger,
             )
         if service == "nllb":
             from .local_translation import NllbTranslationAdapter
@@ -884,6 +1027,12 @@ class TranslationManager:
         return f"{name}: {rendered[:300]}"
 
     def _log_retry(self, service: str, attempt: int, error: BaseException) -> None:
+        if isinstance(error, GeminiRateLimitError):
+            self.logger(redact_secrets(error, self.config.gemini_api_key))
+            return
+        if service == "gemini" and getattr(error, "code", None) == 429:
+            self.logger("Gemini meldet zu viele Anfragen (429). Erhöhe die Gemini-Pause.")
+            return
         if isinstance(error, GoogleRateLimitError):
             wait_seconds = math.ceil(error.retry_after_seconds)
             self.logger(
@@ -911,6 +1060,8 @@ class GeminiTranscriptOptimizer:
             model=config.gemini_model,
             request_timeout=config.request_timeout_seconds,
             minimum_interval_seconds=config.gemini_request_pause_seconds,
+            fallback_models=config.gemini_fallback_models,
+            logger=self.logger,
         )
 
     def preflight(self) -> None:
@@ -954,6 +1105,7 @@ class GeminiTranscriptOptimizer:
                         f"Gemini-Optimierung: Retry {attempt} nach Fehler: {self._safe_error(exc)}"
                     ),
                     should_retry=getattr(self.client, "is_retryable", lambda _exc: True),
+                    retry_after=lambda exc: getattr(exc, "retry_after_seconds", 0.0),
                     base_delay_seconds=self.config.request_retry_base_seconds,
                     max_delay_seconds=self.config.request_retry_max_seconds,
                 )
@@ -1013,6 +1165,8 @@ class GeminiTimingOptimizer:
             model=config.gemini_model,
             request_timeout=config.request_timeout_seconds,
             minimum_interval_seconds=config.gemini_request_pause_seconds,
+            fallback_models=config.gemini_fallback_models,
+            logger=self.logger,
         )
 
     def preflight(self) -> None:
@@ -1085,6 +1239,7 @@ class GeminiTimingOptimizer:
                     f"{self._safe_error(exc)}"
                 ),
                 should_retry=getattr(self.client, "is_retryable", lambda _exc: True),
+                retry_after=lambda exc: getattr(exc, "retry_after_seconds", 0.0),
                 base_delay_seconds=self.config.request_retry_base_seconds,
                 max_delay_seconds=self.config.request_retry_max_seconds,
             )

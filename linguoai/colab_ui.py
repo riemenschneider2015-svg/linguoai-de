@@ -6,6 +6,7 @@ import atexit
 import inspect
 import math
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -29,11 +30,13 @@ from .config import (
     TTS_ENGINES,
     VIDEO_EXTENSIONS,
     AppConfig,
+    gemini_api_key_from_env,
 )
 from .domain import ProgressUpdate
 from .errors import CancelledError, LinguoAIError
 from .pipeline import VideoDubbingPipeline
 from .runtime import check_cancelled
+from .subtitles import find_sidecar
 
 COLAB_ROOT = Path("/content")
 DRIVE_ROOT = COLAB_ROOT / "drive" / "MyDrive"
@@ -175,6 +178,7 @@ def process_colab_job(
     save_to_drive: bool,
     drive_output_folder: str,
     *,
+    uploaded_subtitle: str | None = None,
     asr_engine: str = "whisper",
     parakeet_model_directory: str = "",
     parakeet_profile: str = "multilingual-v3",
@@ -196,16 +200,41 @@ def process_colab_job(
     fallback_to_google: bool = True,
     request_retries: int = 4,
     request_retry_base_seconds: float = 2.0,
-    gemini_request_pause_seconds: float = 2.5,
+    gemini_request_pause_seconds: float = 6.0,
     progress_callback: Callable[[float, str], None] | None = None,
     pipeline_ready: Callable[[VideoDubbingPipeline | None], None] | None = None,
     cancel_event: threading.Event | None = None,
 ) -> tuple[str, list[str]]:
     """Führt genau einen isolierten Colab-Job aus und liefert Downloadpfade."""
-    _validate_asr_options(
-        source_language, asr_engine, parakeet_model_directory, parakeet_profile, parakeet_threads
+    subtitle = resolve_optional_job_file(
+        uploaded_subtitle, "", label="Original-Untertitel", allowed_extensions=frozenset({".srt"})
     )
+    if uploaded_video and subtitle is None:
+        _validate_asr_options(
+            source_language,
+            asr_engine,
+            parakeet_model_directory,
+            parakeet_profile,
+            parakeet_threads,
+        )
     source = resolve_input_video(uploaded_video, drive_path)
+    if not uploaded_video and subtitle is None:
+        sidecar = find_sidecar(source)
+        if sidecar is not None:
+            subtitle = resolve_optional_job_file(
+                None,
+                str(sidecar),
+                label="Original-Untertitel",
+                allowed_extensions=frozenset({".srt"}),
+            )
+        else:
+            _validate_asr_options(
+                source_language,
+                asr_engine,
+                parakeet_model_directory,
+                parakeet_profile,
+                parakeet_threads,
+            )
     engine = tts_engine.strip().casefold()
     speech_device = tts_device.strip().casefold()
     if engine not in TTS_ENGINES:
@@ -239,7 +268,11 @@ def process_colab_job(
             allowed_extensions=frozenset({".json"}),
             required=True,
         )
-    assets = {path for path in (reference_source, piper_model_source, piper_config_source) if path}
+    assets = {
+        path
+        for path in (subtitle, reference_source, piper_model_source, piper_config_source)
+        if path is not None
+    }
     required_space = (
         source.stat().st_size * 3 + sum(path.stat().st_size for path in assets) + 4 * 1024**3
     )
@@ -268,6 +301,10 @@ def process_colab_job(
         output_directory.mkdir(parents=True, exist_ok=False)
         local_source = job_directory / f"input{source.suffix.lower()}"
         _copy_file_cancellable(source, local_source, active_cancel)
+        local_subtitle = None
+        if subtitle is not None:
+            local_subtitle = job_directory / "input.srt"
+            _copy_file_cancellable(subtitle, local_subtitle, active_cancel)
         local_reference: Path | None = None
         if reference_source is not None:
             local_reference = job_directory / f"voice-reference{reference_source.suffix.lower()}"
@@ -286,6 +323,7 @@ def process_colab_job(
         )
         config = AppConfig(
             target_language=target_language,
+            subtitle_path=local_subtitle,
             source_language=None if source_language == "auto" else source_language,
             translation_service=translation_service,
             fallback_services=(
@@ -317,7 +355,7 @@ def process_colab_job(
             chatterbox_cfg_weight=float(chatterbox_cfg_weight),
             optimize_transcript=optimize_transcript,
             deepl_api_key=deepl_api_key or os.environ.get("DEEPL_API_KEY", ""),
-            gemini_api_key=gemini_api_key or os.environ.get("GEMINI_API_KEY", ""),
+            gemini_api_key=(gemini_api_key or "").strip() or gemini_api_key_from_env(os.environ),
             nllb_model=nllb_model,
             nllb_revision=nllb_revision or None,
             nllb_batch_size=int(nllb_batch_size),
@@ -375,9 +413,12 @@ def process_colab_job(
             warnings = " Warnungen: " + " | ".join(completed.warnings)
         keep_output = True
         _schedule_output_cleanup(output_directory)
+        language_note = (
+            f", Quellsprache {completed.source_language}" if completed.source_language else ""
+        )
         return (
-            f"Fertig mit {engine}: {completed.segment_count} Segmente, Quelle "
-            f"{completed.source_language}.{drive_message}{warnings} "
+            f"Fertig mit {engine}: {completed.segment_count} Segmente{language_note}."
+            f"{drive_message}{warnings} "
             "Browser-Downloads bleiben sechs Stunden verfügbar.",
             [str(path) for path in artifacts],
         )
@@ -417,6 +458,28 @@ def _batch_sources(
     return [(None, path, Path(path).name or path) for path in paths]
 
 
+def _match_subtitles(
+    videos: Sequence[str], uploaded: str | Sequence[str] | None
+) -> list[str | None]:
+    if not uploaded:
+        return [None] * len(videos)
+    files = [uploaded] if isinstance(uploaded, str) else list(uploaded)
+    if len(videos) == len(files) == 1:
+        return [files[0]]
+    names = [Path(video).stem.casefold() for video in videos]
+    by_stem = {}
+    for path in files:
+        stem = Path(path).stem.casefold()
+        if stem not in names:
+            stem = re.sub(r"\.[a-z]{2,3}(?:[-_][a-z0-9]{2,8})?$", "", stem)
+        by_stem[stem] = path
+    if len(set(names)) != len(names) or len(by_stem) != len(files) or set(names) != set(by_stem):
+        raise ValueError(
+            "Für einen Batch mit Untertiteln pro Video eine gleichnamige SRT hochladen."
+        )
+    return [by_stem[name] for name in names]
+
+
 def process_colab_batch(
     uploaded_videos: str | Sequence[str] | None,
     drive_paths: str,
@@ -438,6 +501,7 @@ def process_colab_batch(
     save_to_drive: bool,
     drive_output_folder: str,
     *,
+    uploaded_subtitles: str | Sequence[str] | None = None,
     asr_engine: str = "whisper",
     parakeet_model_directory: str = "",
     parakeet_profile: str = "multilingual-v3",
@@ -459,17 +523,23 @@ def process_colab_batch(
     fallback_to_google: bool = True,
     request_retries: int = 4,
     request_retry_base_seconds: float = 2.0,
-    gemini_request_pause_seconds: float = 2.5,
+    gemini_request_pause_seconds: float = 6.0,
     continue_after_error: bool = True,
     progress_callback: Callable[[float, str], None] | None = None,
     pipeline_ready: Callable[[VideoDubbingPipeline | None], None] | None = None,
     cancel_event: threading.Event | None = None,
 ) -> tuple[str, list[str]]:
     """Verarbeitet mehrere Videos nacheinander und behält erfolgreiche Ergebnisse."""
-    _validate_asr_options(
-        source_language, asr_engine, parakeet_model_directory, parakeet_profile, parakeet_threads
-    )
+    if uploaded_videos and not uploaded_subtitles:
+        _validate_asr_options(
+            source_language,
+            asr_engine,
+            parakeet_model_directory,
+            parakeet_profile,
+            parakeet_threads,
+        )
     sources = _batch_sources(uploaded_videos, drive_paths)
+    subtitles = _match_subtitles([label for _, _, label in sources], uploaded_subtitles)
     active_cancel = cancel_event if cancel_event is not None else threading.Event()
     artifacts: list[str] = []
     completed_messages: list[str] = []
@@ -509,6 +579,7 @@ def process_colab_batch(
                 optimize_transcript,
                 save_to_drive,
                 drive_output_folder,
+                uploaded_subtitle=subtitles[index],
                 asr_engine=asr_engine,
                 parakeet_model_directory=parakeet_model_directory,
                 parakeet_profile=parakeet_profile,
@@ -618,6 +689,12 @@ def build_demo(
                 placeholder="Videos/video-1.mp4\nVideos/video-2.mp4",
                 lines=4,
             )
+        uploaded_subtitles = gr.File(
+            label="Original-Untertitel (optional). Bei mehreren Videos je eine gleichnamige SRT.",
+            file_types=[".srt"],
+            file_count="multiple",
+            type="filepath",
+        )
         with gr.Row():
             target_language = gr.Dropdown(
                 language_choices,
@@ -784,7 +861,7 @@ def build_demo(
                     step=0.05,
                     label="Prompt-Treue (CFG)",
                 )
-        with gr.Accordion("Spracherkennung: optionale Parakeet-CPU-Alternative", open=False):
+        with gr.Accordion("Spracherkennung für Videos ohne SRT", open=False):
             with gr.Row():
                 asr_engine = gr.Dropdown(
                     choices=list(ASR_ENGINES), value="whisper", label="Spracherkennung"
@@ -803,7 +880,8 @@ def build_demo(
                 parakeet_download_btn = gr.Button("Parakeet v3 herunterladen", scale=1)
             parakeet_threads = gr.Slider(1, 32, value=4, step=1, label="Parakeet-CPU-Threads")
             gr.Markdown(
-                "Wähle für den Einstieg **Whisper**. Für Parakeet wählst du das Profil "
+                "Mit vorhandenen Untertiteln überspringt LinguoAI die Spracherkennung. "
+                "Für Parakeet wählst du das Profil "
                 "**multilingual-v3**, klickst auf **Parakeet v3 herunterladen** und wählst "
                 "oben die Sprache deines Videos. Der Modellordner wird automatisch eingetragen. "
                 "Für **german-primeline** wählst du einen passenden vorhandenen Modellordner."
@@ -831,7 +909,7 @@ def build_demo(
                 gemini_request_pause_seconds = gr.Slider(
                     0.0,
                     20.0,
-                    value=2.5,
+                    value=6.0,
                     step=0.5,
                     label="Mindestpause zwischen Gemini-Anfragen",
                 )
@@ -852,6 +930,7 @@ def build_demo(
         downloads = gr.File(label="Ergebnisse herunterladen", file_count="multiple")
 
         inputs = [
+            uploaded_subtitles,
             uploaded_video,
             drive_path,
             target_language,
@@ -905,6 +984,7 @@ def build_demo(
             private_event_options = {"api_name": False}
 
         def run_with_progress(
+            uploaded_subtitle_values: str | Sequence[str] | None,
             uploaded_video_value: str | Sequence[str] | None,
             drive_path_value: str,
             target_language_value: str,
@@ -971,6 +1051,7 @@ def build_demo(
                 save_to_drive_value,
                 drive_output_folder_value,
                 asr_engine=asr_engine_value,
+                uploaded_subtitles=uploaded_subtitle_values,
                 parakeet_model_directory=parakeet_model_directory_value,
                 parakeet_profile=parakeet_profile_value,
                 parakeet_threads=parakeet_threads_value,

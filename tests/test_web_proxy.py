@@ -37,6 +37,7 @@ class ProxyPipeline:
 
 
 def test_uvicorn_prefix_strip_proxy_serves_assets_auth_jobs_and_worker(tmp_path, monkeypatch):
+    monkeypatch.setattr("linguoai.web_worker._installed", lambda module: module == "faster_whisper")
     monkeypatch.setattr(
         "linguoai.web_api.shutil.disk_usage",
         lambda _path: SimpleNamespace(total=2**40, used=0, free=2**40),

@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## 2.3.0
+
+- Vorhandene SRT-Untertitel liefern den Quelltext und die Zeitmarken für Übersetzung und Vertonung.
+- Desktop und CLI erkennen gleichnamige SRT-Dateien. Colab unterstützt SRT-Uploads und Drive-Sidecars.
+- Whisper und Parakeet sind optionale Installationspakete. Das Studio kann SRT-Aufträge an kompatible Worker vergeben.
+- Gemini wechselt bei ausgeschöpftem Tageslimit von Flash zu Flash-Lite. Kurzfristige Limits verwenden die Wartezeit des Anbieters und einen gemeinsamen Anfragetakt.
+- Rekursive Ordnerverarbeitung erhält die Verzeichnisstruktur, erkennt SRT-Sprachkürzel und berücksichtigt lange Windows-Pfade.
+- Der Desktop merkt sich Sprachen und Dienstauswahl, unterstützt den Wechsel der Oberflächensprache und schreibt ein rotierendes lokales Protokoll.
+- Die Quellcodeversion liest private Schlüssel aus der Projektumgebung oder einer lokalen `.env`.
+
 ## 2.2.2
 
 - Google Translate ohne Schlüssel bündelt kurze Untertitel und prüft ihre Zuordnung vor der Übernahme. Bei HTTP 429 hält die App weitere Google-Anfragen an.

@@ -213,6 +213,8 @@ class ParakeetTests(unittest.TestCase):
                         "input.mp4",
                         "-o",
                         "output.mp4",
+                        "--service",
+                        "google",
                         "--asr-engine",
                         "parakeet",
                         "--source-language",

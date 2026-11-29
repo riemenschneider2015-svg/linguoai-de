@@ -56,7 +56,7 @@ class FasterWhisperTranscriber:
             import faster_whisper  # noqa: F401
         except ImportError as exc:
             raise DependencyError(
-                "faster-whisper fehlt. Installiere das Projekt mit 'pip install -e .'."
+                'Whisper fehlt. Installiere es mit: pip install -e ".[whisper]"'
             ) from exc
 
     def close(self) -> None:
@@ -296,7 +296,7 @@ class FasterWhisperTranscriber:
                 from faster_whisper import WhisperModel
             except ImportError as exc:
                 raise DependencyError(
-                    "faster-whisper fehlt. Installiere das Projekt mit 'pip install -e .'."
+                    'Whisper fehlt. Installiere es mit: pip install -e ".[whisper]"'
                 ) from exc
             device = self.config.device
             if device == "auto":

@@ -149,6 +149,32 @@ class WebApiTests(unittest.TestCase):
         self.assertEqual(caps["default_engine"], "parakeet")
         self.assertEqual(len(caps["engines"][0]["profiles"][0]["languages"]), 25)
 
+    def test_srt_job_requires_srt_worker_but_no_asr(self):
+        self.login()
+        subtitles = "1\n00:00:00,000 --> 00:00:01,000\nGrüße!\n"
+        self.assertEqual(self.upload(subtitle_text="unlesbar").status_code, 422)
+        self.assertEqual(self.upload(subtitle_text="a" * 524289).status_code, 422)
+        self.assertEqual(
+            self.upload(subtitle_text=subtitles, translation_service="nllb").status_code, 422
+        )
+        unclaimed = self.upload(subtitle_text=subtitles)
+        self.assertEqual(unclaimed.status_code, 201, unclaimed.text)
+        self.assertNotIn("subtitle_text", unclaimed.json()["options"])
+        self.assertNotIn("subtitle_text", self.client.get("/api/jobs").text)
+
+        def claim(worker, caps):
+            return self.client.post(
+                "/api/worker/claim",
+                headers=self.worker_headers,
+                json={"worker_id": worker, "capabilities": caps},
+            ).json()["job"]
+
+        self.assertIsNone(claim("legacy", {"asr_engines": ["whisper"]}))
+        lease = claim("new", {"asr_engines": [], "subtitle_inputs": ["srt"]})
+        self.assertEqual(lease["options"]["subtitle_text"], subtitles)
+        fresh = self.upload(subtitle_text=subtitles, asr_engine="parakeet")
+        self.assertEqual(fresh.status_code, 201, fresh.text)
+
     def test_cancel_blocks_completion_and_public_downloads(self):
         self.login()
         job_id = self.upload().json()["id"]

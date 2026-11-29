@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import math
+import os
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -12,6 +14,8 @@ from .errors import ConfigurationError
 VIDEO_EXTENSIONS = frozenset({".mp4", ".mkv", ".mov", ".avi", ".webm", ".m4v"})
 OUTPUT_EXTENSIONS = frozenset({".mp4", ".mkv", ".mov"})
 TRANSLATION_SERVICES = ("google", "deepl", "gemini", "nllb")
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash"
+DEFAULT_GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 TTS_ENGINES = ("edge", "gtts", "piper", "chatterbox")
 TTS_DEVICES = ("auto", "cpu", "cuda")
 ASR_ENGINES = ("whisper", "parakeet")
@@ -84,6 +88,27 @@ LANGUAGE_ALIASES = {
     "zh-cn": "zh-CN",
     "zh-hans": "zh-CN",
 }
+
+
+def gemini_api_key_from_env(environment: Mapping[str, str]) -> str:
+    """Follow the Google SDK's key precedence when both variables are set."""
+    return (
+        environment.get("GOOGLE_API_KEY", "").strip()
+        or environment.get("GEMINI_API_KEY", "").strip()
+    )
+
+
+def gemini_model_from_env(environment: Mapping[str, str] | None = None) -> str:
+    environment = os.environ if environment is None else environment
+    return environment.get("LINGUOAI_GEMINI_MODEL", "").strip() or DEFAULT_GEMINI_MODEL
+
+
+def gemini_fallback_models_from_env(
+    environment: Mapping[str, str] | None = None,
+) -> tuple[str, ...]:
+    environment = os.environ if environment is None else environment
+    value = environment.get("LINGUOAI_GEMINI_FALLBACK_MODELS", DEFAULT_GEMINI_FALLBACK_MODEL)
+    return tuple(model.strip() for model in value.split(",") if model.strip())
 
 
 def normalize_language_code(value: str) -> str:
@@ -177,7 +202,8 @@ class AppConfig:
     context_aware_translation: bool = True
     translation_context_characters: int = 100_000
     optimize_transcript: bool = False
-    gemini_model: str = "gemini-3.5-flash"
+    gemini_model: str = field(default_factory=gemini_model_from_env)
+    gemini_fallback_models: tuple[str, ...] = field(default_factory=gemini_fallback_models_from_env)
     gemini_api_key: str = field(default="", repr=False)
     deepl_api_key: str = field(default="", repr=False)
     nllb_model: str = "facebook/nllb-200-distilled-600M"
@@ -192,9 +218,11 @@ class AppConfig:
     request_retries: int = 4
     request_retry_base_seconds: float = 2.0
     request_retry_max_seconds: float = 30.0
-    gemini_request_pause_seconds: float = 2.5
+    gemini_request_pause_seconds: float = 6.0
     overwrite: bool = False
     temp_directory: Path | None = None
+    subtitle_path: Path | None = None
+    use_existing_subtitles: bool = True
 
     def __post_init__(self) -> None:
         """Normalisiert nutzernahe Werte, ohne die Konfiguration veränderlich zu machen."""
@@ -220,6 +248,16 @@ class AppConfig:
         object.__setattr__(self, "tts_engine", self.tts_engine.strip().lower())
         object.__setattr__(self, "tts_device", self.tts_device.strip().lower())
         object.__setattr__(self, "gemini_model", self.gemini_model.strip())
+        fallback_models = (model.strip() for model in self.gemini_fallback_models)
+        object.__setattr__(
+            self,
+            "gemini_fallback_models",
+            tuple(
+                dict.fromkeys(
+                    model for model in fallback_models if model and model != self.gemini_model
+                )
+            ),
+        )
         object.__setattr__(self, "gemini_api_key", self.gemini_api_key.strip())
         object.__setattr__(self, "deepl_api_key", self.deepl_api_key.strip())
         object.__setattr__(self, "nllb_model", self.nllb_model.strip())
@@ -233,6 +271,7 @@ class AppConfig:
         if self.tts_voice is not None:
             object.__setattr__(self, "tts_voice", self.tts_voice.strip() or None)
         for attribute in (
+            "subtitle_path",
             "tts_reference_audio",
             "piper_model",
             "piper_config",
@@ -245,7 +284,7 @@ class AppConfig:
         if self.temp_directory is not None:
             object.__setattr__(self, "temp_directory", Path(self.temp_directory).expanduser())
 
-    def validated(self) -> AppConfig:
+    def validated(self, *, check_asr: bool = True) -> AppConfig:
         """Validiert früh, bevor Modelle geladen oder Dateien verändert werden."""
         language_pattern = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$")
         if not language_pattern.fullmatch(self.target_language):
@@ -270,10 +309,12 @@ class AppConfig:
         if "deepl" in required_services and not self.deepl_api_key.strip():
             raise ConfigurationError("DeepL ist gewählt, aber DEEPL_API_KEY fehlt.")
         if "gemini" in required_services and not self.gemini_api_key.strip():
-            raise ConfigurationError("Gemini ist gewählt, aber GEMINI_API_KEY fehlt.")
+            raise ConfigurationError(
+                "Für Gemini fehlt ein Schlüssel (GEMINI_API_KEY oder GOOGLE_API_KEY)."
+            )
         if self.optimize_transcript and not self.gemini_api_key.strip():
             raise ConfigurationError(
-                "Textoptimierung benötigt einen GEMINI_API_KEY oder muss deaktiviert werden."
+                "Textoptimierung benötigt einen Schlüssel (GEMINI_API_KEY oder GOOGLE_API_KEY)."
             )
         needs_optional_gemini = self.optimize_transcript or (
             self.automatic_translation_shortening and bool(self.gemini_api_key.strip())
@@ -292,7 +333,10 @@ class AppConfig:
 
         if self.device not in {"auto", "cpu", "cuda"}:
             raise ConfigurationError("Gerät muss 'auto', 'cpu' oder 'cuda' sein.")
-        self.validate_asr()
+        if self.subtitle_path is not None:
+            self.validate_subtitle_input(self.subtitle_path)
+        elif check_asr:
+            self.validate_asr()
         if self.tts_engine not in TTS_ENGINES:
             raise ConfigurationError(f"Unbekannte TTS-Engine: {self.tts_engine!r}")
         if self.tts_device not in TTS_DEVICES:
@@ -300,10 +344,6 @@ class AppConfig:
         self._validate_tts()
         if self.nllb_device not in {"auto", "cpu", "cuda"}:
             raise ConfigurationError("NLLB-Gerät muss 'auto', 'cpu' oder 'cuda' sein.")
-        if not self.whisper_model.strip():
-            raise ConfigurationError("Whisper-Modell darf nicht leer sein.")
-        if not 1 <= self.transcription_workers <= 8:
-            raise ConfigurationError("Transkriptions-Worker müssen zwischen 1 und 8 liegen.")
         if not 1 <= self.tts_workers <= 16:
             raise ConfigurationError("TTS-Worker müssen zwischen 1 und 16 liegen.")
         if not 1 <= self.nllb_batch_size <= 64:
@@ -312,12 +352,6 @@ class AppConfig:
             raise ConfigurationError("NLLB-Eingabelimit muss zwischen 32 und 512 Tokens liegen.")
         if not 16 <= self.nllb_max_new_tokens <= 512:
             raise ConfigurationError("NLLB-Ausgabelimit muss zwischen 16 und 512 Tokens liegen.")
-        if not math.isfinite(self.chunk_seconds) or self.chunk_seconds < 20:
-            raise ConfigurationError("Audio-Chunks müssen mindestens 20 Sekunden lang sein.")
-        if not math.isfinite(self.chunk_overlap_seconds) or not (
-            0 <= self.chunk_overlap_seconds < self.chunk_seconds / 2
-        ):
-            raise ConfigurationError("Chunk-Überlappung ist außerhalb des gültigen Bereichs.")
         if not math.isfinite(self.max_tts_speed) or not 1.0 <= self.max_tts_speed <= 4.0:
             raise ConfigurationError("Maximales TTS-Tempo muss zwischen 1,0 und 4,0 liegen.")
         if not math.isfinite(self.preferred_tts_speed) or not (
@@ -361,10 +395,34 @@ class AppConfig:
                 )
         return self
 
+    def validate_subtitle_input(self, path: Path) -> None:
+        if path.suffix.casefold() != ".srt":
+            raise ConfigurationError("Die Untertiteldatei muss die Endung .srt haben.")
+        self._require_file(path, "SRT-Datei")
+        if (
+            self.translation_service == "nllb"
+            and not self.source_language
+            and not self.nllb_source_code
+            and not self.fallback_services
+        ):
+            raise ConfigurationError(
+                "Wähle für die lokale NLLB-Übersetzung die Quellsprache deiner SRT-Datei."
+            )
+
     def validate_asr(self) -> None:
         """Prüft die ASR-Auswahl vor Dateikopien, ohne Modelle oder Pakete zu laden."""
         if self.asr_engine not in ASR_ENGINES:
             raise ConfigurationError(f"Unbekannte Spracherkennung: {self.asr_engine!r}")
+        if not self.whisper_model.strip():
+            raise ConfigurationError("Whisper-Modell darf nicht leer sein.")
+        if not 1 <= self.transcription_workers <= 8:
+            raise ConfigurationError("Transkriptions-Worker müssen zwischen 1 und 8 liegen.")
+        if not math.isfinite(self.chunk_seconds) or self.chunk_seconds < 20:
+            raise ConfigurationError("Audio-Chunks müssen mindestens 20 Sekunden lang sein.")
+        if not math.isfinite(self.chunk_overlap_seconds) or not (
+            0 <= self.chunk_overlap_seconds < self.chunk_seconds / 2
+        ):
+            raise ConfigurationError("Chunk-Überlappung ist außerhalb des gültigen Bereichs.")
         if self.parakeet_profile not in PARAKEET_PROFILES:
             raise ConfigurationError(f"Unbekanntes Parakeet-Profil: {self.parakeet_profile!r}")
         if not 1 <= self.parakeet_threads <= 32:

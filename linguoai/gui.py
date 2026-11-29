@@ -23,14 +23,30 @@ from .config import (
     LANGUAGES,
     VIDEO_EXTENSIONS,
     AppConfig,
+    gemini_api_key_from_env,
+    gemini_fallback_models_from_env,
+    gemini_model_from_env,
     normalize_language_code,
 )
 from .domain import BatchResult, ProgressUpdate, Stage
 from .errors import CancelledError, ConfigurationError, DependencyError, LinguoAIError
+from .i18n import (
+    UI_LANGUAGE_NAMES,
+    current_language,
+    display_name,
+    ensure_language,
+    language_code,
+    language_ready,
+    set_language,
+    switch_text,
+)
+from .logfile import SessionLog, log_file
 from .model_downloader import default_parakeet_directory, is_parakeet_model_ready
 from .pipeline import VideoDubbingPipeline
 from .runtime import redact_secrets
+from .settings import load_settings, save_settings
 from .speech import DEFAULT_EDGE_VOICES
+from .subtitles import find_sidecar
 from .translation import DEEPL_TARGET_LANGUAGE_MAP, TranslationCache
 
 SERVICE_DISPLAY = {
@@ -58,6 +74,53 @@ PARAKEET_PROFILE_DISPLAY = {
     "NVIDIA V3 · 25 europäische Sprachen": "multilingual-v3",
     "primeline · Deutsch-Fine-Tune": "german-primeline",
 }
+
+
+AUTO_SOURCE_DISPLAY = "Automatisch erkennen"
+DEFAULT_TARGET_LANGUAGE = "uk"
+DEFAULT_SOURCE_LANGUAGE = "de"
+
+
+def language_display(code: str) -> str:
+    return f"{LANGUAGES.get(code, code)} [{code}]"
+
+
+def stored_target_language_display(stored: dict[str, object]) -> str:
+    """Ukrainisch ist die Vorgabe; eine gemerkte Zielsprache hat Vorrang."""
+    remembered = stored.get("target_language")
+    code = remembered.strip() if isinstance(remembered, str) else ""
+    return language_display(normalize_language_code(code) if code else DEFAULT_TARGET_LANGUAGE)
+
+
+def stored_source_language_display(stored: dict[str, object]) -> str:
+    """Deutsch ist die Vorgabe; ``auto`` wird als automatische Erkennung gemerkt."""
+    remembered = stored.get("source_language")
+    if remembered is None:
+        return language_display(DEFAULT_SOURCE_LANGUAGE)
+    code = remembered.strip() if isinstance(remembered, str) else ""
+    if not code or code.casefold() == "auto":
+        return AUTO_SOURCE_DISPLAY
+    return language_display(normalize_language_code(code))
+
+
+def _display_for_code(display: dict[str, str], code: object) -> str | None:
+    """Liefert das Anzeige-Label zu einem gemerkten Code."""
+    for label, value in display.items():
+        if value == code:
+            return label
+    return None
+
+
+def default_asr_engine_display(stored: dict[str, object], parakeet_ready: bool) -> str:
+    """Parakeet ist Standard, sobald ein Modell vorliegt; sonst Whisper als Fallback."""
+    whisper = _display_for_code(ASR_ENGINE_DISPLAY, "whisper") or next(iter(ASR_ENGINE_DISPLAY))
+    parakeet = _display_for_code(ASR_ENGINE_DISPLAY, "parakeet") or whisper
+    remembered = _display_for_code(ASR_ENGINE_DISPLAY, stored.get("asr_engine"))
+    if remembered == whisper:
+        return whisper
+    if remembered == parakeet and parakeet_ready:
+        return parakeet
+    return parakeet if parakeet_ready else whisper
 
 DEVICE_DISPLAY = {
     "Automatisch (empfohlen)": "auto",
@@ -160,21 +223,35 @@ class LinguoAIApp:
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
         self.source_path = tk.StringVar()
+        self.subtitle_path = tk.StringVar()
         self.output_path = tk.StringVar()
-        self.target_language = tk.StringVar(value=self._language_display("de"))
-        self.source_language = tk.StringVar(value="Automatisch erkennen")
-        self.service = tk.StringVar(value=self._default_service_display())
+        stored_settings = load_settings()
+        set_language(str(stored_settings.get("ui_language") or "de"))
+        self.ui_language = tk.StringVar(value=display_name(current_language()))
+        self.target_language = tk.StringVar(value=stored_target_language_display(stored_settings))
+        self.source_language = tk.StringVar(value=stored_source_language_display(stored_settings))
+        self.service = tk.StringVar(value=self._default_service_display(stored_settings))
         self.whisper_model = tk.StringVar(value="small · guter Einstieg")
-        self.asr_engine = tk.StringVar(value=next(iter(ASR_ENGINE_DISPLAY)))
-        from .model_downloader import default_parakeet_directory, is_parakeet_model_ready
         default_parakeet = default_parakeet_directory()
-        initial_parakeet = (
-            str(default_parakeet) if is_parakeet_model_ready(default_parakeet) else ""
+        stored_parakeet = str(stored_settings.get("parakeet_model_directory") or "").strip()
+        parakeet_ready = is_parakeet_model_ready(default_parakeet) or is_parakeet_model_ready(
+            Path(stored_parakeet).expanduser() if stored_parakeet else None
         )
-        self.parakeet_model_directory = tk.StringVar(value=initial_parakeet)
+        self.asr_engine = tk.StringVar(
+            value=default_asr_engine_display(stored_settings, parakeet_ready)
+        )
+        # Der Standard-Modellordner ist vorbelegt, damit ein Download ihn direkt nutzt.
+        self.parakeet_model_directory = tk.StringVar(
+            value=stored_parakeet or str(default_parakeet)
+        )
         self.parakeet_download_status = tk.StringVar(value="")
         self._parakeet_downloading = False
-        self.parakeet_profile = tk.StringVar(value=next(iter(PARAKEET_PROFILE_DISPLAY)))
+        self.parakeet_profile = tk.StringVar(
+            value=_display_for_code(
+                PARAKEET_PROFILE_DISPLAY, stored_settings.get("parakeet_profile")
+            )
+            or next(iter(PARAKEET_PROFILE_DISPLAY))
+        )
         self.parakeet_threads = tk.IntVar(value=4)
         self.device = tk.StringVar(value="Automatisch (empfohlen)")
         self.compute_type = tk.StringVar(value="Automatisch")
@@ -204,11 +281,21 @@ class LinguoAIApp:
         self.request_timeout = tk.DoubleVar(value=60.0)
         self.request_retries = tk.IntVar(value=4)
         self.optimize = tk.BooleanVar(value=False)
+        self.use_existing_subtitles = tk.BooleanVar(value=True)
         self.overwrite = tk.BooleanVar(value=False)
         self.show_keys = tk.BooleanVar(value=False)
-        self.gemini_key = tk.StringVar(value=os.environ.get("GEMINI_API_KEY", ""))
-        self.gemini_model = tk.StringVar(value="gemini-3.5-flash")
+        self.gemini_key = tk.StringVar(value=gemini_api_key_from_env(os.environ))
+        self.gemini_model = tk.StringVar(value=gemini_model_from_env())
+        self.gemini_fallbacks = tk.StringVar(value=", ".join(gemini_fallback_models_from_env()))
+        self.gemini_pause = tk.DoubleVar(value=6.0)
         self.deepl_key = tk.StringVar(value=os.environ.get("DEEPL_API_KEY", ""))
+        self.session_log = SessionLog(
+            title=(
+                f"LinguoAI gestartet | Ziel={self.target_language.get()} | "
+                f"Quelle={self.source_language.get()} | Dienst={self.service.get()} | "
+                f"ASR={self.asr_engine.get()} | Log={log_file()}"
+            )
+        )
 
         self.progress = tk.DoubleVar(value=0)
         self.progress_percent = tk.StringVar(value="0 %")
@@ -230,6 +317,8 @@ class LinguoAIApp:
         self._running = False
         self._closing = False
         self._dark_theme = True
+        self._badge_source = "BEREIT"
+        self._badge_style = "success-inverse"
         self._source_mode: str | None = None
         self._output_is_automatic = True
         self._setting_output_programmatically = False
@@ -261,6 +350,8 @@ class LinguoAIApp:
         self._update_tts_controls()
         self._refresh_summary()
         self._style_log()
+        self._apply_language()
+        self._append_log(f"Protokolldatei: {self.session_log.path}", "info")
         self.root.after(100, self._poll_events)
         self.root.after(250, self._check_environment)
 
@@ -337,20 +428,37 @@ class LinguoAIApp:
             style="Subtitle.TLabel",
         ).grid(row=1, column=1, sticky="nw")
 
+        controls = ttk.Frame(header)
+        controls.grid(row=0, column=2, rowspan=2, sticky="e", padx=(12, 0))
+
         self.run_badge = ttk.Label(
-            header,
+            controls,
             text="BEREIT",
             padding=(11, 5),
             bootstyle="success-inverse",
         )
-        self.run_badge.grid(row=0, column=2, rowspan=2, padx=(12, 8))
+        self.run_badge.pack(side=tk.LEFT, padx=(0, 10))
+
+        self.language_label = ttk.Label(controls, text="Sprache")
+        self.language_label.pack(side=tk.LEFT, padx=(0, 6))
+        self.language_choice = ttk.Combobox(
+            controls,
+            textvariable=self.ui_language,
+            values=list(UI_LANGUAGE_NAMES.values()),
+            state="readonly",
+            width=24,
+        )
+        self.language_choice.pack(side=tk.LEFT)
+        self.language_choice.bind("<<ComboboxSelected>>", self._on_language_change)
+        self._register(self.language_choice, "normal")
+
         self.theme_button = ttk.Button(
-            header,
+            controls,
             text="Helles Design",
             command=self._toggle_theme,
             bootstyle="info-outline",
         )
-        self.theme_button.grid(row=0, column=3, rowspan=2)
+        self.theme_button.pack(side=tk.LEFT, padx=(10, 0))
 
     def _build_workflow_tab(self, tab: ttk.Frame) -> None:
         tab.columnconfigure(0, weight=3, uniform="workflow")
@@ -410,10 +518,23 @@ class LinguoAIApp:
         )
         output_button.grid(row=0, column=1, padx=(7, 0))
 
+        ttk.Label(card, text="Original-Untertitel (SRT, optional)", style="Muted.TLabel").grid(
+            row=4, column=0, sticky="w", pady=(7, 0)
+        )
+        subtitle_row = ttk.Frame(card)
+        subtitle_row.grid(row=5, column=0, sticky="ew")
+        subtitle_row.columnconfigure(0, weight=1)
+        subtitle_entry = ttk.Entry(subtitle_row, textvariable=self.subtitle_path)
+        subtitle_entry.grid(row=0, column=0, sticky="ew")
+        subtitle_button = ttk.Button(subtitle_row, text="SRT …", command=self._select_subtitle)
+        subtitle_button.grid(row=0, column=1, padx=(7, 0))
+
         for widget, state in (
             (self.source_entry, "normal"),
             (source_file, "normal"),
             (source_folder, "normal"),
+            (subtitle_entry, "normal"),
+            (subtitle_button, "normal"),
             (self.output_entry, "normal"),
             (output_button, "normal"),
         ):
@@ -442,7 +563,7 @@ class LinguoAIApp:
         source_combo = ttk.Combobox(
             card,
             textvariable=self.source_language,
-            values=["Automatisch erkennen", *language_values],
+            values=[AUTO_SOURCE_DISPLAY, *language_values],
             state="normal",
         )
         source_combo.grid(row=1, column=1, sticky="ew", padx=(6, 0), pady=(4, 9))
@@ -566,11 +687,19 @@ class LinguoAIApp:
             bootstyle="round-toggle",
         )
         overwrite.grid(row=3, column=1, sticky="w", padx=(6, 0))
+        existing_srt = ttk.Checkbutton(
+            card,
+            text="Vorhandene SRT nutzen (Video→Text überspringen)",
+            variable=self.use_existing_subtitles,
+            bootstyle="round-toggle",
+        )
+        existing_srt.grid(row=4, column=0, columnspan=2, sticky="w", pady=(6, 0))
 
         for widget, state in (
             (model_combo, "normal"),
             (engine_combo, "readonly"),
             (optimize, "normal"),
+            (existing_srt, "normal"),
             (overwrite, "normal"),
         ):
             self._register(widget, state)
@@ -1127,6 +1256,13 @@ class LinguoAIApp:
         gemini_model = self._form_entry(
             credentials, "Gemini-Modell", self.gemini_model, row=2, column=1
         )
+        gemini_fallbacks = self._form_entry(
+            credentials,
+            "Gemini-Fallback-Modelle (Komma)",
+            self.gemini_fallbacks,
+            row=3,
+            column=1,
+        )
         show_keys = ttk.Checkbutton(
             credentials,
             text="Schlüssel anzeigen",
@@ -1153,6 +1289,7 @@ class LinguoAIApp:
         self._register(self.deepl_entry, "normal", provider="deepl")
         self._register(self.gemini_entry, "normal", provider="gemini")
         self._register(gemini_model, "normal", provider="gemini")
+        self._register(gemini_fallbacks, "normal", provider="gemini")
         self._register(show_keys, "normal")
 
         limits = ttk.Labelframe(tab, text="Audio und Netzwerk", padding=12)
@@ -1187,6 +1324,24 @@ class LinguoAIApp:
             row=2,
             column=0,
         )
+        gemini_pause = self._form_spinbox(
+            limits,
+            "Gemini-Pause (Sek.)",
+            self.gemini_pause,
+            0.0,
+            60.0,
+            row=1,
+            column=0,
+            increment=0.5,
+        )
+        gemini_pause_note = ttk.Label(
+            limits,
+            text="Mindestabstand zwischen Gemini-Anfragen in Sekunden.",
+            justify=tk.LEFT,
+            style="Muted.TLabel",
+        )
+        gemini_pause_note.grid(row=1, column=1, sticky="new", padx=(7, 0), pady=(18, 0))
+        self._bind_dynamic_wrap(gemini_pause_note, limits, inset=250)
         limits_note = ttk.Label(
             limits,
             text=(
@@ -1201,6 +1356,7 @@ class LinguoAIApp:
         self._register(max_speed, "normal")
         self._register(request_timeout, "normal")
         self._register(request_retries, "normal")
+        self._register(gemini_pause, "normal", provider="gemini")
 
     def _build_log_tab(self, tab: ttk.Frame) -> None:
         tab.columnconfigure(0, weight=1)
@@ -1355,6 +1511,8 @@ class LinguoAIApp:
         self.root.bind("<Escape>", lambda _event: self._cancel())
         self.root.bind("<F5>", lambda _event: self._check_environment())
         self.source_path.trace_add("write", self._source_value_changed)
+        self.subtitle_path.trace_add("write", self._hardware_changed)
+        self.use_existing_subtitles.trace_add("write", self._hardware_changed)
         self.output_path.trace_add("write", self._output_value_changed)
         self.target_language.trace_add("write", self._selection_changed)
         self.source_language.trace_add("write", self._selection_changed)
@@ -1419,12 +1577,45 @@ class LinguoAIApp:
         path = Path(value).expanduser() if value else None
         self._source_mode = "folder" if path and path.is_dir() else "file" if path else None
         self._refresh_summary()
+        self._check_environment()
         if not self._running and self._output_is_automatic and value:
             self._set_suggested_output()
 
     def _output_value_changed(self, *_args: object) -> None:
         if not self._setting_output_programmatically:
             self._output_is_automatic = False
+
+    def _select_subtitle(self) -> None:
+        selected = filedialog.askopenfilename(
+            title="Original-Untertitel auswählen", filetypes=[("SubRip", "*.srt")]
+        )
+        if selected:
+            self.subtitle_path.set(selected)
+
+    def _source_subtitle(self) -> Path | None:
+        selected = self.subtitle_path.get().strip()
+        if selected:
+            return Path(selected).expanduser()
+        if not self.use_existing_subtitles.get():
+            return None
+        source = Path(self.source_path.get().strip()).expanduser()
+        return find_sidecar(source) if source.is_file() else None
+
+    def _needs_recognition(self) -> bool:
+        if self._source_subtitle() is not None:
+            return False
+        if not self.use_existing_subtitles.get():
+            return True
+        if self._source_mode == "folder":
+            source = Path(self.source_path.get()).expanduser()
+            # Until an output is chosen, include all visible input directories.
+            selected_output = self.output_path.get().strip()
+            output = Path(selected_output).expanduser() if selected_output else source / ".linguoai"
+            return any(
+                find_sidecar(video) is None
+                for video in VideoDubbingPipeline._collect_videos(source, output)
+            )
+        return True
 
     def _select_file(self) -> None:
         if self._running:
@@ -1603,6 +1794,7 @@ class LinguoAIApp:
         except (LinguoAIError, KeyError, tk.TclError, ValueError) as exc:
             messagebox.showerror("Einstellungen prüfen", str(exc))
             return
+        self._remember_settings()
 
         if (
             self.overwrite.get()
@@ -1622,11 +1814,11 @@ class LinguoAIApp:
         self._update_result_buttons()
         self.progress.set(0)
         self.progress_percent.set("0 %")
-        self.stage.set("Vorbereitung")
-        self.status.set("Pipeline und Modelle werden vorbereitet …")
-        self.file_progress.set("Der erste Modellstart kann einige Minuten dauern.")
-        self.result_summary.set("Verarbeitung läuft. Details stehen im Protokoll.")
-        self.run_badge.configure(text="LÄUFT", bootstyle="primary-inverse")
+        self.stage.set(self._t("Vorbereitung"))
+        self.status.set(self._t("Pipeline und Modelle werden vorbereitet …"))
+        self.file_progress.set(self._t("Der erste Modellstart kann einige Minuten dauern."))
+        self.result_summary.set(self._t("Verarbeitung läuft. Details stehen im Protokoll."))
+        self._set_badge("LÄUFT", "primary-inverse")
         self.progress_bar.configure(mode="indeterminate")
         self.progress_bar.start(12)
         self._set_running_state(True)
@@ -1702,7 +1894,8 @@ class LinguoAIApp:
         compute_type = COMPUTE_TYPE_DISPLAY[self.compute_type.get()]
         tts_engine = self._tts_engine_code()
         tts_device = DEVICE_DISPLAY[self.tts_device.get()]
-        if compute_type == "float16" and device_code != "cuda":
+        needs_asr = self._needs_recognition()
+        if needs_asr and compute_type == "float16" and device_code != "cuda":
             raise ConfigurationError(
                 "float16 benötigt die explizite Auswahl 'NVIDIA-GPU (CUDA)'. "
                 "Für CPU oder Automatisch bitte 'Automatisch' oder 'int8' verwenden."
@@ -1745,6 +1938,7 @@ class LinguoAIApp:
 
         config = AppConfig(
             target_language=target_code,
+            subtitle_path=self._source_subtitle(),
             source_language=source_code,
             translation_service=service_code,
             whisper_model=WHISPER_DISPLAY.get(
@@ -1782,8 +1976,15 @@ class LinguoAIApp:
             chatterbox_cfg_weight=self.chatterbox_cfg_weight.get(),
             max_tts_speed=self.max_tts_speed.get(),
             optimize_transcript=self.optimize.get(),
+            use_existing_subtitles=self.use_existing_subtitles.get(),
             gemini_model=self.gemini_model.get(),
+            gemini_fallback_models=tuple(
+                part.strip()
+                for part in self.gemini_fallbacks.get().split(",")
+                if part.strip()
+            ),
             gemini_api_key=self.gemini_key.get().strip(),
+            gemini_request_pause_seconds=self.gemini_pause.get(),
             deepl_api_key=self.deepl_key.get().strip(),
             nllb_model=self.nllb_model.get(),
             nllb_device=DEVICE_DISPLAY[self.nllb_device.get()] if using_nllb else "auto",
@@ -1796,7 +1997,7 @@ class LinguoAIApp:
             request_timeout_seconds=self.request_timeout.get(),
             request_retries=self.request_retries.get(),
             overwrite=self.overwrite.get(),
-        ).validated()
+        ).validated(check_asr=needs_asr and source_path.is_file())
         return source, output, config
 
     def _cancel(self) -> None:
@@ -1807,10 +2008,12 @@ class LinguoAIApp:
             pipeline = self._pipeline
         if pipeline is not None:
             pipeline.cancel()
-        self.stage.set("Abbruch")
-        self.status.set("Abbruch wird sicher ausgeführt …")
-        self.file_progress.set("Ein laufender Modell- oder Netzwerkaufruf darf noch zurückkehren.")
-        self.run_badge.configure(text="ABBRUCH", bootstyle="warning-inverse")
+        self.stage.set(self._t("Abbruch"))
+        self.status.set(self._t("Abbruch wird sicher ausgeführt …"))
+        self.file_progress.set(
+            self._t("Ein laufender Modell- oder Netzwerkaufruf darf noch zurückkehren.")
+        )
+        self._set_badge("ABBRUCH", "warning-inverse")
         self.cancel_button.configure(state=tk.DISABLED)
         self._append_log("Abbruch angefordert", "warning")
 
@@ -1830,7 +2033,7 @@ class LinguoAIApp:
                 self._append_log(f"ABGEBROCHEN: {payload}", "warning")
                 self._finish("Abgebrochen", badge="ABGEBROCHEN", style="warning-inverse")
                 self.result_summary.set(
-                    "Der Job wurde abgebrochen. Die Quelldatei blieb unverändert."
+                    self._t("Der Job wurde abgebrochen. Die Quelldatei blieb unverändert.")
                 )
                 if not self._closing:
                     messagebox.showinfo("Abgebrochen", str(payload))
@@ -1838,8 +2041,10 @@ class LinguoAIApp:
                 self._append_log(f"FEHLER: {payload.details}", "error")
                 self._finish("Verarbeitung fehlgeschlagen", badge="FEHLER", style="danger-inverse")
                 self.result_summary.set(
-                    "Der Job konnte nicht abgeschlossen werden. "
-                    "Technische Details stehen im Protokoll."
+                    self._t(
+                        "Der Job konnte nicht abgeschlossen werden. "
+                        "Technische Details stehen im Protokoll."
+                    )
                 )
                 if not self._closing:
                     messagebox.showerror("Verarbeitung fehlgeschlagen", payload.summary[:900])
@@ -1852,6 +2057,9 @@ class LinguoAIApp:
                 saved_path = str(payload)
                 self._parakeet_downloading = False
                 self.parakeet_model_directory.set(saved_path)
+                parakeet_label = _display_for_code(ASR_ENGINE_DISPLAY, "parakeet")
+                if parakeet_label:
+                    self.asr_engine.set(parakeet_label)
                 self.parakeet_download_btn.configure(state=tk.NORMAL, text="Modell herunterladen")
                 self.parakeet_download_status.set("Modell vollständig geladen ✓")
                 self._append_log(
@@ -1908,7 +2116,9 @@ class LinguoAIApp:
                 badge="FEHLER",
                 style="danger-inverse",
             )
-            self.result_summary.set("Die Pipeline wurde beendet, hat aber kein Video erzeugt.")
+            self.result_summary.set(
+                self._t("Die Pipeline wurde beendet, hat aber kein Video erzeugt.")
+            )
             if not self._closing:
                 messagebox.showerror(
                     "Kein Ergebnis",
@@ -1978,10 +2188,10 @@ class LinguoAIApp:
             self.progress_percent.set(f"{percent:.0f} %")
         self._running = False
         self._worker = None
-        self.status.set(status)
-        self.stage.set(status)
+        self.status.set(self._t(status))
+        self.stage.set(self._t(status))
         self.file_progress.set("")
-        self.run_badge.configure(text=badge, bootstyle=style)
+        self._set_badge(badge, style)
         self._set_running_state(False)
 
     def _set_running_state(self, running: bool) -> None:
@@ -2086,6 +2296,11 @@ class LinguoAIApp:
             if ASR_ENGINE_DISPLAY.get(self.asr_engine.get()) == "parakeet"
             else f"Whisper {model} · {self.device.get()}"
         )
+        subtitle = self._source_subtitle()
+        if subtitle:
+            asr_summary = f"Untertitel: {subtitle.name}"
+        elif self._source_mode == "folder" and self.use_existing_subtitles.get():
+            asr_summary = "Gleichnamige SRT-Dateien; fehlende Untertitel: " + asr_summary
         tts_engine = self._tts_engine_code()
         if tts_engine == "edge":
             voice = self.tts_voice.get().strip()
@@ -2119,7 +2334,10 @@ class LinguoAIApp:
         if not shutil.which("ffprobe"):
             missing.append("ffprobe")
         asr_engine_code = ASR_ENGINE_DISPLAY.get(self.asr_engine.get())
-        if asr_engine_code == "parakeet":
+        needs_asr = self._needs_recognition()
+        if not needs_asr:
+            asr_modules = ()
+        elif asr_engine_code == "parakeet":
             asr_modules = ("sherpa_onnx", "numpy")
             from .model_downloader import is_parakeet_model_ready
             parakeet_dir_str = self.parakeet_model_directory.get().strip()
@@ -2127,6 +2345,10 @@ class LinguoAIApp:
                 problems.append("Parakeet-Modell herunterladen oder Ordner wählen")
             elif not is_parakeet_model_ready(Path(parakeet_dir_str)):
                 problems.append("Parakeet-Modell unvollständig (neu herunterladen)")
+            source_variable = getattr(self, "source_language", None)
+            source_text = source_variable.get().strip() if source_variable is not None else ""
+            if not source_text or source_text.casefold().startswith("automatisch"):
+                problems.append("Parakeet braucht eine feste Quellsprache, z. B. Deutsch")
         else:
             asr_modules = ("faster_whisper",)
         missing.extend(self._missing_modules(asr_modules))
@@ -2188,13 +2410,13 @@ class LinguoAIApp:
             self.environment_status.set("\n".join(status_parts))
             self.environment_label.configure(bootstyle="danger")
         elif (
-            COMPUTE_TYPE_DISPLAY.get(self.compute_type.get()) == "float16"
+            needs_asr and COMPUTE_TYPE_DISPLAY.get(self.compute_type.get()) == "float16"
             and DEVICE_DISPLAY.get(self.device.get()) != "cuda"
         ):
             self.environment_status.set("float16 benötigt die explizite Auswahl NVIDIA-GPU (CUDA).")
             self.environment_label.configure(bootstyle="danger")
         elif (
-            DEVICE_DISPLAY.get(self.device.get()) == "cuda"
+            (needs_asr and DEVICE_DISPLAY.get(self.device.get()) == "cuda")
             or (service_code == "nllb" and DEVICE_DISPLAY.get(self.nllb_device.get()) == "cuda")
             or (
                 tts_engine in {"piper", "chatterbox"}
@@ -2207,8 +2429,7 @@ class LinguoAIApp:
             self.environment_label.configure(bootstyle="warning")
         else:
             self.environment_status.set(
-                "FFmpeg, Spracherkennung, Übersetzung und die gewählte TTS-Engine "
-                "sind einsatzbereit."
+                "Die benötigten Programme und Python-Pakete sind vorhanden."
             )
             self.environment_label.configure(bootstyle="success")
 
@@ -2232,7 +2453,9 @@ class LinguoAIApp:
     def _toggle_theme(self) -> None:
         self._dark_theme = not self._dark_theme
         self.root.style.theme_use("darkly" if self._dark_theme else "flatly")
-        self.theme_button.configure(text="Helles Design" if self._dark_theme else "Dunkles Design")
+        self.theme_button.configure(
+            text=self._t("Helles Design" if self._dark_theme else "Dunkles Design")
+        )
         self._configure_styles()
         self._style_log()
 
@@ -2253,6 +2476,15 @@ class LinguoAIApp:
         self.log.tag_configure("error", foreground=colors.danger)
 
     def _append_log(self, message: str, tag: str | None = None) -> None:
+        message = redact_secrets(
+            message,
+            self.gemini_key.get(),
+            self.deepl_key.get(),
+            os.environ.get("GOOGLE_API_KEY", ""),
+            os.environ.get("GEMINI_API_KEY", ""),
+            os.environ.get("DEEPL_API_KEY", ""),
+        )
+        self.session_log.write(message, tag or "info")
         self.log.configure(state=tk.NORMAL)
         tags = (tag,) if tag else ()
         self.log.insert(tk.END, message.rstrip() + "\n", tags)
@@ -2304,9 +2536,122 @@ class LinguoAIApp:
         except (OSError, ValueError) as exc:
             messagebox.showerror("Pfad konnte nicht geöffnet werden", str(exc))
 
+    def _source_code(self) -> str:
+        """Liefert den Quellsprachcode oder ``auto`` für die automatische Erkennung."""
+        value = self.source_language.get().strip()
+        if not value or value.casefold().startswith("automatisch"):
+            return "auto"
+        try:
+            return self._code_from_display(value)
+        except ValueError:
+            return "auto"
+
+    def _t(self, text: str) -> str:
+        """Übersetzt einen Oberflächentext in die aktive Sprache."""
+        return switch_text(text, current_language())
+
+    def _on_language_change(self, _event: object | None = None) -> None:
+        self._apply_language()
+        self._remember_settings()
+
+    def _apply_language(self) -> None:
+        """Übersetzt die laufende Oberfläche sofort in die gewählte Sprache."""
+        code = language_code(self.ui_language.get())
+        if not language_ready(code):
+            previous_status = self.status.get()
+            self.status.set(self._t("Sprachpaket wird vorbereitet …"))
+            self.root.update_idletasks()
+            ready = ensure_language(code)
+            self.status.set(previous_status)
+            if not ready:
+                self._append_log(
+                    "Oberflächentexte für "
+                    f"{display_name(code)} konnten nicht geladen werden; Deutsch bleibt aktiv.",
+                    "warning",
+                )
+                code = "de"
+        language = set_language(code)
+        if self.ui_language.get() != display_name(language):
+            self.ui_language.set(display_name(language))
+        self._translate_widget_tree(self.root, language)
+        for variable in self._language_state_vars():
+            current = variable.get()
+            # über den deutschen Quelltext gehen, damit auch ein Sprachwechsel
+            # zwischen zwei Fremdsprachen funktioniert
+            german = switch_text(current, "de")
+            translated = switch_text(german, language)
+            if translated != current:
+                variable.set(translated)
+        self.theme_button.configure(
+            text=switch_text(
+                "Helles Design" if self._dark_theme else "Dunkles Design", language
+            )
+        )
+        self.run_badge.configure(text=switch_text(self._badge_source, language))
+
+    def _language_state_vars(self) -> list[tk.StringVar]:
+        return [
+            self.status,
+            self.stage,
+            self.file_progress,
+            self.result_summary,
+            self.environment_status,
+            self.parakeet_download_status,
+        ]
+
+    def _translate_widget_tree(self, widget: tk.Misc, language: str) -> None:
+        """Ersetzt Widget-Texte und Notebook-Reiter anhand der Sprachliste."""
+        if isinstance(widget, ttk.Notebook):
+            stored_tabs = getattr(widget, "_linguoai_tabs", None)
+            if stored_tabs is None:
+                stored_tabs = {
+                    index: widget.tab(index, "text")
+                    for index in range(len(widget.tabs()))
+                }
+                widget._linguoai_tabs = stored_tabs
+            for index, text in stored_tabs.items():
+                widget.tab(index, text=switch_text(text, language))
+        else:
+            original = getattr(widget, "_linguoai_text", None)
+            if original is None:
+                try:
+                    current = widget.cget("text")
+                except tk.TclError:
+                    current = None
+                if isinstance(current, str) and current.strip():
+                    original = current
+                    widget._linguoai_text = current
+            if original is not None:
+                with suppress(tk.TclError):
+                    widget.configure(text=switch_text(original, language))
+        for child in widget.winfo_children():
+            self._translate_widget_tree(child, language)
+
+    def _set_badge(self, text: str, style: str) -> None:
+        self._badge_source = text
+        self._badge_style = style
+        self.run_badge.configure(text=self._t(text), bootstyle=style)
+
+    def _remember_settings(self) -> None:
+        """Merkt sich Sprachen, Übersetzungsdienst, Spracherkennung und Parakeet-Pfad."""
+        save_settings(
+            {
+                "target_language": self._target_code(),
+                "source_language": self._source_code(),
+                "translation_service": SERVICE_DISPLAY.get(self.service.get(), "gemini"),
+                "asr_engine": ASR_ENGINE_DISPLAY.get(self.asr_engine.get(), "whisper"),
+                "parakeet_model_directory": self.parakeet_model_directory.get().strip(),
+                "parakeet_profile": PARAKEET_PROFILE_DISPLAY.get(
+                    self.parakeet_profile.get(), "multilingual-v3"
+                ),
+                "ui_language": language_code(self.ui_language.get()),
+            }
+        )
+
     def _on_close(self) -> None:
         if self._closing:
             return
+        self._remember_settings()
         if not self._running:
             self.root.destroy()
             return
@@ -2331,7 +2676,7 @@ class LinguoAIApp:
 
     @staticmethod
     def _language_display(code: str) -> str:
-        return f"{LANGUAGES.get(code, code)} [{code}]"
+        return language_display(code)
 
     @staticmethod
     def _code_from_display(display: str) -> str:
@@ -2347,13 +2692,14 @@ class LinguoAIApp:
         return sorted(LANGUAGES, key=lambda code: LANGUAGES[code].casefold())
 
     @staticmethod
-    def _default_service_display() -> str:
-        required = ("torch", "transformers", "sentencepiece")
-        try:
-            local_ready = all(importlib.util.find_spec(name) is not None for name in required)
-        except (ImportError, AttributeError, ValueError):
-            local_ready = False
-        return "NLLB lokal · CPU/GPU" if local_ready else "Google Translate · online"
+    def _default_service_display(stored: dict[str, object] | None = None) -> str:
+        """Gemini ist der Standard; eine gemerkte Auswahl hat Vorrang."""
+        remembered = _display_for_code(
+            SERVICE_DISPLAY, (stored or {}).get("translation_service")
+        )
+        if remembered is not None:
+            return remembered
+        return _display_for_code(SERVICE_DISPLAY, "gemini") or next(iter(SERVICE_DISPLAY))
 
 
 def run_gui() -> None:

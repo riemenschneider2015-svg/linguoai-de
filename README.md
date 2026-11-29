@@ -1,6 +1,6 @@
 # LinguoAI 2
 
-LinguoAI transkribiert Videos, übersetzt die erkannten Cues und erzeugt eine zeitlich
+LinguoAI liest vorhandene Untertitel oder transkribiert Videos, übersetzt die Cues und erzeugt eine zeitlich
 synchronisierte neue Sprachspur. Desktop-GUI, CLI und Google-Colab-Weboberfläche verwenden
 dieselbe testbare Kernpipeline.
 
@@ -8,37 +8,44 @@ Repository: [riemenschneider2015-svg/linguoai-de](https://github.com/riemenschne
 
 Direkte Einstiege:
 
-- [Projektwebsite mit Download und Anleitung](https://riemenschneider2015-svg.github.io/linguoai-de/)
-- [Google-Colab-Anleitung öffnen](https://riemenschneider2015-svg.github.io/linguoai-de/colab.html)
-- [Quellcode-ZIP 2.2.2 herunterladen](https://riemenschneider2015-svg.github.io/linguoai-de/downloads/LinguoAI-2.2.2-source.zip)
-- [Änderungen in Version 2.2.2](CHANGELOG.md)
+- [Projektwebsite mit Download und Anleitung](https://linguoai.de/)
+- [Google-Colab-Anleitung öffnen](https://linguoai.de/colab.html)
+- [Quellcode-ZIP 2.3.0 herunterladen](https://linguoai.de/downloads/LinguoAI-2.3.0-source.zip)
+- [Änderungen in Version 2.3.0](CHANGELOG.md)
 
-Solange das Repository privat ist, ist die GitHub-Pages-Adresse nicht aktiv. Für Colab dann
-Notebook und Quellcode-ZIP als angemeldeter Repository-Inhaber herunterladen, das Notebook
-in Colab hochladen und vor dem Start `PROJECT_SOURCE = "upload_zip"` wählen. Ein privates
-Repository erlaubt der Colab-Laufzeit keinen anonymen Download. Keine GitHub-Zugangsdaten
-in das Notebook eintragen.
+## Video mit vorhandenen Untertiteln übersetzen
 
-## Update auf 2.2.2
+LinguoAI 2.3.0 übernimmt Text und Zeitmarken aus einer SRT-Datei. Für diesen Weg brauchst du
+Python, FFmpeg und den gewählten Übersetzungs- und Stimmdienst. Whisper und Parakeet sind optional.
 
-Version 2.2.2 behebt einen Faster-Whisper-Fehler mit neueren PyAV-Versionen: Die bereits
-von FFmpeg vorbereiteten Audiodaten gehen direkt an die Spracherkennung.
+```powershell
+python -m pip install -e ".[gemini]"
+python -m linguoai --input "film.mp4" --srt "original.srt" --source-language de --language en --service gemini --output "film.en.mp4"
+```
+
+Hinterlege den Gemini-Schlüssel in deiner privaten Umgebung. Lege für den automatischen Import
+`film.srt` neben `film.mp4`. Auch Sprachkürzel wie `film.de.srt` werden erkannt. Ordneraufträge schließen Unterordner ein und
+bilden deren Struktur im Ziel ab. Mit `--no-use-existing-subtitles` lässt sich die automatische
+Suche abschalten. Die CLI-Option `--srt` wählt die Quelldatei ausdrücklich aus.
+Auf dem Desktop kannst du die Original-Untertitel auch auswählen. In Colab lädst du die SRT
+zusammen mit dem Video hoch. Bei mehreren Videos muss jede Untertiteldatei wie ihr Video heißen.
+Bei Drive-Eingaben wird die gleichnamige SRT neben dem Video gefunden. Wähle die Quellsprache
+der Untertitel und anschließend Zielsprache und Stimme.
 
 **In Colab aktualisieren:** Ergebnisse zuerst herunterladen, die alte Sitzung beenden und
-das aktuelle Notebook über die [Colab-Anleitung](https://riemenschneider2015-svg.github.io/linguoai-de/colab.html) öffnen.
+das aktuelle Notebook über die [Colab-Anleitung](https://linguoai.de/colab.html) öffnen.
 Die Startzelle erneut ausführen. Eine bereits laufende Sitzung übernimmt das Update nicht
 automatisch; auch eine alte heruntergeladene Notebook-Datei verwendet noch den alten Download.
 
-Für den Einstieg bleibt Whisper ausgewählt. Parakeet ist optional und benötigt zusätzlich
-das Paket `sherpa-onnx`, einen vollständigen lokalen Modellordner und eine gewählte
-Quellsprache. Die Auswahl allein installiert oder lädt das Modell nicht herunter.
+Für Videos ohne SRT installiere `python -m pip install -e ".[whisper]"` oder das
+Parakeet-Zusatzpaket samt Modell. In Colab aktiviere vor dem Start entsprechend
+`INSTALL_WHISPER` oder `INSTALL_PARAKEET`.
 
 ## So funktioniert es
 
 ```text
 Video
-  → FFmpeg extrahiert die Tonspur
-  → Faster-Whisper oder optional Parakeet erkennt Text und Zeitmarken
+  → SRT liefert Text und Zeitmarken (alternativ Spracherkennung aus der Tonspur)
   → NLLB lokal oder ein gewählter Online-Dienst übersetzt die Textabschnitte
   → Edge TTS, gTTS, Piper oder Chatterbox erzeugt die gewählte Stimme
   → LinguoAI passt jeden Sprachclip an sein Zeitfenster an
@@ -60,7 +67,7 @@ auf der CPU mit standardmäßig vier Threads gewählt werden:
 | `multilingual-v3` | 25 europäische Quellsprachen | NVIDIA parakeet-tdt-0.6b-v3 als sherpa-onnx-Export |
 | `german-primeline` | Deutsch | primeline-Fine-Tune als kompatibler sherpa-onnx-Export |
 
-Die Grundinstallation enthält `sherpa-onnx`. Das Standardmodell kannst du über
+Installiere zuerst `python -m pip install -e ".[parakeet]"`. Das Standardmodell kannst du über
 `linguoai-download-models` herunterladen und anschließend für Parakeet auswählen.
 
 ```powershell
@@ -96,7 +103,7 @@ laufen anschließend durch die gewählten Dienste.
 
 ## Webversion und Google Drive
 
-Die [Webversion öffnen](https://riemenschneider2015-svg.github.io/linguoai-de/web.html) ist als eigener
+Die [Webversion öffnen](https://linguoai.de/web.html) ist als eigener
 Dienst eingerichtet: anmelden, Video hochladen, Zielsprache wählen und das fertige
 Video mit Original- und übersetzten Untertiteln herunterladen. Eine persistente
 SQLite-Warteschlange verwaltet Besitzer, Fortschritt, Abbruch und Worker-Leases.
@@ -226,17 +233,22 @@ Ohne Aktivierung funktioniert auch der direkte Aufruf:
 
 ### Erster lokaler Lauf in der GUI
 
-1. Unter **Start** mit `Datei …` ein Video wählen. LinguoAI schlägt die Ausgabe vor.
-2. Ziel- und optional Quellsprache festlegen.
+1. Nach der Einrichtung öffnet auch `start.bat` die Desktop-App. Unter **Start** mit `Datei …` ein Video wählen. LinguoAI schlägt die Ausgabe vor.
+2. Unter **Original-Untertitel** die SRT-Datei auswählen oder eine gleichnamige SRT neben das Video legen. Quell- und Zielsprache wählen.
 3. `NLLB lokal · CPU/GPU` als Übersetzungsart wählen.
 4. Als TTS-Engine zunächst `Edge TTS · online` verwenden. Eine eigene Edge-Stimmen-ID
    kann direkt eingetragen werden; Piper und Chatterbox werden weiter unten eingerichtet.
-5. Auf einem normalen CPU-PC `small`, `Nur CPU`, NLLB `Nur CPU` und Batchgröße `2`
+5. Auf einem normalen CPU-PC für NLLB `Nur CPU` und Batchgröße `2`
    verwenden. Die NLLB-Einstellungen liegen unter **Erweitert**.
 6. API-Schlüssel leer lassen und **Verarbeitung starten** anklicken.
 
-Beim ersten Lauf werden das Whisper-Modell und für NLLB standardmäßig ein Modell von
-etwa 2,5 GB geladen. Deshalb kann der erste Start deutlich länger dauern. Mehrere GB freier
+Beim ersten Start sind Deutsch als Quellsprache, Ukrainisch als Zielsprache und Gemini als
+Übersetzer voreingestellt. Die Desktop-App merkt sich diese Auswahl und die Erkennungsoptionen
+in `~/.linguoai/settings.json`. Deutsch und Ukrainisch sind für die Bedienoberfläche mitgeliefert.
+Weitere Oberflächensprachen werden bei Auswahl über Google übersetzt und lokal zwischengespeichert.
+Das Sitzungsprotokoll liegt unter `~/.linguoai/logs/linguoai.log`.
+
+Beim ersten Lauf mit lokaler Übersetzung lädt NLLB standardmäßig ein Modell von etwa 2,5 GB. Deshalb kann der erste Start deutlich länger dauern. Mehrere GB freier
 Speicher sollten vorhanden sein. Die Caches liegen standardmäßig im Benutzerprofil unter
 `.cache`; mit der Umgebungsvariable `HF_HOME` kann ein anderer Hugging-Face-Cache gewählt
 werden.
@@ -270,10 +282,10 @@ python -m linguoai
 Schlankere Varianten:
 
 ```powershell
-python -m pip install -e .             # CLI, Google, DeepL, Whisper, Edge TTS und gTTS
+python -m pip install -e .             # CLI mit SRT, Google, DeepL, Edge TTS und gTTS
 python -m pip install -e ".[gui]"      # zusätzlich Desktop-GUI
 python -m pip install -e ".[local]"    # zusätzlich NLLB/PyTorch
-python -m pip install -e ".[desktop]"  # GUI plus lokale NLLB-Übersetzung
+python -m pip install -e ".[desktop]"  # GUI mit NLLB und Gemini
 python -m pip install -e ".[gemini]"   # zusätzlich Gemini
 python -m pip install -e ".[piper]"    # lokale Piper-TTS-Engine
 python -m pip install -e ".[voice-clone]" # Chatterbox Multilingual mit Referenzstimme
@@ -525,12 +537,12 @@ Piper und Chatterbox synthetisieren nach dem Modell-Download lokal.
 ## Google Colab mit Weboberfläche
 
 Der einfachste Browserstart beginnt mit der
-[Google-Colab-Anleitung](https://riemenschneider2015-svg.github.io/linguoai-de/colab.html).
+[Google-Colab-Anleitung](https://linguoai.de/colab.html).
 Das Notebook liegt außerdem unter
 [`notebooks/LinguoAI_Colab.ipynb`](notebooks/LinguoAI_Colab.ipynb) und kann separat
-[heruntergeladen werden](https://riemenschneider2015-svg.github.io/linguoai-de/downloads/LinguoAI_Colab.ipynb).
+[heruntergeladen werden](https://linguoai.de/downloads/LinguoAI_Colab.ipynb).
 
-1. Das [Colab-Notebook](https://riemenschneider2015-svg.github.io/linguoai-de/downloads/LinguoAI_Colab.ipynb) herunterladen.
+1. Das [Colab-Notebook](https://linguoai.de/downloads/LinguoAI_Colab.ipynb) herunterladen.
 2. [Google Colab](https://colab.research.google.com/) öffnen, anmelden und das Notebook hochladen.
 3. Optional unter **Laufzeit → Laufzeittyp ändern** eine T4-GPU auswählen.
 4. In der einzigen Codezelle die voreingestellte Projektquelle `download_zip` und
@@ -546,7 +558,7 @@ Das Notebook liegt außerdem unter
    eintragen, den Auftrag starten und die Ergebnisdateien herunterladen oder nach Drive kopieren.
 
 Alternativ kann in der Startzelle `PROJECT_SOURCE = "upload_zip"` gewählt und das
-[Quellcode-ZIP](https://riemenschneider2015-svg.github.io/linguoai-de/downloads/LinguoAI-2.2.2-source.zip) ungeöffnet
+[Quellcode-ZIP](https://linguoai.de/downloads/LinguoAI-2.3.0-source.zip) ungeöffnet
 hochgeladen werden. Eine eigene installierbare Git-Quelle kann über `PROJECT_SOURCE = "git"`
 und `GIT_URL` verwendet werden. Beide Wege sind für eigene oder zuvor geänderte Projektfassungen
 nützlich.
@@ -618,7 +630,18 @@ $env:DEEPL_API_KEY = "dein-key"
 python -m linguoai -i quelle.mp4 -o ziel.mp4 -l de -s deepl
 ```
 
-Gemini 3.5 Flash mit optionaler ASR-Korrektur:
+Gemini startet mit `gemini-3.5-flash`. Bei ausgeschöpftem Tageskontingent wechselt der Client
+auf `gemini-3.5-flash-lite`. Kurzfristige Ratenlimits berücksichtigt er über Googles Wartezeit
+und einen gemeinsamen Anfragetakt für Übersetzung, Korrektur und Timing. Der Mindestabstand
+beträgt anfangs sechs Sekunden. Du kannst das Startmodell über `--gemini-model` oder
+`LINGUOAI_GEMINI_MODEL` wählen. Für die Modellreihenfolge gibt es `--gemini-fallback-model`
+(mehrfach nutzbar) und `LINGUOAI_GEMINI_FALLBACK_MODELS` (kommagetrennt).
+Die Desktop-App bietet dafür eigene Felder.
+
+Für die Quellcodeversion kannst du den Schlüssel auch in einer privaten `.env` neben
+`pyproject.toml` als `GEMINI_API_KEY=…` hinterlegen. Prozessvariablen und direkte
+Schlüsseleingaben werden ebenfalls unterstützt. Unter Windows öffnet `start.bat` die
+projektlokale virtuelle Umgebung.
 
 ```powershell
 $env:GEMINI_API_KEY = "dein-key"
@@ -682,10 +705,11 @@ Bei Ordnerverarbeitung lautet der Exitcode `1`, wenn mindestens eine Datei fehls
   PerTh-Wasserzeichen.
 - Der Google-Adapter von `deep-translator` greift auf den öffentlichen Google-Translate-
   Webdienst zu und kann Rate-Limits oder Änderungen unterliegen.
-- GUI-Schlüssel gelten nur für die Sitzung. Die CLI liest `DEEPL_API_KEY` und
-  `GEMINI_API_KEY` aus der Umgebung statt aus Kommandozeilenargumenten. Eine direkt
-  eingetippte PowerShell-Zuweisung kann dennoch in der Shell-Historie landen; auf gemeinsam
-  genutzten Rechnern sollte dafür ein sicherer Secret-Store verwendet werden.
+- GUI-Schlüssel gelten nur für die Sitzung. Für Gemini liest LinguoAI zuerst
+  `GOOGLE_API_KEY`, dann `GEMINI_API_KEY`. Ein in der Desktop-App oder in Colab
+  eingegebener Schlüssel hat Vorrang. DeepL verwendet `DEEPL_API_KEY`.
+  Auf gemeinsam genutzten Rechnern schützt ein Secret-Store die Schlüssel
+  vor Einträgen im Befehlsverlauf.
 
 ## Tests und Entwicklung
 

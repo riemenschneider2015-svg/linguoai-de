@@ -13,13 +13,13 @@ import threading
 import time
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -32,7 +32,15 @@ from .config import (
     AppConfig,
 )
 from .web_chunk_api import install_upload_routes
-from .web_jobs import JobConflict, JobNotFound, JobStore, LeaseLost
+from .web_jobs import (
+    MAX_JOB_REQUEST_BYTES,
+    MAX_SUBTITLE_BYTES,
+    JobConflict,
+    JobNotFound,
+    JobStore,
+    LeaseLost,
+    validate_subtitle_text,
+)
 from .web_settings import ServerSettings, Sessions, verify_password
 from .web_storage import DriveStorage, LocalStorage, StorageRouter
 from .web_uploads import MAX_CHUNK_BYTES
@@ -50,6 +58,10 @@ class JobOptions(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     target_language: str = Field(default="de", min_length=2, max_length=12)
     source_language: str | None = Field(default=None, max_length=12)
+    subtitle_text: (
+        Annotated[str, StringConstraints(strip_whitespace=False, max_length=MAX_SUBTITLE_BYTES)]
+        | None
+    ) = None
     asr_engine: str = "whisper"
     parakeet_profile: str = "multilingual-v3"
     translation_service: str = "google"
@@ -57,7 +69,7 @@ class JobOptions(BaseModel):
     tts_voice: str | None = Field(default=None, max_length=100)
 
     def checked(self) -> dict[str, Any]:
-        data = self.model_dump()
+        data = self.model_dump(exclude={"subtitle_text"})
         if data["target_language"] not in LANGUAGES:
             raise ValueError("Wähle eine unterstützte Zielsprache.")
         if data["source_language"] == "auto":
@@ -68,7 +80,12 @@ class JobOptions(BaseModel):
             raise ValueError("Unbekannte Spracherkennung.")
         if self.parakeet_profile not in {"multilingual-v3", "german-primeline"}:
             raise ValueError("Unbekanntes Parakeet-Profil.")
-        if self.asr_engine == "parakeet":
+        if self.subtitle_text is not None:
+            validate_subtitle_text(self.subtitle_text)
+            if self.translation_service == "nllb" and not data["source_language"]:
+                raise ValueError("Wähle für NLLB die Sprache der SRT-Untertitel.")
+            data["subtitle_text"] = self.subtitle_text
+        elif self.asr_engine == "parakeet":
             AppConfig(parakeet_profile=self.parakeet_profile).validate_parakeet_language(
                 data["source_language"]
             )
@@ -196,7 +213,9 @@ class BodyLimitMiddleware:
                 self.settings.max_result_bytes
                 if "/artifacts/" in path
                 else self.settings.max_upload_bytes
-            ) + 65536
+            ) + (MAX_JOB_REQUEST_BYTES if path.endswith("/api/jobs") else 65536)
+        elif scope["method"] == "POST" and path.endswith("/api/uploads"):
+            limit = MAX_JOB_REQUEST_BYTES
         else:
             limit = 65536
         length = request.headers.get("content-length")
@@ -394,6 +413,7 @@ def create_app(
                 "options",
             )
         }
+        result["options"] = {k: v for k, v in row["options"].items() if k != "subtitle_text"}
         result["available_at"] = row.get("finished_at") if row["status"] == "completed" else None
         result["artifacts"] = []
         if row["status"] == "completed":
@@ -468,7 +488,9 @@ def create_app(
                 for stamp, caps in workers.values()
                 if stamp > time.time() - settings.worker_online_seconds
             ]
-        engines = [{"id": "whisper", "label": "Whisper · vielseitig"}]
+        engines = []
+        if not recent or any("whisper" in caps.get("asr_engines", ["whisper"]) for caps in recent):
+            engines.append({"id": "whisper", "label": "Whisper · vielseitig"})
         profiles = []
         for profile, label, codes in (
             ("multilingual-v3", "Parakeet v3 · 25 Sprachen", sorted(PARAKEET_V3_LANGUAGES)),
@@ -502,7 +524,11 @@ def create_app(
         return {
             "authenticated": authenticated,
             "engines": engines,
-            "default_engine": engines[0]["id"],
+            "default_engine": engines[0]["id"] if engines else None,
+            "subtitle_inputs": ["srt"]
+            if not recent or any("srt" in caps.get("subtitle_inputs", []) for caps in recent)
+            else [],
+            "max_subtitle_bytes": MAX_SUBTITLE_BYTES,
             "max_upload_bytes": min(settings.max_upload_bytes, 1024**3),
             "upload_chunk_bytes": MAX_CHUNK_BYTES,
             "upload_protocol": "chunks-v1",
@@ -554,16 +580,7 @@ def create_app(
                 for stamp, caps in workers.values()
                 if stamp > time.time() - settings.worker_online_seconds
             ]
-        if recent and not any(
-            checked["translation_service"] in caps.get("translation_services", ["google"])
-            and checked["tts_engine"] in caps.get("tts_engines", ["edge"])
-            and checked["asr_engine"] in caps.get("asr_engines", ["whisper"])
-            and (
-                checked["asr_engine"] != "parakeet"
-                or checked["parakeet_profile"] in caps.get("parakeet_profiles", [])
-            )
-            for caps in recent
-        ):
+        if recent and not any(JobStore.capable(checked, caps) for caps in recent):
             raise HTTPException(422, "Kein verfügbarer Worker unterstützt diese Kombination.")
         return checked
 
@@ -700,9 +717,11 @@ def create_app(
     @app.post("/api/worker/jobs/{job_id}/heartbeat", dependencies=[Depends(worker_auth)])
     def heartbeat(job_id: str, data: Heartbeat):
         register(data.worker_id)
-        return store.heartbeat(
+        row = store.heartbeat(
             job_id, data.worker_id, data.lease_token, progress=data.progress, stage=data.stage
         )
+        row["options"].pop("subtitle_text", None)
+        return row
 
     @app.get("/api/worker/jobs/{job_id}/input", dependencies=[Depends(worker_auth)])
     async def worker_input(
@@ -764,9 +783,11 @@ def create_app(
         app, settings, store, storage, owner, browser_change, worker_auth, public_job, check_options
     )
 
-    website = settings.website_directory or Path(__file__).resolve().parents[1] / "website"
-    if settings.website_directory is None and not (website / "web.html").is_file():
-        website = Path(sys.prefix) / "share" / "linguoai-web"
+    root = Path(__file__).resolve().parents[1]
+    website = settings.website_directory or next(
+        (path for path in (root / "website", root) if (path / "web.html").is_file()),
+        Path(sys.prefix) / "share" / "linguoai-web",
+    )
     if (website / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=website / "assets"), name="assets")
 

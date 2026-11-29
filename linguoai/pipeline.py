@@ -35,7 +35,7 @@ from .errors import (
 from .media import MediaTools
 from .runtime import check_cancelled, redact_secrets
 from .speech import create_synthesizer
-from .subtitles import render_srt
+from .subtitles import find_sidecar, read_srt, render_srt, speech_segments
 from .text import coalesce_segments, deduplicate_overlapping_segments, sanitize_segments
 from .timing import (
     expand_into_free_gaps,
@@ -54,6 +54,12 @@ from .translation import (
 ProgressSink = Callable[[ProgressUpdate], None]
 
 
+# Klassische Windows-Pfade enden bei 260 Zeichen (inklusive Nullterminator).
+WINDOWS_PATH_LIMIT = 259
+# Kurze Token halten temporäre Dateinamen deutlich unter diesem Limit.
+TEMPORARY_TOKEN_LENGTH = 8
+
+
 class VideoDubbingPipeline:
     def __init__(
         self,
@@ -69,7 +75,8 @@ class VideoDubbingPipeline:
         synthesizer: Any | None = None,
         cancel_event: threading.Event | None = None,
     ) -> None:
-        self.config = config.validated()
+        # Eine gleichnamige SRT kann auch im Ordnerbetrieb pro Video gefunden werden.
+        self.config = config.validated(check_asr=False)
         self.event_sink = event_sink or (lambda _update: None)
         self.cancel_event = cancel_event if cancel_event is not None else threading.Event()
         self._state_lock = threading.RLock()
@@ -77,7 +84,7 @@ class VideoDubbingPipeline:
         self._last_update = ProgressUpdate(0, Stage.PREPARING, "Bereit")
 
         self.media = media or MediaTools(logger=self._log)
-        self.transcriber = transcriber or create_transcriber(self.config, logger=self._log)
+        self.transcriber = transcriber
         self.translator = translator or TranslationManager(
             self.config, logger=self._log, cache=translation_cache
         )
@@ -121,6 +128,11 @@ class VideoDubbingPipeline:
                 result = self._process_video(source, output, file_index=1, file_count=1)
                 return BatchResult(completed=(result,))
             if source.is_dir():
+                if self.config.subtitle_path is not None:
+                    raise ConfigurationError(
+                        "--srt gilt für ein einzelnes Video. Lege im Quellordner zu jedem Video "
+                        "eine gleichnamige .srt-Datei."
+                    )
                 if source == target.resolve():
                     raise ConfigurationError("Quell- und Zielordner dürfen nicht identisch sein.")
                 return self._process_folder(source, target)
@@ -132,36 +144,59 @@ class VideoDubbingPipeline:
             with self._state_lock:
                 self._running = False
 
+    @staticmethod
+    def _collect_videos(source: Path, target: Path) -> list[Path]:
+        """Sammelt Videos inklusive Unterordnern und überspringt den Zielordner."""
+        target_resolved = target.resolve()
+        videos: list[Path] = []
+        for root, directories, filenames in os.walk(source):
+            root_path = Path(root)
+            if root_path.resolve() == target_resolved:
+                directories[:] = []
+                continue
+            directories[:] = sorted(
+                (name for name in directories if not name.startswith(".")),
+                key=str.casefold,
+            )
+            for name in sorted(filenames, key=str.casefold):
+                if name.startswith("."):
+                    continue
+                path = root_path / name
+                if path.suffix.lower() in VIDEO_EXTENSIONS and path.is_file():
+                    videos.append(path)
+        videos.sort(key=lambda path: str(path.relative_to(source)).casefold())
+        return videos
+
     def _process_folder(self, source: Path, target: Path) -> BatchResult:
         if target.exists() and not target.is_dir():
             raise ConfigurationError("Bei Ordnerverarbeitung muss das Ziel ein Ordner sein.")
-        videos = sorted(
-            (
-                path
-                for path in source.iterdir()
-                if path.is_file() and path.suffix.lower() in VIDEO_EXTENSIONS
-            ),
-            key=lambda path: path.name.casefold(),
-        )
+        videos = self._collect_videos(source, target)
         if not videos:
-            raise ConfigurationError(f"Keine unterstützten Videos in {source} gefunden.")
+            raise ConfigurationError(
+                f"Keine unterstützten Videos in {source} oder ihren Unterordnern gefunden."
+            )
         target.mkdir(parents=True, exist_ok=True)
 
-        stem_counts = Counter(video.stem.casefold() for video in videos)
-        used_output_names: set[str] = set()
+        stem_counts: dict[Path, Counter[str]] = {}
+        for video in videos:
+            stem_counts.setdefault(video.parent, Counter())[video.stem.casefold()] += 1
+
+        used_outputs: set[str] = set()
         outputs: list[Path] = []
         for video in videos:
             preferred_stem = video.stem
-            if stem_counts[video.stem.casefold()] > 1:
+            if stem_counts[video.parent][video.stem.casefold()] > 1:
                 preferred_stem = f"{video.stem}-{video.suffix.lstrip('.').lower()}"
             output_stem = preferred_stem
+            output_directory = target / video.relative_to(source).parent
             collision_index = 2
             while True:
                 output_name = f"{output_stem}.translated-{self.config.target_language}.mp4"
-                folded_name = output_name.casefold()
-                if folded_name not in used_output_names:
-                    used_output_names.add(folded_name)
-                    outputs.append(target / output_name)
+                output = output_directory / output_name
+                folded_output = str(output).casefold()
+                if folded_output not in used_outputs:
+                    used_outputs.add(folded_output)
+                    outputs.append(output)
                     break
                 output_stem = f"{preferred_stem}-{collision_index}"
                 collision_index += 1
@@ -196,11 +231,14 @@ class VideoDubbingPipeline:
         file_index: int,
         file_count: int,
     ) -> JobResult:
-        self._validate_paths(source, output)
+        subtitle_path = self.config.subtitle_path
+        if subtitle_path is None and self.config.use_existing_subtitles:
+            subtitle_path = find_sidecar(source)
+        self._validate_paths(source, output, subtitle_path)
         check_cancelled(self.cancel_event)
         output.parent.mkdir(parents=True, exist_ok=True)
         warnings = MutableWarnings()
-        token = uuid.uuid4().hex
+        token = uuid.uuid4().hex[:TEMPORARY_TOKEN_LENGTH]
         partial_video = output.with_name(f".{output.stem}.{token}.partial{output.suffix}")
         original_srt, translated_srt = self._subtitle_paths(output)
         partial_original_srt = original_srt.with_name(f".{original_srt.name}.{token}.partial")
@@ -225,44 +263,41 @@ class VideoDubbingPipeline:
                     file_index,
                     file_count,
                 )
-                chunks, media_duration = self.media.extract_audio_chunks(
-                    source,
-                    work,
-                    chunk_seconds=self.config.chunk_seconds,
-                    overlap_seconds=self.config.chunk_overlap_seconds,
-                    cancel_event=self.cancel_event,
-                    on_chunk=lambda done, total: self._emit_for_file(
-                        3 + 12 * done / total,
-                        Stage.EXTRACTING,
-                        f"Audio extrahiert: {done}/{total} Chunks",
+                original_cues = None
+                if subtitle_path is not None:
+                    original_cues = read_srt(
+                        subtitle_path,
+                        strict=self.config.subtitle_path is not None,
+                        preserve_formatting=True,
+                    )
+                    last_cue_end = max(cue.end for cue in original_cues)
+                    probe = getattr(self.media, "probe_duration", None)
+                    try:
+                        media_duration = probe(source, self.cancel_event) if probe else last_cue_end
+                    except CancelledError:
+                        raise
+                    except LinguoAIError:
+                        media_duration = last_cue_end
+                        warnings.add(
+                            "Videolänge unbekannt. Die Ausgabe endet beim letzten Untertitel."
+                        )
+                    if last_cue_end > media_duration + 0.001:
+                        warnings.add(
+                            "Die SRT reicht über das Video hinaus. Die Tonspur endet mit dem Video."
+                        )
+                    source_segments = speech_segments(original_cues, media_duration)
+                    source_language = self.config.source_language
+                    self._emit_for_file(
+                        40,
+                        Stage.PREPARING,
+                        f"SRT eingelesen: {len(original_cues)} Untertitel",
                         source,
                         file_index,
                         file_count,
-                    ),
-                )
-
-                transcription = self.transcriber.transcribe(
-                    chunks,
-                    source_language=self.config.source_language,
-                    cancel_event=self.cancel_event,
-                    on_progress=lambda done, total: self._emit_for_file(
-                        15 + 25 * done / total,
-                        Stage.TRANSCRIBING,
-                        f"Transkribiert: {done}/{total} Chunks",
-                        source,
-                        file_index,
-                        file_count,
-                    ),
-                )
-                source_segments = deduplicate_overlapping_segments(transcription.segments)
-                source_segments = sanitize_segments(
-                    source_segments,
-                    media_duration=media_duration,
-                )
-                source_segments = coalesce_segments(source_segments)
-                if not source_segments:
-                    raise TranscriptionError(
-                        "Nach der Zeitbereinigung blieben keine Segmente übrig."
+                    )
+                else:
+                    source_segments, source_language, media_duration = self._transcribe_source(
+                        source, work, file_index, file_count
                     )
 
                 if self.config.optimize_transcript:
@@ -290,7 +325,7 @@ class VideoDubbingPipeline:
 
                 translated_segments = self.translator.translate_segments(
                     source_segments,
-                    source_language=self.config.source_language or transcription.language,
+                    source_language=self.config.source_language or source_language,
                     cancel_event=self.cancel_event,
                     on_progress=lambda done, total: self._emit_for_file(
                         48 + 14 * done / total,
@@ -392,7 +427,7 @@ class VideoDubbingPipeline:
                 )
 
                 partial_original_srt.write_text(
-                    render_srt(source_segments), encoding="utf-8", newline="\n"
+                    render_srt(original_cues or source_segments), encoding="utf-8", newline="\n"
                 )
                 partial_translated_srt.write_text(
                     render_srt(translated_segments), encoding="utf-8", newline="\n"
@@ -420,7 +455,7 @@ class VideoDubbingPipeline:
                     output_path=output,
                     original_subtitles=original_srt,
                     translated_subtitles=translated_srt,
-                    source_language=transcription.language,
+                    source_language=source_language,
                     segment_count=len(translated_segments),
                     warnings=tuple(warnings.items),
                 )
@@ -437,7 +472,54 @@ class VideoDubbingPipeline:
             if lock_path is not None:
                 self._release_output(lock_path, lock_token)
 
-    def _validate_paths(self, source: Path, output: Path) -> None:
+    def _transcribe_source(
+        self,
+        source: Path,
+        work: Path,
+        file_index: int,
+        file_count: int,
+    ) -> tuple[list[Segment], str | None, float]:
+        self.config.validate_asr()
+        if self.transcriber is None:
+            self.transcriber = create_transcriber(self.config, logger=self._log)
+        preflight = getattr(self.transcriber, "preflight", None)
+        if preflight:
+            preflight()
+        chunks, duration = self.media.extract_audio_chunks(
+            source,
+            work,
+            chunk_seconds=self.config.chunk_seconds,
+            overlap_seconds=self.config.chunk_overlap_seconds,
+            cancel_event=self.cancel_event,
+            on_chunk=lambda done, total: self._emit_for_file(
+                3 + 12 * done / total,
+                Stage.EXTRACTING,
+                f"Audio extrahiert: {done}/{total} Chunks",
+                source,
+                file_index,
+                file_count,
+            ),
+        )
+        transcription = self.transcriber.transcribe(
+            chunks,
+            source_language=self.config.source_language,
+            cancel_event=self.cancel_event,
+            on_progress=lambda done, total: self._emit_for_file(
+                15 + 25 * done / total,
+                Stage.TRANSCRIBING,
+                f"Transkribiert: {done}/{total} Chunks",
+                source,
+                file_index,
+                file_count,
+            ),
+        )
+        segments = deduplicate_overlapping_segments(transcription.segments)
+        segments = coalesce_segments(sanitize_segments(segments, media_duration=duration))
+        if not segments:
+            raise TranscriptionError("Nach der Zeitbereinigung blieben keine Segmente übrig.")
+        return segments, transcription.language, duration
+
+    def _validate_paths(self, source: Path, output: Path, subtitle_path: Path | None) -> None:
         if source.suffix.lower() not in VIDEO_EXTENSIONS:
             raise ConfigurationError(f"Nicht unterstütztes Videoformat: {source.suffix}")
         if output.suffix.lower() not in OUTPUT_EXTENSIONS:
@@ -448,6 +530,11 @@ class VideoDubbingPipeline:
             raise ConfigurationError("Quelldatei und Zieldatei dürfen nicht identisch sein.")
         original_srt, translated_srt = self._subtitle_paths(output)
         targets = (output, original_srt, translated_srt)
+        self._enforce_windows_path_limit(targets)
+        if subtitle_path is not None:
+            self.config.validate_subtitle_input(subtitle_path)
+            if any(target.exists() and target.samefile(subtitle_path) for target in targets):
+                raise ConfigurationError("Ein Ausgabeziel würde die gewählte SRT-Datei ersetzen.")
         for path in targets:
             self._replaceable_target_stat(path)
         conflicts = [path for path in targets if path.exists()]
@@ -456,6 +543,25 @@ class VideoDubbingPipeline:
                 "Zieldatei existiert bereits (nutze --overwrite): "
                 + ", ".join(path.name for path in conflicts)
             )
+
+    @staticmethod
+    def _enforce_windows_path_limit(targets: tuple[Path, ...]) -> None:
+        """Meldet zu lange Windows-Pfade klar, statt sie als Errno 2 zu verschleiern."""
+        if os.name != "nt":
+            return
+        for target in targets:
+            candidates = (
+                target,
+                target.with_name(f".{target.name}.00000000.partial"),
+                target.with_name(f".{target.name}.00000000.backup"),
+            )
+            for candidate in candidates:
+                length = len(str(candidate))
+                if length > WINDOWS_PATH_LIMIT:
+                    raise ConfigurationError(
+                        f"Der Pfad ist mit {length} Zeichen zu lang für Windows "
+                        f"(Maximum {WINDOWS_PATH_LIMIT}): {candidate}"
+                    )
 
     def _single_output_path(self, source: Path, target: Path) -> Path:
         if target.exists() and target.is_dir():
@@ -563,7 +669,7 @@ class VideoDubbingPipeline:
                 partial.unlink()
 
     def _publish_with_backups(self, artifacts: tuple[tuple[Path, Path], ...]) -> None:
-        backup_token = uuid.uuid4().hex
+        backup_token = uuid.uuid4().hex[:TEMPORARY_TOKEN_LENGTH]
         backups: dict[Path, Path] = {}
         attempted: dict[Path, os.stat_result] = {}
         try:
@@ -907,7 +1013,6 @@ class VideoDubbingPipeline:
 
     def _preflight_services(self) -> None:
         for service in (
-            self.transcriber,
             self.translator,
             self.optimizer,
             self.timing_optimizer,

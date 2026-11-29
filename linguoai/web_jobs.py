@@ -11,8 +11,20 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from .errors import ConfigurationError
+from .subtitles import parse_srt
+
 TERMINAL_STATES = ("completed", "failed", "cancelled")
 ARTIFACT_NAMES = frozenset({"video", "original_srt", "translated_srt"})
+MAX_SUBTITLE_BYTES = 512 * 1024
+# JSON escape sequences may take up to six bytes per character.
+MAX_JOB_REQUEST_BYTES = 6 * MAX_SUBTITLE_BYTES + 65536
+
+
+def validate_subtitle_text(text: str) -> None:
+    if not isinstance(text, str) or len(text.encode("utf-8")) > MAX_SUBTITLE_BYTES:
+        raise ConfigurationError("Die SRT-Datei darf höchstens 512 KiB groß sein.")
+    parse_srt(text)
 
 
 class JobNotFound(LookupError):
@@ -184,7 +196,8 @@ class JobStore:
         if not isinstance(options, dict):
             raise ValueError("options must be a dictionary")
         encoded = json.dumps(options, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-        if len(encoded.encode("utf-8")) > 16384:
+        limit = MAX_JOB_REQUEST_BYTES if "subtitle_text" in options else 16384
+        if len(encoded.encode("utf-8")) > limit:
             raise ValueError("options are too large")
         job_id = secrets.token_urlsafe(24)
         with self._transaction() as connection:
@@ -256,7 +269,7 @@ class JobStore:
             return self._dict(self._row(connection, job_id))
 
     @staticmethod
-    def _capable(options, capabilities):
+    def capable(options, capabilities):
         capabilities = capabilities or {}
         for option, capability, default in (
             ("translation_service", "translation_services", "google"),
@@ -265,6 +278,8 @@ class JobStore:
             supported = capabilities.get(capability, [default])
             if not isinstance(supported, list) or options.get(option, default) not in supported:
                 return False
+        if "subtitle_text" in options:
+            return "srt" in capabilities.get("subtitle_inputs", [])
         engine = options.get("asr_engine", "whisper")
         engines = capabilities.get("asr_engines", ["whisper"])
         if not isinstance(engines, list) or engine not in engines:
@@ -301,7 +316,7 @@ class JobStore:
                         "Worker lease expired; retry limit reached",
                     )
                     continue
-                if not self._capable(json.loads(row["options"]), capabilities):
+                if not self.capable(json.loads(row["options"]), capabilities):
                     continue
                 stale = json.loads(row["stale_refs"])
                 stale.extend(a["storage_ref"] for a in json.loads(row["artifacts"]).values())
@@ -438,11 +453,13 @@ class JobStore:
                 or row["cleanup_until"] <= now
             ):
                 raise JobConflict("Cleanup lease expired or was replaced")
+            options = json.loads(row["options"])
+            options.pop("subtitle_text", None)
             connection.execute(
                 """UPDATE web_jobs SET status='expired',input_ref=NULL,
-                artifacts='{}',stale_refs='[]',updated_at=?,cleanup_token=NULL,cleanup_until=NULL
+                artifacts='{}',stale_refs='[]',options=?,updated_at=?,cleanup_token=NULL,cleanup_until=NULL
                 WHERE id=?""",
-                (now, job_id),
+                (json.dumps(options), now, job_id),
             )
             return self._dict(self._row(connection, job_id))
 

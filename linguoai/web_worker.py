@@ -18,7 +18,13 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from .config import VIDEO_EXTENSIONS, AppConfig
+from .config import (
+    VIDEO_EXTENSIONS,
+    AppConfig,
+    gemini_api_key_from_env,
+    gemini_fallback_models_from_env,
+    gemini_model_from_env,
+)
 from .domain import ProgressUpdate
 from .errors import (
     CancelledError,
@@ -30,11 +36,13 @@ from .errors import (
     TranslationError,
 )
 from .runtime import check_cancelled, redact_secrets
+from .web_jobs import validate_subtitle_text
 
 JOB_OPTIONS = frozenset(
     {
         "target_language",
         "source_language",
+        "subtitle_text",
         "asr_engine",
         "parakeet_profile",
         "translation_service",
@@ -100,7 +108,7 @@ def worker_capabilities(environment: Mapping[str, str] | None = None) -> dict[st
     translations = ["google"]
     if environment.get("DEEPL_API_KEY") and _installed("deepl"):
         translations.append("deepl")
-    if environment.get("GEMINI_API_KEY") and _installed("google.genai"):
+    if gemini_api_key_from_env(environment) and _installed("google.genai"):
         translations.append("gemini")
     if _installed("torch") and _installed("transformers") and _installed("sentencepiece"):
         translations.append("nllb")
@@ -115,7 +123,11 @@ def worker_capabilities(environment: Mapping[str, str] | None = None) -> dict[st
     ):
         voices.append("piper")
     return {
-        "asr_engines": ["whisper", *(["parakeet"] if profiles else [])],
+        "asr_engines": [
+            *(["whisper"] if _installed("faster_whisper") else []),
+            *(["parakeet"] if profiles else []),
+        ],
+        "subtitle_inputs": ["srt"],
         "parakeet_profiles": profiles,
         "translation_services": translations,
         "tts_engines": voices,
@@ -131,15 +143,23 @@ def build_job_config(
     environment = os.environ if environment is None else environment
     if not isinstance(options, Mapping) or set(options) - JOB_OPTIONS:
         raise ConfigurationError("The job contains unsupported worker options.")
+    settings = dict(options)
+    subtitle_text = settings.pop("subtitle_text", None)
     if any(
         value is not None and (not isinstance(value, str) or len(value) > 200)
-        for value in options.values()
+        for value in settings.values()
     ):
         raise ConfigurationError("Job options must be short strings.")
     required_strings = set(options) - {"source_language", "tts_voice"}
     if any(options[key] is None for key in required_strings):
         raise ConfigurationError("A required job option is missing.")
-    settings = dict(options)
+    if subtitle_text is not None:
+        validate_subtitle_text(subtitle_text)
+        if temp_directory is None:
+            raise ConfigurationError("A private directory is required for SRT input.")
+        subtitle_path = temp_directory / "input.srt"
+        subtitle_path.write_text(subtitle_text, encoding="utf-8")
+        settings["subtitle_path"] = subtitle_path
     profile = settings.get("parakeet_profile", "multilingual-v3")
     settings.update(
         whisper_model=environment.get("LINGUOAI_WHISPER_MODEL", "small"),
@@ -149,7 +169,9 @@ def build_job_config(
         parakeet_threads=4,
         transcription_workers=1,
         chunk_seconds=30.0,
-        gemini_api_key=environment.get("GEMINI_API_KEY", ""),
+        gemini_model=gemini_model_from_env(environment),
+        gemini_fallback_models=gemini_fallback_models_from_env(environment),
+        gemini_api_key=gemini_api_key_from_env(environment),
         deepl_api_key=environment.get("DEEPL_API_KEY", ""),
         temp_directory=temp_directory,
     )
@@ -341,7 +363,8 @@ class RemoteWorker:
         return redact_secrets(
             error,
             self._token,
-            self.environment.get("GEMINI_API_KEY", ""),
+            self.environment.get("GEMINI_API_KEY", "").strip(),
+            self.environment.get("GOOGLE_API_KEY", "").strip(),
             self.environment.get("DEEPL_API_KEY", ""),
             *extra_secrets,
         )[:1000]

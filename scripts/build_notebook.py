@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-INTRO = """# LinguoAI 2.2.2 für Google Colab
+INTRO = """# LinguoAI 2.3.0 für Google Colab
 
 Eine Zelle erledigt Installation, Importprüfung und Start. Wähle **Laufzeit → Alle ausführen**.
 Standardmäßig lädt sie das Projekt aus dem GitHub-Repository riemenschneider2015-svg/linguoai-de
@@ -26,8 +26,11 @@ Optional vor dem Start unter Laufzeit → Laufzeittyp ändern eine GPU auswähle
 
 ## Optional: Parakeet auf der CPU
 
-Whisper ist voreingestellt. Für Parakeet in der Oberfläche das Profil **multilingual-v3**
-wählen und auf **Parakeet v3 herunterladen** klicken. Danach die Sprache deines Videos
+Mit einer SRT-Datei brauchst du keine Spracherkennung. Lade Video und SRT hoch und wähle die
+Quellsprache. Bei mehreren Videos müssen die SRT-Dateien gleich heißen wie ihre Videos. Für
+Videos ohne SRT aktiviere vor dem Start INSTALL_WHISPER oder INSTALL_PARAKEET.
+Für Parakeet das Profil **multilingual-v3** wählen und auf **Parakeet v3 herunterladen** klicken.
+Danach die Sprache deines Videos
 auswählen. Für das Profil **german-primeline** brauchst du einen passenden Modellordner.
 
 ## Optional: benannter Cloudflare Tunnel

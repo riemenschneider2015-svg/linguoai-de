@@ -1,12 +1,50 @@
 from __future__ import annotations
 
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 
 @unittest.skipUnless(importlib.util.find_spec("ttkbootstrap"), "ttkbootstrap not installed")
 class GuiHelperTests(unittest.TestCase):
+    def test_recognition_depends_on_subtitles_for_each_selected_video(self) -> None:
+        from linguoai.gui import LinguoAIApp
+
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            video = folder / "first.mp4"
+            video.touch()
+            subtitle = video.with_suffix(".srt")
+            subtitle.touch()
+            app = SimpleNamespace(
+                subtitle_path=Mock(),
+                source_path=Mock(),
+                use_existing_subtitles=Mock(),
+                output_path=Mock(),
+                _source_mode="file",
+            )
+            app.use_existing_subtitles.get.return_value = True
+            app.output_path.get.return_value = str(folder / "out")
+            app.subtitle_path.get.return_value = ""
+            app.source_path.get.return_value = str(video)
+            app._source_subtitle = lambda: LinguoAIApp._source_subtitle(app)
+            self.assertFalse(LinguoAIApp._needs_recognition(app))
+            app._source_mode = "folder"
+            app.source_path.get.return_value = str(folder)
+            self.assertFalse(LinguoAIApp._needs_recognition(app))
+            (folder / "child").mkdir()
+            (folder / "child" / "second.mp4").touch()
+            self.assertTrue(LinguoAIApp._needs_recognition(app))
+            app._source_mode = "file"
+            app.source_path.get.return_value = str(video)
+            app.use_existing_subtitles.get.return_value = False
+            self.assertTrue(LinguoAIApp._needs_recognition(app))
+            app.subtitle_path.get.return_value = str(subtitle)
+            self.assertFalse(LinguoAIApp._needs_recognition(app))
+
     def test_main_window_builds_with_installed_ttkbootstrap(self) -> None:
         from tkinter import TclError
 
@@ -18,9 +56,48 @@ class GuiHelperTests(unittest.TestCase):
             self.skipTest(f"Tk display unavailable: {error}")
         self.addCleanup(root.destroy)
         root.withdraw()
-        LinguoAIApp(root)
+        temporary_home = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary_home.cleanup)
+        home_patch = patch.object(Path, "home", return_value=Path(temporary_home.name))
+        home_patch.start()
+        self.addCleanup(home_patch.stop)
+        app = LinguoAIApp(root)
         root.update_idletasks()
         self.assertIn("LinguoAI", root.title())
+        self.assertTrue(app.parakeet_model_directory.get().strip())
+
+        # Statusanzeige, Sprachwahl und Theme-Schalter sitzen in einer Zeile.
+        controls = {app.run_badge.winfo_parent()}
+        self.assertEqual(
+            {
+                widget.winfo_parent()
+                for widget in (app.run_badge, app.language_choice, app.theme_button)
+            },
+            controls,
+        )
+        self.assertGreaterEqual(len(app.language_choice.cget("values")), 38)
+
+        # Die Oberfläche muss ohne zweites Tk-Fenster auskommen (ttkbootstrap-Layouts
+        # werden pro Prozess nur einmal registriert), daher hier mitgeprüft.
+        self._check_interface_language_switch(app, root)
+
+    def _check_interface_language_switch(self, app, root) -> None:
+        from linguoai import i18n
+
+        self.addCleanup(i18n.set_language, "de")
+        app._remember_settings = lambda: None
+
+        app.ui_language.set("Українська")
+        app._on_language_change()
+        root.update_idletasks()
+        self.assertEqual(app.notebook.tab(0, "text").strip(), "Старт")
+        self.assertEqual(app.start_button.cget("text"), "Почати обробку")
+
+        app.ui_language.set("Deutsch")
+        app._on_language_change()
+        root.update_idletasks()
+        self.assertEqual(app.notebook.tab(0, "text").strip(), "Start")
+        self.assertEqual(app.start_button.cget("text"), "Verarbeitung starten")
 
     def test_language_display_and_custom_code_are_parsed(self) -> None:
         from linguoai.gui import LinguoAIApp
@@ -50,6 +127,43 @@ class GuiHelperTests(unittest.TestCase):
         self.assertTrue(LinguoAIApp._chatterbox_supports_language("zh-CN"))
         self.assertFalse(LinguoAIApp._chatterbox_supports_language("vi"))
 
+    def test_default_asr_engine_prefers_parakeet_with_ready_model(self) -> None:
+        from linguoai.gui import ASR_ENGINE_DISPLAY, default_asr_engine_display
+
+        whisper = next(k for k, v in ASR_ENGINE_DISPLAY.items() if v == "whisper")
+        parakeet = next(k for k, v in ASR_ENGINE_DISPLAY.items() if v == "parakeet")
+        self.assertEqual(default_asr_engine_display({}, True), parakeet)
+        self.assertEqual(default_asr_engine_display({}, False), whisper)
+        self.assertEqual(default_asr_engine_display({"asr_engine": "parakeet"}, False), whisper)
+        self.assertEqual(default_asr_engine_display({"asr_engine": "whisper"}, True), whisper)
+
+    def test_default_languages_are_ukrainian_target_and_german_source(self) -> None:
+        from linguoai.gui import (
+            AUTO_SOURCE_DISPLAY,
+            stored_source_language_display,
+            stored_target_language_display,
+        )
+
+        self.assertEqual(stored_target_language_display({}), "Ukrainisch [uk]")
+        self.assertEqual(stored_source_language_display({}), "Deutsch [de]")
+        self.assertEqual(stored_target_language_display({"target_language": "en"}), "Englisch [en]")
+        self.assertEqual(
+            stored_source_language_display({"source_language": "auto"}), AUTO_SOURCE_DISPLAY
+        )
+        self.assertEqual(
+            stored_source_language_display({"source_language": "fr"}), "Französisch [fr]"
+        )
+
+    def test_default_translation_service_is_gemini(self) -> None:
+        from linguoai.gui import SERVICE_DISPLAY, LinguoAIApp
+
+        gemini = next(k for k, v in SERVICE_DISPLAY.items() if v == "gemini")
+        deepl = next(k for k, v in SERVICE_DISPLAY.items() if v == "deepl")
+        self.assertEqual(LinguoAIApp._default_service_display(), gemini)
+        self.assertEqual(
+            LinguoAIApp._default_service_display({"translation_service": "deepl"}), deepl
+        )
+
     def test_parakeet_model_helpers_available(self) -> None:
         from linguoai.model_downloader import default_parakeet_directory, is_parakeet_model_ready
 
@@ -64,6 +178,7 @@ class GuiHelperTests(unittest.TestCase):
         status_value = []
         parakeet_key = next(k for k, v in ASR_ENGINE_DISPLAY.items() if v == "parakeet")
         fake_app = types.SimpleNamespace(
+            _needs_recognition=lambda: True,
             environment_label=types.SimpleNamespace(configure=lambda **kw: None),
             environment_status=types.SimpleNamespace(set=lambda val: status_value.append(val)),
             asr_engine=types.SimpleNamespace(get=lambda: parakeet_key),

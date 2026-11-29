@@ -58,6 +58,19 @@ def create(client, payload=b"example-video", key="same-request", **overrides):
     )
 
 
+def test_chunk_creation_accepts_large_srt_and_is_idempotent(app_client):
+    _app, client = app_client
+    text = "1\n00:00:00,000 --> 00:00:01,000\n" + "Hallo Welt. " * 8000
+    options = {"target_language": "de", "subtitle_text": text}
+    first = create(client, options=options)
+    assert first.status_code == 201, first.text
+    again = create(client, options=options)
+    assert again.status_code in (200, 201), again.text
+    assert again.json()["id"] == first.json()["id"]
+    changed = create(client, options={**options, "subtitle_text": text + "Neu."})
+    assert changed.status_code == 409
+
+
 def append(client, session, payload, offset=0, **headers):
     return client.put(
         f"/api/uploads/{session['id']}?offset={offset}",

@@ -55,11 +55,12 @@ ist unabhängig von diesen Übersetzungszugängen aktiv.
 ## Installation auf einem weiteren API-Host
 
 1. Python-Venv, FFmpeg und CA-Zertifikate installieren. Den Dienstbenutzer
-   `linguoai-web` anlegen; Quellcode einschließlich `website/` nach
+   `linguoai-web` anlegen; Quellcode einschließlich `web.html` und `assets/` nach
    `/opt/linguoai-web` kopieren. Quellcode und Venv bleiben root-eigen.
 2. `/opt/linguoai-web/.venv` erstellen und aus dem Projektordner
-   `pip install ".[web,drive,parakeet]"` ausführen. Torch/NLLB ist für den
-   bereitgestellten CPU-Betrieb nicht erforderlich.
+   `pip install ".[web,drive,gemini]"` ausführen. Ein Worker kann damit Videos
+   mit vorhandenen SRT-Dateien übersetzen. Zur optionalen automatischen
+   Spracherkennung das Extra `whisper` oder `parakeet` installieren.
 3. `/var/lib/linguoai-web/{tmp,work,cache,models}` dem Dienstbenutzer mit Modus `0700`
    zuweisen. `/etc/linguoai-web` erhält `root:linguoai-web` und Modus `0750`.
    Private Dateien bleiben `0600` beim Dienstbenutzer oder `0640` bei `root:linguoai-web`.
@@ -70,12 +71,12 @@ ist unabhängig von diesen Übersetzungszugängen aktiv.
      --config /etc/linguoai-web/server.json \
      --state /var/lib/linguoai-web \
      --public-url https://stayinleipzig.de/linguoai \
-     --website /opt/linguoai-web/website \
-     --worker-env /etc/linguoai-web/worker.env \
-     --model-directory /var/lib/linguoai-web/models/parakeet-v3
+     --website /opt/linguoai-web \
+     --worker-env /etc/linguoai-web/worker.env
    ```
 
-5. Das geprüfte CPU-Modell herunterladen und dem Dienstbenutzer zugänglich machen:
+5. Nur für die optionale automatische Erkennung mit Parakeet das CPU-Modell
+   herunterladen und den Pfad als `LINGUOAI_PARAKEET_MODEL_DIRECTORY` in `worker.env` setzen:
 
    ```sh
    /opt/linguoai-web/.venv/bin/python scripts/download_parakeet.py \
@@ -164,8 +165,18 @@ LINGUOAI_WORKER_DEVICE=cpu
 LINGUOAI_WORKER_COMPUTE_TYPE=int8
 ```
 
-`LINGUOAI_WHISPER_MODEL` bestimmt das Whisper-Modell. Optional gibt es
-`LINGUOAI_PARAKEET_GERMAN_MODEL_DIRECTORY`, `DEEPL_API_KEY`, `GEMINI_API_KEY`,
+Die gemeldete Worker-Fähigkeit `subtitle_inputs: ["srt"]` ermöglicht Aufträge mit
+einer vorhandenen UTF-8-SRT-Datei bis 512 KiB. Der Worker nimmt Text und Zeitmarken
+aus dieser Datei. Bei NLLB muss die Quellsprache im Studio ausgewählt werden.
+
+Für Gemini setzt der Betreiber einen privaten Schlüssel in `worker.env`.
+`GOOGLE_API_KEY` hat Vorrang vor `GEMINI_API_KEY`. Über `LINGUOAI_GEMINI_MODEL`
+lässt sich das Startmodell `gemini-3.5-flash` ändern. Bei verbrauchtem Tageskontingent
+nutzt der Worker `gemini-3.5-flash-lite`. Alternative Modelle stehen kommagetrennt in
+`LINGUOAI_GEMINI_FALLBACK_MODELS`. Nach Änderungen den Worker neu starten.
+
+`LINGUOAI_WHISPER_MODEL` bestimmt das optionale Whisper-Modell. Weitere Optionen sind
+`LINGUOAI_PARAKEET_GERMAN_MODEL_DIRECTORY`, `DEEPL_API_KEY`,
 `LINGUOAI_PIPER_MODEL` und `LINGUOAI_PIPER_CONFIG` für entsprechend installierte
 Modelle und Erweiterungen. Ohne passende Dateien oder Abhängigkeiten meldet der
 Worker diese Fähigkeiten nicht. Das ONNX-Profil benötigt `tokens.txt`,
@@ -186,7 +197,7 @@ Betreiberrechner gespeichert.
 
    ```sh
    python3 -m venv .venv
-   .venv/bin/python -m pip install ".[web,parakeet]"
+   .venv/bin/python -m pip install ".[web,gemini]"
    ```
 
 2. Private, beschreibbare Arbeits- und Cacheordner sowie gegebenenfalls einen
