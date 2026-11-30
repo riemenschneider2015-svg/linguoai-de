@@ -72,6 +72,23 @@ class GitHubPagesTests(unittest.TestCase):
                     for link in document.select("[data-colab-start]"):
                         self.assertEqual(link["href"], COLAB_URL)
 
+    def test_studio_links_and_bookmarks_open_the_hosted_login(self):
+        studio = "https://stayinleipzig.de/linguoai/web.html"
+        for locale in LOCALES:
+            directory = self.output if locale == "de" else self.output / locale
+            for name in PRODUCT_PAGES:
+                with self.subTest(locale=locale, page=name):
+                    document = BeautifulSoup((directory / name).read_text("utf-8"), "html.parser")
+                    links = [link["href"] for link in document.select('a[href$="/web.html"]')]
+                    self.assertTrue(links)
+                    self.assertEqual(set(links), {studio})
+
+        bookmark = BeautifulSoup((self.output / "web.html").read_text("utf-8"), "html.parser")
+        refresh = bookmark.select_one('meta[http-equiv="refresh"]')
+        self.assertEqual(refresh["content"], f"0; url={studio}")
+        self.assertEqual(bookmark.select_one("a[href]")["href"], studio)
+        self.assertIsNone(bookmark.find("form"))
+
     def test_styles_manifest_sitemap_and_downloads_use_the_published_base(self):
         css = (self.output / "assets/editorial.css").read_text("utf-8")
         self.assertIn("/linguoai-de/assets/fonts/Manrope-Variable.woff2", css)

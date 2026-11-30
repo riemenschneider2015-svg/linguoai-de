@@ -14,6 +14,19 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BASE_URL = "https://riemenschneider2015-svg.github.io/linguoai-de/"
+HOSTED_STUDIO_URL = "https://stayinleipzig.de/linguoai/web.html"
+STUDIO_REDIRECT_HTML = f"""<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={HOSTED_STUDIO_URL}">
+<title>LinguoAI Video Studio</title>
+</head>
+<body><p><a href="{HOSTED_STUDIO_URL}">LinguoAI Video Studio öffnen</a></p></body>
+</html>
+"""
 LOCALES = ("de", "en", "ru", "uk", "tr", "es", "it", "fr", "pt", "pl", "nl")
 PRODUCT_PAGES = ("index.html", "colab.html", "anleitung.html")
 PUBLIC_PAGES = (
@@ -120,6 +133,8 @@ class SiteURLs:
 
     def html(self, source: str) -> str:
         document = BeautifulSoup(source, "html.parser")
+        for link in document.select('a[href="/web.html"]'):
+            link["href"] = HOSTED_STUDIO_URL
         for tag in document.find_all(True):
             for attribute in ("href", "src", "action", "poster", "xlink:href"):
                 if isinstance(tag.get(attribute), str):
@@ -186,6 +201,8 @@ def build_site(source: Path, output: Path, base_url: str = DEFAULT_BASE_URL) -> 
         if relative.parts[0] == "downloads":
             # Keep archive contents, notebooks and SHA-256 manifests byte-identical.
             shutil.copyfile(path, destination)
+        elif relative.as_posix() == "web.html":
+            destination.write_text(STUDIO_REDIRECT_HTML, encoding="utf-8", newline="\n")
         elif path.suffix in {".html", ".css", ".js", ".xml", ".webmanifest", ".txt"}:
             text = path.read_text(encoding="utf-8")
             if path.suffix == ".html":
