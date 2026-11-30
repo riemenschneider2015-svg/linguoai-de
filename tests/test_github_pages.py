@@ -25,6 +25,7 @@ COLAB_URL = (
     "https://colab.research.google.com/github/riemenschneider2015-svg/linguoai-de/"
     "blob/main/notebooks/LinguoAI_Colab.ipynb"
 )
+STUDIO_URL = "https://stayinleipzig.de/linguoai/web.html"
 
 
 @unittest.skipUnless((SOURCE / "index.html").is_file(), "Public site is absent from source archive")
@@ -72,8 +73,32 @@ class GitHubPagesTests(unittest.TestCase):
                     for link in document.select("[data-colab-start]"):
                         self.assertEqual(link["href"], COLAB_URL)
 
+    def test_homepage_start_choices_link_directly_to_each_destination(self):
+        for locale in LOCALES:
+            relative = Path("index.html") if locale == "de" else Path(locale) / "index.html"
+            page_url = urljoin(DEFAULT_BASE_URL, relative.as_posix())
+            document = BeautifulSoup((self.output / relative).read_text("utf-8"), "html.parser")
+            with self.subTest(locale=locale):
+                self.assertIsNone(document.select_one('input[name="version-need"]'))
+                hero = document.select_one(".simple-actions a.button")
+                self.assertIsNotNone(hero)
+                self.assertTrue(hero.has_attr("data-colab-start"))
+            destinations = {
+                ".simple-actions": COLAB_URL,
+                "#version-colab": COLAB_URL,
+                "#version-desktop": urljoin(page_url, "anleitung.html#desktop"),
+                "#version-studio": STUDIO_URL,
+            }
+            for selector, expected in destinations.items():
+                with self.subTest(locale=locale, selector=selector):
+                    link = document.select_one(f"{selector} a.button[href]")
+                    self.assertIsNotNone(link)
+                    self.assertTrue(link.get_text(strip=True))
+                    self.assertFalse(link.has_attr("hidden"))
+                    self.assertIsNone(link.find_parent(hidden=True))
+                    self.assertEqual(urljoin(page_url, link["href"]), expected)
+
     def test_studio_links_and_bookmarks_open_the_hosted_login(self):
-        studio = "https://stayinleipzig.de/linguoai/web.html"
         for locale in LOCALES:
             directory = self.output if locale == "de" else self.output / locale
             for name in PRODUCT_PAGES:
@@ -81,12 +106,12 @@ class GitHubPagesTests(unittest.TestCase):
                     document = BeautifulSoup((directory / name).read_text("utf-8"), "html.parser")
                     links = [link["href"] for link in document.select('a[href$="/web.html"]')]
                     self.assertTrue(links)
-                    self.assertEqual(set(links), {studio})
+                    self.assertEqual(set(links), {STUDIO_URL})
 
         bookmark = BeautifulSoup((self.output / "web.html").read_text("utf-8"), "html.parser")
         refresh = bookmark.select_one('meta[http-equiv="refresh"]')
-        self.assertEqual(refresh["content"], f"0; url={studio}")
-        self.assertEqual(bookmark.select_one("a[href]")["href"], studio)
+        self.assertEqual(refresh["content"], f"0; url={STUDIO_URL}")
+        self.assertEqual(bookmark.select_one("a[href]")["href"], STUDIO_URL)
         self.assertIsNone(bookmark.find("form"))
 
     def test_styles_manifest_sitemap_and_downloads_use_the_published_base(self):

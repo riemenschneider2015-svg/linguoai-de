@@ -18,7 +18,7 @@ Repository unter seiner konfigurierten Domain `linguoai.de`.
 - `assets/fonts/`: lokal gehostete variable Manrope-Schrift mit SIL-OFL-Lizenz
 - `assets/guide.css` und `assets/colab-guide.css`: ergänzende Anleitungs-Layouts
 - `assets/styles.css`: bestehendes Layout der Rechtstexte und Fehlerseite
-- `assets/site.js`: Versionsauswahl, Textbeispiel, gespeichertes Farbschema, Mobilnavigation, Copy-Buttons und FAQ
+- `assets/site.js`: Textbeispiel, gespeichertes Farbschema, Mobilnavigation, Copy-Buttons und FAQ
 - `web.html`: Video Studio mit Anmeldung, Upload, Auftragsstatus und Ergebnisdownloads
 - `assets/web-app.css` und `assets/web-app.js`: responsives Studio und `chunks-v1`-Uploads
 - `REMOTE_WORKER.md`: Betriebsübersicht für Upload, Remote-Verarbeitung und private Drive-Ablage
@@ -35,8 +35,8 @@ Sitzungscookie für Login und eigene Aufträge.
 
 ## Video Studio
 
-Die statische Studio-Oberfläche ist unter
-[Webversion öffnen](https://linguoai.de/web.html) erreichbar; GitHub Pages betreibt keine API.
+Die Studio-Links auf GitHub Pages öffnen die gehostete Anmeldung. Bestehende
+Lesezeichen auf [linguoai.de/web.html](https://linguoai.de/web.html) führen ebenfalls dorthin.
 Die Oberfläche lädt Videos in maximal 8 MiB großen Blöcken mit SHA-256 und
 bestätigten Offsets hoch. Vorübergehende Verbindungsfehler werden begrenzt
 wiederholt; der Upload kann in der geöffneten Seite am bestätigten Stand fortsetzen.
@@ -46,9 +46,9 @@ Verfügbarkeitszeit und Ende der Downloadfrist.
 
 Das Studio benötigt die API und einen Job-Worker. Die statische Vorschau unten
 stellt diese Dienste nicht bereit. Die API bestimmt verfügbare ASR-, Übersetzungs-
-und Sprachausgabeoptionen aus den tatsächlichen Worker-Fähigkeiten. Die
-Übersetzungszugänge werden später eingerichtet; ein echtes vollständig übersetztes
-Server-Ergebnis ist noch nicht bestätigt. Seit dem 15. Oktober 2026 nutzt die API
+und Sprachausgabeoptionen aus den tatsächlichen Worker-Fähigkeiten. Studio 2.3.0
+verarbeitet vorhandene SRT-Dateien. Die Übersetzung mit Gemini und die Vertonung
+mit Edge TTS und Google TTS wurden auf dem Server geprüft. Seit dem 15. Oktober 2026 nutzt die API
 den privaten Google-Drive-Ordner „linguoai uploads“ mit echter Betreiber-OAuth-Freigabe.
 Der serverseitige Upload-, Download- und Löschtest sowie ein isolierter HTTP-Rundlauf
 mit synthetischen Dateien und geschützten Downloads waren erfolgreich. Vorhandene
@@ -77,11 +77,10 @@ Website-Änderungen allein verändern die bereits veröffentlichten Software-Art
 
 ## Versionsauswahl
 
-`#versionen` vergleicht Colab, Desktop und Video Studio mit Voraussetzungen und direkten
-Einstiegen. Ohne JavaScript bleiben alle drei Versionskarten und Links sichtbar. Mit JavaScript
-filtern native Radiobuttons nach Bedarf; die Auswahl ist über `#version-colab`,
-`#version-desktop` und `#version-studio` direkt verlinkbar und bleibt beim Sprachwechsel
-erhalten. „Alle vergleichen“ zeigt wieder sämtliche Optionen.
+„Ohne Installation starten“ öffnet das Google-Colab-Notebook direkt auf der Startseite.
+Unter `#versionen` führen drei Links zum Notebook, zur lokalen Einrichtung und zur
+Studio-Anmeldung. Die Karten sind auch ohne JavaScript über `#version-colab`,
+`#version-desktop` und `#version-studio` erreichbar.
 
 Das Studio setzt einen erhaltenen Zugang voraus und ist als Testbetrieb gekennzeichnet.
 Die Desktop-Anleitung führt zur lokalen Einrichtung; der Download ist ausdrücklich
