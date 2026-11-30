@@ -10,7 +10,7 @@ Repository unter seiner konfigurierten Domain `linguoai.de`.
 ## Struktur
 
 - `index.html`: Einstieg mit Versionsvergleich, Nutzen, Ablauf, Downloads und häufigen Fragen
-- `colab.html`: direkter Notebook-Start und fünf Schritte bis zum gespeicherten Video
+- `colab.html`: direkter Notebook-Start und drei Schritte vom Video mit SRT zur fertigen Sprachfassung
 - `anleitung.html`: Windows-Einrichtung in fünf Schritten, erstes Video, Hilfe und aufklappbare Zusatzoptionen
 - `assets/simple.css`: gemeinsames responsives Design für Startseite und Anleitungen
 - `assets/editorial.css`: gemeinsame Farb- und Typografietokens, Sprachbeispiel, Versionsvergleich und öffentliche Layouts

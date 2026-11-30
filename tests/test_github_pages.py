@@ -98,6 +98,30 @@ class GitHubPagesTests(unittest.TestCase):
                     self.assertIsNone(link.find_parent(hidden=True))
                     self.assertEqual(urljoin(page_url, link["href"]), expected)
 
+    def test_colab_quickstart_explains_requirements_before_launch_in_every_language(self):
+        faq_url = "https://research.google.com/colaboratory/faq.html"
+        for locale in LOCALES:
+            directory = self.output if locale == "de" else self.output / locale
+            with self.subTest(locale=locale):
+                document = BeautifulSoup(
+                    (directory / "colab.html").read_text("utf-8"), "html.parser"
+                )
+                hero = document.select_one(".colab-start-hero")
+                policy = hero.select_one(f'#policy-title a[href="{faq_url}"]')
+                start = hero.select_one("a.button[data-colab-start]")
+                self.assertIsNotNone(policy)
+                self.assertIsNotNone(start)
+                self.assertEqual(start["href"], COLAB_URL)
+                self.assertIn(policy, start.find_all_previous("a"))
+                self.assertIn(
+                    "SRT", hero.select_one(".colab-start-summary").get_text(" ", strip=True)
+                )
+                steps = document.select("ol.colab-start-steps > li")
+                self.assertEqual(len(steps), 3)
+                finish = steps[-1].get_text(" ", strip=True)
+                self.assertIn("Batch verarbeiten", finish)
+                self.assertIn("Ergebnisse herunterladen", finish)
+
     def test_studio_links_and_bookmarks_open_the_hosted_login(self):
         for locale in LOCALES:
             directory = self.output if locale == "de" else self.output / locale

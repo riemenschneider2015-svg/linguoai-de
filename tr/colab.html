@@ -108,7 +108,7 @@
 <a data-locale-link="nl" href="/nl/colab.html" hreflang="nl" lang="nl">Nederlands</a>
 </div>
 </details>
-<a class="button button-small" href="/tr/#versionen">Sürüm bul <span aria-hidden="true">→</span></a>
+<a class="button button-small" data-colab-start="" href="https://colab.research.google.com/github/riemenschneider2015-svg/linguoai-de/blob/main/notebooks/LinguoAI_Colab.ipynb" rel="noopener noreferrer" target="_blank">Google Colab'da başlat <span aria-hidden="true">↗</span></a>
 <button aria-controls="main-navigation" aria-expanded="false" class="menu-button" data-menu-button="" type="button">
 <span class="sr-only">Gezinmeyi aç</span><span aria-hidden="true"></span><span aria-hidden="true"></span>
 </button>
@@ -120,67 +120,42 @@
 <div>
 <p class="section-kicker">Bilgisayarına kurulum yapmadan</p>
 <h1>Google Colab ile ilk videon.</h1>
-<p class="colab-start-intro">Hazır bir başlangıç sayfasını açar, LinguoAI’ı başlatır ve videonu yüklersin. Google bu sayfaya «Notebook» der. Kod yazman gerekmez.</p>
+<p class="colab-start-intro">Videonuzu altyazılarını kullanarak doğrudan tarayıcıda çevirin. Sonunda yeni seslendirilmiş videonuzu, orijinal SRT dosyasını ve çevrilmiş SRT dosyasını alırsınız.</p>
+<p class="colab-start-note" id="policy-title">LinguoAI web arayüzünü kullanmak için ücretli bir Colab planınız ve kalan işlem birimleriniz olmalıdır. <a href="https://research.google.com/colaboratory/faq.html">Colab koşullarını okuyun</a></p>
 <div class="colab-start-actions">
 <a class="button" data-colab-start="" href="https://colab.research.google.com/github/riemenschneider2015-svg/linguoai-de/blob/main/notebooks/LinguoAI_Colab.ipynb" rel="noopener noreferrer" target="_blank">Google Colab'da başlat <span aria-hidden="true">↗</span></a>
 </div>
-<p class="colab-start-note">Bu rehberi yanında açık tut. Kurulum ve ilk çeviri birkaç dakika sürebilir.</p>
 </div>
 <aside aria-label="Hızlı genel bakış" class="colab-start-summary">
 <span class="panel-label">Bu üç şeyi hazırla</span>
 <ul>
 <li>Google hesabın</li>
 <li>yaklaşık 10–30 saniyelik, konuşma içeren kısa bir video</li>
-<li>internet bağlantısı</li>
+<li>videoya ait orijinal altyazıları içeren bir SRT dosyası</li>
 </ul>
-<p>Bu başlangıç için Google Drive veya özel bir ekran kartı gerekmez.</p>
 </aside>
 </section>
-<aside aria-labelledby="policy-title" class="container colab-policy">
-<h2 id="policy-title">Başlamadan önce: Colab ücretli olabilir</h2>
-<p>LinguoAI web arayüzünü kullanmak için Google, ücretli bir plan ve pozitif Compute bakiyesi (işlem kredisi) istiyor. Kullanım süresi ve işlem gücü yine de sınırlıdır.</p>
-<div class="colab-policy-links">
-<a class="text-link" href="https://research.google.com/colaboratory/faq.html" rel="noopener noreferrer" target="_blank">Colab koşullarını okuyun <span aria-hidden="true">↗</span></a>
-<a class="text-link" href="/tr/anleitung.html#desktop">Alternatif olarak yerel kurulum <span aria-hidden="true">→</span></a>
-</div>
-</aside>
 <section aria-labelledby="guide-title" class="container colab-start-guide">
 <div class="colab-start-heading">
 <p class="section-kicker">Adım adım</p>
-<h2 id="guide-title">Beş adımda hazır videon.</h2>
+<h2 id="guide-title">Üç adımda videonuzu hazırlayın.</h2>
 </div>
 <ol class="colab-start-steps beginner-steps">
 <li>
 <div class="step-card-header"><span class="step-pill" data-i18n-ignore=""><span class="step-dot"></span>01</span><span aria-hidden="true" class="step-watermark">01</span></div>
-<div><h3>Başlangıç sayfasını aç</h3>
-<p>Üstteki «Google Colab ile başlat» düğmesine bas ve Google hesabına giriş yap.</p>
-<p class="step-result"><strong>Göreceğin sonuç:</strong> «LinguoAI» başlıklı bir sayfa ve hazır programın yanında ▶ başlat düğmesi.</p></div>
+<div><h3>Notebook'u çalıştırın</h3>
+<p>Notebook'u açın, Google hesabınızla oturum açın ve kod hücresinin solundaki ▶ düğmesine tıklayın. Kurulum tamamlandığında Gradio bağlantısı ve LinguoAI oturum açma bilgileriniz görünür. Colab sekmesini açık bırakın.</p></div>
 </li>
 <li>
 <div class="step-card-header"><span class="step-pill" data-i18n-ignore=""><span class="step-dot"></span>02</span><span aria-hidden="true" class="step-watermark">02</span></div>
-<div><h3>▶ düğmesine bir kez bas ve bekle</h3>
-<p>Programın solundaki başlat düğmesine bas. Ayarları değiştirme. Colab sorarsa bu LinguoAI Notebook dosyasını çalıştırmayı onayla.</p>
-<p>SRT dosyası olmayan videolar için Colab hücresini çalıştırmadan önce INSTALL_WHISPER veya INSTALL_PARAKEET seçeneğini etkinleştirin.</p>
-<p class="step-result"><strong>Göreceğin sonuç:</strong> önce kurulum mesajları, ardından <span data-i18n-ignore="">„LinguoAI-Anmeldung“</span> ile kullanıcı adı ve parola, ardından <span data-i18n-ignore="">„Dynamischer Gradio-Link“</span>. Hücrenin çalışmaya devam etmesi normaldir.</p></div>
+<div><h3>Videoyu ve SRT dosyasını yükleyin</h3>
+<p>Gradio bağlantısını açıp hücrenin çıktısındaki bilgilerle oturum açın. Videoyu ve SRT dosyasını ilgili yükleme alanlarına yükleyin.</p></div>
 </li>
 <li>
 <div class="step-card-header"><span class="step-pill" data-i18n-ignore=""><span class="step-dot"></span>03</span><span aria-hidden="true" class="step-watermark">03</span></div>
-<div><h3>LinguoAI’ı aç ve giriş yap</h3>
-<p>Şu metnin yanındaki adresi aç: <span data-i18n-ignore="">„Dynamischer Gradio-Link“</span>. Kullanıcı adı olarak <code>linguoai</code> yaz ve başlangıç sayfasındaki parolayı kopyala. Burada Google hesabının parolası gerekmez.</p>
-<p class="step-result"><strong>Göreceğin sonuç:</strong> video yükleme alanı bulunan LinguoAI sayfası. Colab sekmesini de açık bırak.</p></div>
-</li>
-<li>
-<div class="step-card-header"><span class="step-pill" data-i18n-ignore=""><span class="step-dot"></span>04</span><span aria-hidden="true" class="step-watermark">04</span></div>
-<div><h3>Video seç ve çevir</h3>
-<p>Videoyu ve özgün altyazıları yükleyip SRT dosyasının kaynak dilini seçin. Masaüstünde, videoyla aynı klasördeki aynı adlı SRT dosyası otomatik olarak bulunur.</p>
-<p>Test videonu şu alana <span data-i18n-ignore="">„Videos direkt hochladen“</span> yükle. İstediğin dil için <span data-i18n-ignore="">„Zielsprache“</span> alanında seçim yap. Ardından <span data-i18n-ignore="">„Übersetzung“</span> alanında şu seçeneği seç: <span data-i18n-ignore="">„Google Translate“</span>. Diğer ayarları değiştirme ve <span data-i18n-ignore="">„Batch verarbeiten“</span>düğmesine bas. Bu düğme tek bir videoyu da başlatır.</p>
-<p class="step-result"><strong>Göreceğin sonuç:</strong> ilerleme bilgisi, şu alanda: <span data-i18n-ignore="">„Status“</span>. İlk videoda dil modelleri de indirilir. Sonuç dosyalarının görünmesini bekle.</p></div>
-</li>
-<li>
-<div class="step-card-header"><span class="step-pill" data-i18n-ignore=""><span class="step-dot"></span>05</span><span aria-hidden="true" class="step-watermark">05</span></div>
-<div><h3>Hazır videonu kaydet</h3>
-<p>Şu bölümden: <span data-i18n-ignore="">„Ergebnisse herunterladen“</span> yeni videoyu ve iki altyazı dosyasını bilgisayarına indir. Videoyu aç ve kısa bir bölümünü dinle.</p>
-<p class="step-result"><strong>Tamamlandı:</strong> Dosyalar bilgisayarında. Artık Colab oturumunu kapatabilirsin. Kaydetmediğin dosyalar daha sonra kaybolabilir.</p></div>
+<div><h3>Çevirin ve kaydedin</h3>
+<p>Hedef dili ve çeviri hizmeti olarak Google Translate'i seçin. Kaynak dil için otomatik algılamayı açık bırakabilirsiniz. Bu işlem için API anahtarı gerekmez.</p>
+<p>Önce <span data-i18n-ignore="" lang="de">„Batch verarbeiten“</span> düğmesine tıklayın. Videoyu ve her iki SRT dosyasını <span data-i18n-ignore="" lang="de">„Ergebnisse herunterladen“</span> bölümünden oturumu sonlandırmadan önce indirin.</p></div>
 </li>
 </ol>
 </section>
@@ -213,12 +188,16 @@
 </details>
 <details>
 <summary>Doğrudan Notebook bağlantısı çalışmıyor</summary>
-<p>Aşağıdaki Notebook dosyasını indir. Google Colab uygulamasını aç ve «Dosya → Notebook aç → Yükle» yolunu izle. İndirdiğin dosyayı seç ve 2. adımdan devam et.</p>
+<p>Aşağıdaki Notebook dosyasını indirin. Google Colab'ı açıp Dosya → Not defterini aç → Yükle yolunu izleyin. İndirdiğiniz dosyayı seçip ▶ düğmesiyle kod hücresini çalıştırın.</p>
 <a class="text-link" download="" href="https://linguoai.de/downloads/LinguoAI_Colab.ipynb">Notebook'yi indirin <span aria-hidden="true">↓</span></a>
 </details>
 <details>
+<summary>Videomun SRT dosyası yok</summary>
+<p>SRT dosyası olmayan videolar için Colab hücresini çalıştırmadan önce INSTALL_WHISPER veya INSTALL_PARAKEET seçeneğini etkinleştirin.</p>
+</details>
+<details>
 <summary>Birden fazla video veya Google Drive kullanın</summary>
-<p>Birden fazla videoyu birlikte yükleyebilirsin. LinguoAI bunları sırayla işler.</p>
+<p>Birden fazla video için her videoyla aynı temel adı taşıyan bir SRT dosyası yükleyin. Örneğin film.mp4 ve film.srt.</p>
 <p>Google Drive kullanmak için başlamadan önce Notebook içinde <code>MOUNT_GOOGLE_DRIVE</code> seçeneğini aç ve Google erişim iznini onayla. Sonra <span data-i18n-ignore="">„Alternativ: MyDrive-Pfade, ein Video pro Zeile“</span> alanına MyDrive klasörüne göre dosya yollarını girebilirsin. Şu seçenekle: <span data-i18n-ignore="">„Ergebnisse in MyDrive kopieren“</span> sonuçları ayrıca Drive’a kaydedersin.</p>
 <p>Gradio varsayılan olarak dosya başına 5 GB'a kadar izin verir. Büyük videolar için Google Drive bir alternatiftir; kullanılabilir çalışma süresi ve depolama alanı sınırlıdır.</p>
 </details>

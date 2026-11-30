@@ -108,7 +108,7 @@
 <a data-locale-link="nl" href="/nl/colab.html" hreflang="nl" lang="nl">Nederlands</a>
 </div>
 </details>
-<a class="button button-small" href="/ru/#versionen">Найти версию <span aria-hidden="true">→</span></a>
+<a class="button button-small" data-colab-start="" href="https://colab.research.google.com/github/riemenschneider2015-svg/linguoai-de/blob/main/notebooks/LinguoAI_Colab.ipynb" rel="noopener noreferrer" target="_blank">Запустить в Google Colab <span aria-hidden="true">↗</span></a>
 <button aria-controls="main-navigation" aria-expanded="false" class="menu-button" data-menu-button="" type="button">
 <span class="sr-only">Открыть навигацию</span><span aria-hidden="true"></span><span aria-hidden="true"></span>
 </button>
@@ -120,67 +120,42 @@
 <div>
 <p class="section-kicker">Без установки на компьютер</p>
 <h1>Ваше первое видео с Google Colab.</h1>
-<p class="colab-start-intro">Откройте подготовленную стартовую страницу, запустите LinguoAI и загрузите видео. Google называет такую страницу «Notebook». Писать код не нужно.</p>
+<p class="colab-start-intro">Переведите видео по его субтитрам прямо в браузере. Вы получите видео с новой озвучкой и два файла SRT с исходными и переведёнными субтитрами.</p>
+<p class="colab-start-note" id="policy-title">Для работы с веб-интерфейсом LinguoAI нужен платный тариф Colab с положительным балансом вычислительных единиц. <a href="https://research.google.com/colaboratory/faq.html">Прочитать условия Colab</a></p>
 <div class="colab-start-actions">
 <a class="button" data-colab-start="" href="https://colab.research.google.com/github/riemenschneider2015-svg/linguoai-de/blob/main/notebooks/LinguoAI_Colab.ipynb" rel="noopener noreferrer" target="_blank">Запустить в Google Colab <span aria-hidden="true">↗</span></a>
 </div>
-<p class="colab-start-note">Оставьте эту инструкцию открытой рядом. Настройка и первый перевод могут занять несколько минут.</p>
 </div>
 <aside aria-label="Краткий обзор" class="colab-start-summary">
 <span class="panel-label">Подготовьте эти три вещи</span>
 <ul>
 <li>ваш аккаунт Google</li>
 <li>короткое видео с речью, примерно на 10–30 секунд</li>
-<li>подключение к интернету</li>
+<li>исходные субтитры к этому видео в формате SRT</li>
 </ul>
-<p>Для такого начала работы не нужны Google Drive и специальная видеокарта.</p>
 </aside>
 </section>
-<aside aria-labelledby="policy-title" class="container colab-policy">
-<h2 id="policy-title">Перед началом: Colab может быть платным</h2>
-<p>Для работы через веб-интерфейс LinguoAI Google требует платный тариф с положительным остатком вычислительных единиц (Compute). Время сеанса и производительность всё равно ограничены.</p>
-<div class="colab-policy-links">
-<a class="text-link" href="https://research.google.com/colaboratory/faq.html" rel="noopener noreferrer" target="_blank">Прочитать условия Colab <span aria-hidden="true">↗</span></a>
-<a class="text-link" href="/ru/anleitung.html#desktop">Или установить локально <span aria-hidden="true">→</span></a>
-</div>
-</aside>
 <section aria-labelledby="guide-title" class="container colab-start-guide">
 <div class="colab-start-heading">
 <p class="section-kicker">Шаг за шагом</p>
-<h2 id="guide-title">Пять шагов до готового видео.</h2>
+<h2 id="guide-title">Три шага до готового видео.</h2>
 </div>
 <ol class="colab-start-steps beginner-steps">
 <li>
 <div class="step-card-header"><span class="step-pill" data-i18n-ignore=""><span class="step-dot"></span>01</span><span aria-hidden="true" class="step-watermark">01</span></div>
-<div><h3>Откройте стартовую страницу</h3>
-<p>Нажмите «Запустить в Google Colab» выше и войдите в аккаунт Google.</p>
-<p class="step-result"><strong>Вы увидите:</strong> страницу с заголовком «LinguoAI» и кнопкой запуска ▶ рядом с подготовленной программой.</p></div>
+<div><h3>Запустите Notebook</h3>
+<p>Откройте Notebook, войдите в аккаунт Google и нажмите ▶ слева от ячейки с кодом. После настройки появятся ссылка Gradio и данные для входа в LinguoAI. Оставьте вкладку Colab открытой.</p></div>
 </li>
 <li>
 <div class="step-card-header"><span class="step-pill" data-i18n-ignore=""><span class="step-dot"></span>02</span><span aria-hidden="true" class="step-watermark">02</span></div>
-<div><h3>Нажмите ▶ один раз и подождите</h3>
-<p>Нажмите кнопку запуска слева от программы. Оставьте все настройки без изменений. Если Colab спросит, подтвердите запуск этого Notebook LinguoAI.</p>
-<p>Для видео без SRT включите INSTALL_WHISPER или INSTALL_PARAKEET перед запуском ячейки Colab.</p>
-<p class="step-result"><strong>Вы увидите:</strong> сначала сообщения об установке, затем <span data-i18n-ignore="">„LinguoAI-Anmeldung“</span> с именем пользователя и паролем, а затем <span data-i18n-ignore="">„Dynamischer Gradio-Link“</span>. Ячейка продолжает работать — так и должно быть.</p></div>
+<div><h3>Загрузите видео и файл SRT</h3>
+<p>Перейдите по ссылке Gradio и введите данные для входа из вывода ячейки. Загрузите видео и файл SRT в соответствующие поля.</p></div>
 </li>
 <li>
 <div class="step-card-header"><span class="step-pill" data-i18n-ignore=""><span class="step-dot"></span>03</span><span aria-hidden="true" class="step-watermark">03</span></div>
-<div><h3>Откройте LinguoAI и войдите</h3>
-<p>Откройте адрес после <span data-i18n-ignore="">„Dynamischer Gradio-Link“</span>. Введите имя пользователя <code>linguoai</code> и скопируйте пароль со стартовой страницы. Ваш пароль Google здесь не нужен.</p>
-<p class="step-result"><strong>Вы увидите:</strong> страницу LinguoAI с полем для загрузки видео. Вкладку Colab тоже оставьте открытой.</p></div>
-</li>
-<li>
-<div class="step-card-header"><span class="step-pill" data-i18n-ignore=""><span class="step-dot"></span>04</span><span aria-hidden="true" class="step-watermark">04</span></div>
-<div><h3>Выберите и переведите видео</h3>
-<p>Загрузите видео и исходные субтитры, затем укажите язык файла SRT. В настольной версии одноимённый файл SRT в папке видео определяется автоматически.</p>
-<p>Загрузите тестовое видео в поле <span data-i18n-ignore="">„Videos direkt hochladen“</span> . Выберите нужный язык в поле <span data-i18n-ignore="">„Zielsprache“</span> а в поле <span data-i18n-ignore="">„Übersetzung“</span> выберите <span data-i18n-ignore="">„Google Translate“</span>. Остальное оставьте без изменений и нажмите <span data-i18n-ignore="">„Batch verarbeiten“</span>. Эта кнопка запускает обработку и одного видео.</p>
-<p class="step-result"><strong>Вы увидите:</strong> ход обработки в поле <span data-i18n-ignore="">„Status“</span>. Для первого видео также загрузятся языковые модели. Дождитесь файлов с результатами.</p></div>
-</li>
-<li>
-<div class="step-card-header"><span class="step-pill" data-i18n-ignore=""><span class="step-dot"></span>05</span><span aria-hidden="true" class="step-watermark">05</span></div>
-<div><h3>Сохраните готовое видео</h3>
-<p>Откройте раздел <span data-i18n-ignore="">„Ergebnisse herunterladen“</span> и сохраните новое видео и оба файла субтитров на компьютер. Откройте видео и послушайте небольшой отрывок.</p>
-<p class="step-result"><strong>Готово:</strong> Файлы теперь на вашем компьютере. Теперь можно завершить сеанс Colab. Несохранённые файлы после этого могут быть потеряны.</p></div>
+<div><h3>Переведите и сохраните</h3>
+<p>Выберите язык перевода и укажите Google Translate в качестве сервиса перевода. Для исходного языка можно оставить автоопределение. Ключ API для этого не нужен.</p>
+<p>Нажмите <span data-i18n-ignore="" lang="de">„Batch verarbeiten“</span>. Скачайте видео и оба файла SRT в разделе <span data-i18n-ignore="" lang="de">„Ergebnisse herunterladen“</span> до завершения сеанса.</p></div>
 </li>
 </ol>
 </section>
@@ -213,12 +188,16 @@
 </details>
 <details>
 <summary>Прямая ссылка на Notebook не работает</summary>
-<p>Скачайте файл Notebook ниже. Откройте Google Colab и выберите «Файл → Открыть Notebook → Загрузить». Выберите скачанный файл и продолжите с шага 2.</p>
+<p>Скачайте файл Notebook по ссылке ниже. Откройте Google Colab и выберите «Файл → Открыть блокнот → Загрузить». Выберите скачанный файл и нажмите ▶, чтобы запустить ячейку с кодом.</p>
 <a class="text-link" download="" href="https://linguoai.de/downloads/LinguoAI_Colab.ipynb">Скачать Notebook <span aria-hidden="true">↓</span></a>
 </details>
 <details>
+<summary>У моего видео нет файла SRT</summary>
+<p>Для видео без SRT включите INSTALL_WHISPER или INSTALL_PARAKEET перед запуском ячейки Colab.</p>
+</details>
+<details>
 <summary>Использовать несколько видео или Google Drive</summary>
-<p>Можно загрузить сразу несколько видео. LinguoAI обработает их по очереди.</p>
+<p>Если видео несколько, загрузите для каждого файл SRT с тем же именем до расширения, например film.mp4 и film.srt.</p>
 <p>Чтобы использовать Google Drive, перед запуском включите в Notebook параметр <code>MOUNT_GOOGLE_DRIVE</code> и подтвердите разрешение на доступ в Google. После этого в поле <span data-i18n-ignore="">„Alternativ: MyDrive-Pfade, ein Video pro Zeile“</span> можно вводить пути к файлам относительно MyDrive. С помощью <span data-i18n-ignore="">„Ergebnisse in MyDrive kopieren“</span> можно также сохранить результаты в Drive.</p>
 <p>По умолчанию Gradio разрешает до 5 ГБ на файл. Для больших видео можно использовать Google Drive; доступное время работы и объём хранилища остаются ограниченными.</p>
 </details>
