@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 2.3.1
+
+- Beim Wechsel zu einem anderen Video löst die Desktop-App die manuell gewählte SRT des vorherigen Videos. Sie sucht dann nach passenden Untertiteln für das neue Video.
+- Beim erneuten Öffnen desselben Videos bleibt die SRT erhalten. Du kannst sie auch vor dem ersten Video auswählen.
+- Bei einem Ordnerauftrag ist die Auswahl einer einzelnen SRT gesperrt. Die App sucht für jedes Video separat nach gleichnamigen Untertiteln, sofern die automatische Suche aktiviert ist.
+
 ## 2.3.0
 
 - Vorhandene SRT-Untertitel liefern den Quelltext und die Zeitmarken für Übersetzung und Vertonung.

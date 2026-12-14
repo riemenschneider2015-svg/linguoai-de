@@ -34,11 +34,14 @@ class GuiHelperTests(unittest.TestCase):
             self.assertFalse(LinguoAIApp._needs_recognition(app))
             app._source_mode = "folder"
             app.source_path.get.return_value = str(folder)
+            app.subtitle_path.get.return_value = str(folder / "unrelated.srt")
+            self.assertIsNone(app._source_subtitle())
             self.assertFalse(LinguoAIApp._needs_recognition(app))
             (folder / "child").mkdir()
             (folder / "child" / "second.mp4").touch()
             self.assertTrue(LinguoAIApp._needs_recognition(app))
             app._source_mode = "file"
+            app.subtitle_path.get.return_value = ""
             app.source_path.get.return_value = str(video)
             app.use_existing_subtitles.get.return_value = False
             self.assertTrue(LinguoAIApp._needs_recognition(app))
@@ -106,6 +109,39 @@ class GuiHelperTests(unittest.TestCase):
             app._select_folder()
         self.assertEqual(app.subtitle_path.get(), "")
         self.assertIsNone(app._source_subtitle())
+
+        # Auch eine vor dem ersten Video gewählte SRT gehört nie zu einem Ordner.
+        app.source_path.set("")
+        app.subtitle_path.set(str(manual))
+        with patch("linguoai.gui.filedialog.askdirectory", return_value=str(folder)):
+            app._select_folder()
+        self.assertEqual(app.subtitle_path.get(), "")
+        self.assertTrue(app._needs_recognition())  # first.mp4 fehlt noch die SRT.
+        first.with_suffix(".srt").touch()
+        self.assertFalse(app._needs_recognition())
+        app._set_running_state(True)
+        app._set_running_state(False)
+        for control in (app.subtitle_entry, app.subtitle_button):
+            self.assertTrue(control.instate(["disabled"]))
+        with patch("linguoai.gui.filedialog.askopenfilename") as choose:
+            app._select_subtitle()
+            choose.assert_not_called()
+
+        # Ein Ordner als Zwischenstand beim Eintippen ist noch keine Auswahl.
+        app.source_path.set("")
+        app.subtitle_path.set(str(manual))
+        app.source_path.set(str(folder))
+        self.assertIsNone(app._source_subtitle())
+        app.source_path.set(str(first))
+        self.assertEqual(app._source_subtitle(), manual)
+        for control in (app.subtitle_entry, app.subtitle_button):
+            self.assertFalse(control.instate(["disabled"]))
+
+        app.source_path.set("")
+        app.subtitle_path.set(str(manual))
+        app.source_path.set(str(folder))
+        app.source_entry.event_generate("<FocusOut>")
+        self.assertEqual(app.subtitle_path.get(), "")
 
     def _check_interface_language_switch(self, app, root) -> None:
         from linguoai import i18n

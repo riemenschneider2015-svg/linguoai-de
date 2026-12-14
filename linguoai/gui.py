@@ -525,17 +525,17 @@ class LinguoAIApp:
         subtitle_row = ttk.Frame(card)
         subtitle_row.grid(row=5, column=0, sticky="ew")
         subtitle_row.columnconfigure(0, weight=1)
-        subtitle_entry = ttk.Entry(subtitle_row, textvariable=self.subtitle_path)
-        subtitle_entry.grid(row=0, column=0, sticky="ew")
-        subtitle_button = ttk.Button(subtitle_row, text="SRT …", command=self._select_subtitle)
-        subtitle_button.grid(row=0, column=1, padx=(7, 0))
+        self.subtitle_entry = ttk.Entry(subtitle_row, textvariable=self.subtitle_path)
+        self.subtitle_entry.grid(row=0, column=0, sticky="ew")
+        self.subtitle_button = ttk.Button(subtitle_row, text="SRT …", command=self._select_subtitle)
+        self.subtitle_button.grid(row=0, column=1, padx=(7, 0))
 
         for widget, state in (
             (self.source_entry, "normal"),
             (source_file, "normal"),
             (source_folder, "normal"),
-            (subtitle_entry, "normal"),
-            (subtitle_button, "normal"),
+            (self.subtitle_entry, "normal"),
+            (self.subtitle_button, "normal"),
             (self.output_entry, "normal"),
             (output_button, "normal"),
         ):
@@ -1512,6 +1512,7 @@ class LinguoAIApp:
         self.root.bind("<Escape>", lambda _event: self._cancel())
         self.root.bind("<F5>", lambda _event: self._check_environment())
         self.source_path.trace_add("write", self._source_value_changed)
+        self.source_entry.bind("<FocusOut>", self._clear_folder_subtitle, add="+")
         self.subtitle_path.trace_add("write", self._hardware_changed)
         self.use_existing_subtitles.trace_add("write", self._hardware_changed)
         self.output_path.trace_add("write", self._output_value_changed)
@@ -1577,6 +1578,7 @@ class LinguoAIApp:
         value = self.source_path.get().strip()
         path = Path(value).expanduser() if value else None
         self._source_mode = "folder" if path and path.is_dir() else "file" if path else None
+        self._update_subtitle_controls()
         # Eine vorab gewählte SRT erst beim Wechsel vom ersten gültigen Video lösen.
         previous_video = self._selected_video
         self._selected_video = path.absolute() if path and path.is_file() else None
@@ -1591,7 +1593,19 @@ class LinguoAIApp:
         if not self._setting_output_programmatically:
             self._output_is_automatic = False
 
+    def _update_subtitle_controls(self) -> None:
+        state = tk.DISABLED if self._running or self._source_mode == "folder" else tk.NORMAL
+        self.subtitle_entry.configure(state=state)
+        self.subtitle_button.configure(state=state)
+
+    def _clear_folder_subtitle(self, _event: object | None = None) -> None:
+        # Beim Tippen eines Videopfads sind Zwischenstände oft gültige Ordner.
+        if self._source_mode == "folder" and self.subtitle_path.get():
+            self.subtitle_path.set("")
+
     def _select_subtitle(self) -> None:
+        if self._running or self._source_mode == "folder":
+            return
         selected = filedialog.askopenfilename(
             title="Original-Untertitel auswählen", filetypes=[("SubRip", "*.srt")]
         )
@@ -1599,6 +1613,8 @@ class LinguoAIApp:
             self.subtitle_path.set(selected)
 
     def _source_subtitle(self) -> Path | None:
+        if self._source_mode == "folder":
+            return None
         selected = self.subtitle_path.get().strip()
         if selected:
             return Path(selected).expanduser()
@@ -1644,6 +1660,7 @@ class LinguoAIApp:
         if selected:
             self.source_path.set(selected)
             self._source_mode = "folder"
+            self._clear_folder_subtitle()
             self._output_is_automatic = True
             self._set_suggested_output()
 
@@ -1795,6 +1812,7 @@ class LinguoAIApp:
     def _start(self) -> None:
         if self._running:
             return
+        self._clear_folder_subtitle()
         try:
             source, output, config = self._validated_job()
         except (LinguoAIError, KeyError, tk.TclError, ValueError) as exc:
@@ -2207,6 +2225,7 @@ class LinguoAIApp:
         self.start_button.configure(state=tk.DISABLED if running else tk.NORMAL)
         self.cancel_button.configure(state=tk.NORMAL if running else tk.DISABLED)
         if not running:
+            self._update_subtitle_controls()
             self._update_provider_controls()
         self._update_tts_controls()
         self._update_result_buttons()

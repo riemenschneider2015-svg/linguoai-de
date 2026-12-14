@@ -10,12 +10,12 @@ Direkte Einstiege:
 
 - [Projektwebsite mit Download und Anleitung](https://linguoai.de/)
 - [Google-Colab-Anleitung öffnen](https://linguoai.de/colab.html)
-- [Quellcode-ZIP 2.3.0 herunterladen](https://linguoai.de/downloads/LinguoAI-2.3.0-source.zip)
-- [Änderungen in Version 2.3.0](CHANGELOG.md)
+- [Quellcode-ZIP 2.3.1 herunterladen](https://linguoai.de/downloads/LinguoAI-2.3.1-source.zip)
+- [Änderungen in Version 2.3.1](CHANGELOG.md)
 
 ## Video mit vorhandenen Untertiteln übersetzen
 
-LinguoAI 2.3.0 übernimmt Text und Zeitmarken aus einer SRT-Datei. Für diesen Weg brauchst du
+LinguoAI 2.3.1 übernimmt Text und Zeitmarken aus einer SRT-Datei. Für diesen Weg brauchst du
 Python, FFmpeg und den gewählten Übersetzungs- und Stimmdienst. Whisper und Parakeet sind optional.
 
 ```powershell
@@ -27,8 +27,12 @@ Hinterlege den Gemini-Schlüssel in deiner privaten Umgebung. Lege für den auto
 `film.srt` neben `film.mp4`. Auch Sprachkürzel wie `film.de.srt` werden erkannt. Ordneraufträge schließen Unterordner ein und
 bilden deren Struktur im Ziel ab. Mit `--no-use-existing-subtitles` lässt sich die automatische
 Suche abschalten. Die CLI-Option `--srt` wählt die Quelldatei ausdrücklich aus.
-Auf dem Desktop kannst du die Original-Untertitel auch auswählen. In Colab lädst du die SRT
-zusammen mit dem Video hoch. Bei mehreren Videos muss jede Untertiteldatei wie ihr Video heißen.
+Auf dem Desktop gilt eine manuell gewählte SRT nur für das aktuelle Video. Beim Wechsel
+zu einem anderen Video wird die Zuordnung aufgehoben. Für einen Ordner legst du die
+passenden Untertitel jeweils neben das Video, etwa `film.srt` neben `film.mp4`.
+
+In Colab lädst du die SRT zusammen mit dem Video hoch. Bei mehreren Videos muss jede
+Untertiteldatei wie ihr Video heißen.
 Bei Drive-Eingaben wird die gleichnamige SRT neben dem Video gefunden. Wähle die Quellsprache
 der Untertitel und anschließend Zielsprache und Stimme.
 
@@ -558,7 +562,7 @@ Das Notebook liegt außerdem unter
    eintragen, den Auftrag starten und die Ergebnisdateien herunterladen oder nach Drive kopieren.
 
 Alternativ kann in der Startzelle `PROJECT_SOURCE = "upload_zip"` gewählt und das
-[Quellcode-ZIP](https://linguoai.de/downloads/LinguoAI-2.3.0-source.zip) ungeöffnet
+[Quellcode-ZIP](https://linguoai.de/downloads/LinguoAI-2.3.1-source.zip) ungeöffnet
 hochgeladen werden. Eine eigene installierbare Git-Quelle kann über `PROJECT_SOURCE = "git"`
 und `GIT_URL` verwendet werden. Beide Wege sind für eigene oder zuvor geänderte Projektfassungen
 nützlich.

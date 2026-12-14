@@ -20,6 +20,7 @@ from types import SimpleNamespace
 from typing import Any, ClassVar, Protocol
 from urllib.parse import quote
 
+from . import __version__
 from .cache import LRUCache
 from .config import LANGUAGES, AppConfig
 from .domain import Segment
@@ -478,7 +479,7 @@ class DeepTranslatorAdapter:
         self._deepl_client = client_class(self.api_key, send_platform_info=False)
         set_app_info = getattr(self._deepl_client, "set_app_info", None)
         if set_app_info:
-            set_app_info("LinguoAI", "2.3.0")
+            set_app_info("LinguoAI", __version__)
         return self._deepl_client
 
     def _deepl_target(self) -> str | None:
