@@ -11,7 +11,7 @@ Repository unter seiner konfigurierten Domain `linguoai.de`.
 
 - `index.html`: Einstieg mit Versionsvergleich, Nutzen, Ablauf, Downloads und häufigen Fragen
 - `colab.html`: direkter Notebook-Start und drei Schritte vom Video mit SRT zur fertigen Sprachfassung
-- `anleitung.html`: Windows-Einrichtung in fünf Schritten, erstes Video, Hilfe und aufklappbare Zusatzoptionen
+- `anleitung.html`: Windows-Einrichtung in drei Schritten, erstes Video mit SRT, Hilfe und aufklappbare Zusatzoptionen
 - `assets/simple.css`: gemeinsames responsives Design für Startseite und Anleitungen
 - `assets/editorial.css`: gemeinsame Farb- und Typografietokens, Sprachbeispiel, Versionsvergleich und öffentliche Layouts
 - `assets/editorial-guides.css`: Leselayouts, Einrichtungsschritte und Codebeispiele für beide Anleitungen
@@ -105,17 +105,15 @@ eine echte Videoübersetzung war nicht Bestandteil der Designprüfung.
 
 ## Einfache Anleitungen
 
-Überarbeitet am 29. Oktober 2026: Beide Anleitungen nennen pro Schritt die konkrete
-Aktion und das erkennbare Ergebnis. Die Windows-Anleitung richtet Python 3.11 und
-FFmpeg ein, bietet einen Kopierknopf pro Befehl und startet die virtuelle Umgebung
-direkt ohne PowerShell-Aktivierung. Der erste Videoauftrag nennt die tatsächlichen
-Feldnamen und den Weg zur CPU-Einstellung. Colab erklärt Anmeldung, Wartezeit,
-Videoauswahl und das rechtzeitige Herunterladen der Ergebnisse.
+Die Windows-Anleitung führt vom ZIP-Download über Python 3.11 und FFmpeg zur
+Einrichtung der virtuellen Umgebung. `start.bat` öffnet die Desktop-App. Der erste
+Auftrag nutzt ein Video mit SRT, Google Translate und Edge TTS. Die Anleitung
+für Colab erklärt Anmeldung, Upload und das Speichern der Ergebnisse.
 
-Zusatzoptionen bleiben aufklappbar; bestehende Direktlinks öffnen den passenden
-Abschnitt automatisch. Alle sieben Sprachfassungen wurden aktualisiert.
-Geprüft: 19 Website-Tests, 14 Anleitungsseiten bei 320 px ohne Seitenüberlauf,
-Desktopdarstellung, Kopierbestätigung mit ausgelesener Zwischenablage, Direktlinks,
-aufklappbare Hilfe und dunkles Farbschema. Die Anleitung wurde mit dem Code und
-dem Download-ZIP abgeglichen; eine neue Softwareinstallation oder vollständige
-Colab-Übersetzung war nicht Teil dieser Dokumentationsprüfung.
+Alle elf Sprachfassungen zeigen dieselben drei Einrichtungsschritte. Die Hilfe
+erklärt, was bei einem Anfragelimit von Google Translate (429) und bei einer
+Zeitüberschreitung von Gemini (504) zu tun ist.
+
+Der Test in `tests/test_github_pages.py` vergleicht den ZIP-Link der Anleitung
+mit dem Download auf der Startseite und prüft die Angaben zur Einrichtung und
+zum ersten Video in jeder Sprache.

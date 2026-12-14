@@ -125,61 +125,57 @@
 <section aria-labelledby="desktop-title" class="guide-section" id="desktop">
 <p class="section-kicker">Configurer une fois</p>
 <h2 id="desktop-title">Installez sur votre PC Windows</h2>
-<p>Vous avez besoin d'un PC Windows avec Internet et un espace de plusieurs gigaoctets. Il n'y a pas encore de fichier d'installation terminé. Les étapes suivantes configurent le programme. Vous n'avez pas besoin d'être capable de programmer pour cela.</p>
+<p>Pour votre premier essai, prévoyez une vidéo et ses sous-titres au format SRT.</p>
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
-<h3>Installer deux utilitaires</h3>
-<p>Ouvrez le menu Démarrer du Windows, tapez <kbd>PowerShell</kbd> et ouvrez le programme. Copiez les lignes suivantes une par une et appuyez sur Entrée pour chacune d'entre elles. Attendez après chaque ligne jusqu'à ce que l'installation soit terminée.</p>
-<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="requirements-code"><code>winget install --id Python.Python.3.11 --exact --source winget</code></pre><button class="copy-button" data-copy="requirements-code" type="button"><span data-copy-label="">Copier</span></button></div><div class="command-row"><pre id="requirements-code-1"><code>winget install --id Gyan.FFmpeg --exact --source winget</code></pre><button class="copy-button" data-copy="requirements-code-1" type="button"><span data-copy-label="">Copier</span></button></div></div>
-<p>Python exécute LinguoAI. FFmpeg lit et écrit des vidéos. Si Windows demande une confirmation, vérifiez qu'il appartient à cette installation.</p>
-<p class="step-result">Terminé ? Les deux installations signalent un succès ou « déjà installée ». Fermez maintenant PowerShell.</p>
-</div></li>
-<li><div class="step-card-header"><span class="step-pill">02</span></div><div>
 <h3>Téléchargez et décompressez LinguoAI</h3>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.3.0-source.zip">Télécharger LinguoAI 2.3.0 ↓</a></p>
 <p>Téléchargez le fichier ZIP. Faites un clic droit dessus dans le dossier des téléchargements et sélectionnez « Extraire tout ». Ouvrez ensuite le dossier décompressé.</p>
-<p><a class="button button-secondary" download="" href="/downloads/LinguoAI-2.3.0-source.zip">Télécharger LinguoAI 2.3.0 ↓</a></p>
 <p class="step-result">tu as raison si tu as le fichier <code>pyproject.toml</code> et le dossier <code>linguoai</code> voir.</p>
 </div></li>
+<li><div class="step-card-header"><span class="step-pill">02</span></div><div>
+<h3>Installer Python et FFmpeg</h3>
+<p>Ouvrez PowerShell depuis le menu Démarrer. Exécutez la commande correspondant à chaque programme manquant, puis fermez PowerShell.</p>
+<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="requirements-code"><code>winget install --id Python.Python.3.11 --exact --source winget</code></pre><button class="copy-button" data-copy="requirements-code" type="button"><span data-copy-label="">Copier</span></button></div><div class="command-row"><pre id="requirements-code-1"><code>winget install --id Gyan.FFmpeg --exact --source winget</code></pre><button class="copy-button" data-copy="requirements-code-1" type="button"><span data-copy-label="">Copier</span></button></div></div>
+</div></li>
 <li><div class="step-card-header"><span class="step-pill">03</span></div><div>
-<h3>Commencez dans le bon dossier</h3>
-<p>Dans le dossier ouvert, cliquez dans la barre d'adresse en haut. Tapez <kbd>powershell</kbd> et appuyez sur Entrée. Une nouvelle fenêtre s'ouvre. Copiez ces trois lignes de contrôle individuellement :</p>
-<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="check-code"><code>py -3.11 --version</code></pre><button class="copy-button" data-copy="check-code" type="button"><span data-copy-label="">Copier</span></button></div><div class="command-row"><pre id="check-code-1"><code>ffmpeg -version</code></pre><button class="copy-button" data-copy="check-code-1" type="button"><span data-copy-label="">Copier</span></button></div><div class="command-row"><pre id="check-code-2"><code>ffprobe -version</code></pre><button class="copy-button" data-copy="check-code-2" type="button"><span data-copy-label="">Copier</span></button></div></div>
-<p class="step-result">Vous verrez Python 3.11 et deux affichages de version. S'il indique « introuvable », utilisez l'aide ci-dessous avant de continuer.</p>
-</div></li>
-<li><div class="step-card-header"><span class="step-pill">04</span></div><div>
 <h3>Configurer LinguoAI</h3>
-<p>Restez dans cette fenêtre. Copiez chaque ligne individuellement et appuyez sur Entrée. Attendez de pouvoir saisir à nouveau quelque chose. Les fichiers plus volumineux sont chargés la première fois.</p>
-<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="desktop-code"><code>py -3.11 -m venv .venv</code></pre><button class="copy-button" data-copy="desktop-code" type="button"><span data-copy-label="">Copier</span></button></div><div class="command-row"><pre id="desktop-code-1"><code>.\.venv\Scripts\python.exe -m pip install --upgrade pip</code></pre><button class="copy-button" data-copy="desktop-code-1" type="button"><span data-copy-label="">Copier</span></button></div><div class="command-row"><pre id="desktop-code-2"><code>.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu</code></pre><button class="copy-button" data-copy="desktop-code-2" type="button"><span data-copy-label="">Copier</span></button></div><div class="command-row"><pre id="desktop-code-3"><code>.\.venv\Scripts\python.exe -m pip install -e ".[desktop]"</code></pre><button class="copy-button" data-copy="desktop-code-3" type="button"><span data-copy-label="">Copier</span></button></div></div>
-<p class="step-result">Terminé sans message d'erreur ? La configuration est alors terminée. Vous n’en avez besoin qu’une seule fois.</p>
-</div></li>
-<li><div class="step-card-header"><span class="step-pill">05</span></div><div>
-<h3>Programme ouvert</h3>
-<p>Copiez cette ligne dans la même fenêtre :</p>
-<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="launch-code"><code>.\.venv\Scripts\python.exe -m linguoai</code></pre><button class="copy-button" data-copy="launch-code" type="button"><span data-copy-label="">Copier</span></button></div></div>
-<p class="step-result">La fenêtre LinguoAI s'ouvre. Gardez PowerShell ouvert tant que vous utilisez LinguoAI.</p>
+<p>Dans la barre d’adresse du dossier décompressé, saisissez <kbd>powershell</kbd> et appuyez sur Entrée. Exécutez les deux commandes l’une après l’autre.</p>
+<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="desktop-code"><code>py -3.11 -m venv .venv</code></pre><button class="copy-button" data-copy="desktop-code" type="button"><span data-copy-label="">Copier</span></button></div><div class="command-row"><pre id="desktop-code-1"><code>.\.venv\Scripts\python.exe -m pip install -e ".[gemini]"</code></pre><button class="copy-button" data-copy="desktop-code-1" type="button"><span data-copy-label="">Copier</span></button></div></div>
+<p class="step-result">Une fois l’installation terminée, double-cliquez sur <code>start.bat</code> pour lancer LinguoAI. Vous pourrez procéder de la même façon les prochaines fois.</p>
 </div></li>
 </ol>
 </section>
 <section aria-labelledby="first-video-title" class="guide-section" id="erstes-video">
 <p class="section-kicker">Essayez-le maintenant</p><h2 id="first-video-title">Votre première vidéo traduite</h2>
-<p>Tout d’abord, prenez une courte vidéo avec un langage clairement parlé, par exemple 30 secondes.</p>
+<p>Placez la vidéo et les sous-titres dans le même dossier et donnez-leur le même nom avec des extensions différentes, par exemple film.mp4 et film.srt.</p>
 <ol class="plain-steps">
-<li>Sous <span data-i18n-ignore="">„Start“</span> sur <span data-i18n-ignore="">„Datei …“</span> cliquez et sélectionnez votre vidéo.</li>
-<li>Celui que tu veux <span data-i18n-ignore="">„Zielsprache“</span> choisir. La langue source peut être reconnue automatiquement.</li>
+<li>Dans l’onglet « Start », cliquez sur « Datei … » et sélectionnez votre vidéo.</li>
+<li>Vérifiez le nom du fichier SRT détecté. Pour en choisir un autre, cliquez sur <span data-i18n-ignore="">„SRT …“</span>.</li>
+<li>Choisissez la langue des sous-titres et la langue cible.</li>
 <li>Pour ce premier test, sélectionnez « Google Translate · en ligne » et « Edge TTS · en ligne ».</li>
-<li>Ouvrez « Avancé » → « Performances ». Sous « Matériel de reconnaissance vocale », sélectionnez « CPU uniquement ». Revenez ensuite à « Démarrer ». Vous pouvez laisser les paramètres restants.</li>
-<li>Vers le haut <span data-i18n-ignore="">„Verarbeitung starten“</span> cliquez. La première fois, LinguoAI charge également le modèle de reconnaissance vocale. Cela peut prendre du temps.</li>
-<li>À <span data-i18n-ignore="">„FERTIG“</span> sur <span data-i18n-ignore="">„Video öffnen“</span> cliquez. À propos <span data-i18n-ignore="">„Ordner öffnen“</span> vous trouverez la vidéo et les deux fichiers de sous-titres.</li>
+<li>Cliquez sur « Verarbeitung starten ».</li>
+<li>Quand « FERTIG » s’affiche, cliquez sur « Video öffnen ». Cliquez sur « Ordner öffnen » pour accéder à la vidéo et aux deux fichiers SRT.</li>
 </ol>
 <aside class="guide-note"><strong>Bon à savoir</strong><p>Dans ce test simple, Google et Microsoft reçoivent du texte à traduire et à traduire. La nouvelle voix remplace tous les sons précédents, y compris la musique. Votre fichier original reste intact.</p></aside>
 </section>
 <section aria-labelledby="setup-help-title" class="guide-section" id="installationshilfe">
 <h2 id="setup-help-title">Si tu es coincé</h2>
-<details class="guide-detail"><summary>Comment puis-je ouvrir LinguoAI la prochaine fois ?</summary><div><p>Ouvrez à nouveau votre dossier LinguoAI extrait. Appuyez sur dans la barre d'adresse en haut <kbd>powershell</kbd>. Exécutez simplement la commande à partir de l’étape 5. Vous n’avez pas besoin de répéter l’installation.</p></div></details>
-<details class="guide-detail"><summary>"winget" n'est pas trouvé</summary><div><p>Installez ou mettez à jour Microsoft App Installer à partir du Microsoft Store. Rouvrez ensuite le PowerShell et répétez l'étape 1.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Ouvrir les instructions Microsoft ↗</a></div></details>
-<details class="guide-detail"><summary>Python ou FFmpeg est introuvable</summary><div><p>Fermez PowerShell et rouvrez-le comme à l'étape 3. Si cela ne fonctionne pas, redémarrez le PC et vérifiez à nouveau les trois lignes. Ce guide nécessite l'installation de Python 3.11.</p></div></details>
+<details class="guide-detail"><summary>Google Translate affiche l’erreur 429</summary><div><p>Vous avez atteint la limite de requêtes. Patientez avant de réessayer ou sélectionnez Gemini et saisissez votre propre clé API dans la section « Erweitert ».</p></div></details>
+<details class="guide-detail"><summary>Gemini affiche une erreur 504</summary><div><p>Le délai de réponse est dépassé. Réessayez plus tard ou saisissez le modèle suivant dans le champ « Gemini-Modell » sous « Erweitert ».</p><pre><code>gemini-3.5-flash-lite</code></pre></div></details>
+<details class="guide-detail"><summary>Comment puis-je ouvrir LinguoAI la prochaine fois ?</summary><div><p>Ouvrez le dossier décompressé et double-cliquez sur <code>start.bat</code>.</p></div></details>
+<details class="guide-detail"><summary>"winget" n'est pas trouvé</summary><div><p>Installez ou mettez à jour l’application App Installer de Microsoft dans le Microsoft Store. Rouvrez ensuite PowerShell et répétez l’étape 2.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Ouvrir les instructions Microsoft ↗</a></div></details>
+<details class="guide-detail"><summary>Python ou FFmpeg est introuvable</summary><div>
+<p>Rouvrez PowerShell et exécutez ces trois commandes. Si le numéro de version d’un programme ne s’affiche pas, répétez l’étape 2 pour ce programme.</p>
+<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="check-code"><code>py -3.11 --version</code></pre><button class="copy-button" data-copy="check-code" type="button"><span data-copy-label="">Copier</span></button></div><div class="command-row"><pre id="check-code-1"><code>ffmpeg -version</code></pre><button class="copy-button" data-copy="check-code-1" type="button"><span data-copy-label="">Copier</span></button></div><div class="command-row"><pre id="check-code-2"><code>ffprobe -version</code></pre><button class="copy-button" data-copy="check-code-2" type="button"><span data-copy-label="">Copier</span></button></div></div>
+</div></details>
 <details class="guide-detail"><summary>Une commande signale une erreur</summary><div><p>N'exécutez pas encore la ligne suivante. Vérifiez d'abord si vous êtes dans le dossier décompressé <code>pyproject.toml</code> et vous avez copié toute la ligne. Enregistrez le texte d'erreur exact si vous avez besoin d'aide.</p></div></details>
-<details class="guide-detail"><summary>Cela prend beaucoup de temps ou la vidéo ne se termine pas</summary><div><p>Lorsque vous démarrez pour la première fois, les modèles sont téléchargés. Laissez la fenêtre ouverte et vérifiez si la progression continue. Si LinguoAI affiche une erreur, lisez le message dans le journal. Testez ensuite d’abord une vidéo plus courte.</p></div></details>
+<details class="guide-detail"><summary>Ma vidéo n’a pas de fichier SRT</summary><div><p>Pour les vidéos sans sous-titres, vous pouvez installer la reconnaissance vocale séparément.</p><a class="text-link" href="#spracherkennung">Sélectionnez la reconnaissance vocale →</a></div></details>
+<details class="guide-detail"><summary>Traduction locale avec NLLB</summary><div>
+<p>Exécutez ces commandes dans le dossier du projet décompressé. Sélectionnez ensuite la langue source du fichier SRT.</p>
+<pre><code>.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -e ".[local]"</code></pre>
+</div></details>
 </section>
 <details class="guide-detail guide-advanced" id="mehr-optionen"><summary>Autres options : Linux, voix locales et plus</summary><div>
 <details class="guide-detail">
@@ -243,6 +239,7 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <p class="section-kicker">Pour des processus reproductibles</p>
 <h2 id="cli-title">Ligne de commande</h2>
 <p>Cet exemple se traduit localement par NLLB et utilise un modèle Piper. Les mêmes paramètres que dans le GUI sont disponibles pour l'automatisation.</p>
+<pre><code>.\.venv\Scripts\python.exe -m pip install -e ".[local,piper]"</code></pre>
 <p>Propre chemins de sortie et de modèle</p>
 <div class="code-card">
 <div class="code-card-head">
@@ -251,6 +248,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 </div>
 <pre id="cli-code"><code>.\.venv\Scripts\python.exe -m linguoai `
   --input "C:\Videos\quelle.mp4" `
+  --srt "C:\Videos\quelle.srt" `
+  --source-language en `
   --output "C:\Videos\quelle.de.mp4" `
   --language de `
   --service nllb `
@@ -292,8 +291,9 @@ python -m linguoai</code></pre>
 <p class="section-kicker">En option plus rapide sur le CPU</p>
 <h2 id="asr-title">Perruche ou Whisper ?</h2>
 <p>Importez la vidéo et les sous-titres d’origine, puis choisissez la langue source du fichier SRT. Sur ordinateur, un fichier SRT du même nom placé à côté de la vidéo est détecté automatiquement.</p>
-<pre><code>python -m linguoai --input film.mp4 --srt original.srt --source-language de --language en --output film.en.mp4</code></pre>
-<pre><code>python -m pip install -e ".[whisper]"</code></pre>
+<pre><code>.\.venv\Scripts\python.exe -m linguoai --input film.mp4 --srt original.srt --source-language de --language en --service google --output film.en.mp4</code></pre>
+<p>Pour les vidéos sans sous-titres, vous pouvez installer la reconnaissance vocale séparément.</p>
+<pre><code>.\.venv\Scripts\python.exe -m pip install -e ".[whisper]"</code></pre>
 <div class="guide-engine-grid">
 <article><h3>Perruche · 25 langues</h3><p>NVIDIA Parakeet v3 reconnaît 25 langues européennes. L'adaptateur sherpa-onnx en option fonctionne localement sur le CPU avec quatre threads par défaut.</p><p><a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3">Carte modèle NVIDIA ↗</a></p></article>
 <article><h3>Whisper · polyvalent</h3><p>Le Faster-Whisper reste la valeur par défaut avec une reconnaissance vocale automatique, une sélection de langue plus large et un traitement CPU ou GPU.</p><p><a href="https://github.com/SYSTRAN/faster-whisper">Faster-Whisper ↗</a></p></article>

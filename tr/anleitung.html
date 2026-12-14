@@ -125,61 +125,57 @@
 <section aria-labelledby="desktop-title" class="guide-section" id="desktop">
 <p class="section-kicker">Bir kez kur</p>
 <h2 id="desktop-title">Windows bilgisayarına kur</h2>
-<p>İnternet bağlantısı olan bir Windows bilgisayarına ve birkaç gigabayt boş alana ihtiyacın var. Henüz hazır bir kurulum dosyası yok. Aşağıdaki adımlar programı kurar. Programlama bilmen gerekmez.</p>
+<p>İlk deneme için bir video ve ona ait SRT biçiminde bir altyazı dosyası gerekiyor.</p>
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
-<h3>İki yardımcı programı kur</h3>
-<p>Windows Başlat menüsünü aç ve şunu yaz: <kbd>PowerShell</kbd> ve programı aç. Aşağıdaki satırları tek tek yapıştır ve her birinden sonra Enter tuşuna bas. Bir sonraki satıra geçmeden önce kurulumun tamamlanmasını bekle.</p>
-<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="requirements-code"><code>winget install --id Python.Python.3.11 --exact --source winget</code></pre><button class="copy-button" data-copy="requirements-code" type="button"><span data-copy-label="">Kopyala</span></button></div><div class="command-row"><pre id="requirements-code-1"><code>winget install --id Gyan.FFmpeg --exact --source winget</code></pre><button class="copy-button" data-copy="requirements-code-1" type="button"><span data-copy-label="">Kopyala</span></button></div></div>
-<p>Python, LinguoAI’ı çalıştırır. FFmpeg videoları okur ve oluşturur. Windows onay isterse bunun bu kurulumla ilgili olduğunu kontrol et.</p>
-<p class="step-result">Tamam mı? Her iki kurulum da başarıyla tamamlandığını veya programın zaten kurulu olduğunu bildirir. Şimdi PowerShell penceresini kapat.</p>
-</div></li>
-<li><div class="step-card-header"><span class="step-pill">02</span></div><div>
 <h3>LinguoAI’ı indir ve dosyalarını ayıkla</h3>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.3.0-source.zip">LinguoAI 2.3.0 indir ↓</a></p>
 <p>ZIP dosyasını indir. İndirilenler klasöründe dosyaya sağ tıkla ve «Tümünü ayıkla» seçeneğini seç. Ardından ayıklanan klasörü aç.</p>
-<p><a class="button button-secondary" download="" href="/downloads/LinguoAI-2.3.0-source.zip">LinguoAI 2.3.0 indir ↓</a></p>
 <p class="step-result">Doğru klasördeysen <code>pyproject.toml</code> dosyasını ve <code>linguoai</code> klasörünü görürsün.</p>
 </div></li>
+<li><div class="step-card-header"><span class="step-pill">02</span></div><div>
+<h3>Python ve FFmpeg’i kur</h3>
+<p>Başlat menüsünden PowerShell’i aç. Eksik olan her program için ilgili komutu çalıştır. Ardından PowerShell’i kapat.</p>
+<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="requirements-code"><code>winget install --id Python.Python.3.11 --exact --source winget</code></pre><button class="copy-button" data-copy="requirements-code" type="button"><span data-copy-label="">Kopyala</span></button></div><div class="command-row"><pre id="requirements-code-1"><code>winget install --id Gyan.FFmpeg --exact --source winget</code></pre><button class="copy-button" data-copy="requirements-code-1" type="button"><span data-copy-label="">Kopyala</span></button></div></div>
+</div></li>
 <li><div class="step-card-header"><span class="step-pill">03</span></div><div>
-<h3>Doğru klasörden başla</h3>
-<p>Açık klasörde üstteki adres çubuğuna tıkla. Şunu yaz: <kbd>powershell</kbd> ve Enter tuşuna bas. Yeni bir pencere açılır. Bu üç kontrol satırını tek tek yapıştır:</p>
-<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="check-code"><code>py -3.11 --version</code></pre><button class="copy-button" data-copy="check-code" type="button"><span data-copy-label="">Kopyala</span></button></div><div class="command-row"><pre id="check-code-1"><code>ffmpeg -version</code></pre><button class="copy-button" data-copy="check-code-1" type="button"><span data-copy-label="">Kopyala</span></button></div><div class="command-row"><pre id="check-code-2"><code>ffprobe -version</code></pre><button class="copy-button" data-copy="check-code-2" type="button"><span data-copy-label="">Kopyala</span></button></div></div>
-<p class="step-result">Python 3.11 ve iki başka sürüm bilgisi görürsün. «Bulunamadı» mesajı çıkarsa devam etmeden önce aşağıdaki yardıma bak.</p>
-</div></li>
-<li><div class="step-card-header"><span class="step-pill">04</span></div><div>
 <h3>LinguoAI kurulumu</h3>
-<p>Bu pencerede kal. Her satırı tek tek yapıştır ve Enter tuşuna bas. Her seferinde yeniden yazı girebilene kadar bekle. İlk seferde büyük dosyalar indirilir.</p>
-<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="desktop-code"><code>py -3.11 -m venv .venv</code></pre><button class="copy-button" data-copy="desktop-code" type="button"><span data-copy-label="">Kopyala</span></button></div><div class="command-row"><pre id="desktop-code-1"><code>.\.venv\Scripts\python.exe -m pip install --upgrade pip</code></pre><button class="copy-button" data-copy="desktop-code-1" type="button"><span data-copy-label="">Kopyala</span></button></div><div class="command-row"><pre id="desktop-code-2"><code>.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu</code></pre><button class="copy-button" data-copy="desktop-code-2" type="button"><span data-copy-label="">Kopyala</span></button></div><div class="command-row"><pre id="desktop-code-3"><code>.\.venv\Scripts\python.exe -m pip install -e ".[desktop]"</code></pre><button class="copy-button" data-copy="desktop-code-3" type="button"><span data-copy-label="">Kopyala</span></button></div></div>
-<p class="step-result">Hata olmadan tamamlandı mı? Kurulum bitti. Bunu yalnızca bir kez yapman gerekir.</p>
-</div></li>
-<li><div class="step-card-header"><span class="step-pill">05</span></div><div>
-<h3>Programı aç</h3>
-<p>Bu satırı aynı pencereye yapıştır:</p>
-<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="launch-code"><code>.\.venv\Scripts\python.exe -m linguoai</code></pre><button class="copy-button" data-copy="launch-code" type="button"><span data-copy-label="">Kopyala</span></button></div></div>
-<p class="step-result">LinguoAI penceresi açılır. LinguoAI kullanırken PowerShell penceresini açık bırak.</p>
+<p>Arşivden çıkardığın klasörün adres çubuğuna <kbd>powershell</kbd> yaz ve Enter’a bas. İki komutu sırayla çalıştır.</p>
+<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="desktop-code"><code>py -3.11 -m venv .venv</code></pre><button class="copy-button" data-copy="desktop-code" type="button"><span data-copy-label="">Kopyala</span></button></div><div class="command-row"><pre id="desktop-code-1"><code>.\.venv\Scripts\python.exe -m pip install -e ".[gemini]"</code></pre><button class="copy-button" data-copy="desktop-code-1" type="button"><span data-copy-label="">Kopyala</span></button></div></div>
+<p class="step-result">Kurulumdan sonra <code>start.bat</code> dosyasına çift tıkla. LinguoAI’ı daha sonra da aynı şekilde başlatabilirsin.</p>
 </div></li>
 </ol>
 </section>
 <section aria-labelledby="first-video-title" class="guide-section" id="erstes-video">
 <p class="section-kicker">Şimdi dene</p><h2 id="first-video-title">İlk çevrilmiş videon</h2>
-<p>Önce konuşmaların net olduğu kısa bir video seç; örneğin 30 saniyelik bir video.</p>
+<p>Videoyu ve altyazıyı aynı klasöre koy. Dosyalara film.mp4 ve film.srt örneğindeki gibi aynı adı ve farklı uzantılar ver.</p>
 <ol class="plain-steps">
-<li>Şu bölümde: <span data-i18n-ignore="">„Start“</span> şuna <span data-i18n-ignore="">„Datei …“</span> tıkla ve videonu seç.</li>
-<li>İstediğin hedef dil için <span data-i18n-ignore="">„Zielsprache“</span> alanından seçim yap. Kaynak dil otomatik olarak algılanabilir.</li>
+<li>“Start” sekmesinde “Datei …” düğmesine tıkla ve videonu seç.</li>
+<li>Bulunan SRT dosyasının adını kontrol et. Başka bir dosya seçmek için şu düğmeyi kullan: <span data-i18n-ignore="">„SRT …“</span>.</li>
+<li>Altyazının dilini ve hedef dili seç.</li>
 <li>İlk deneme için “Google Translate · online” ve “Edge TTS · online” seçeneklerini seçin.</li>
-<li>“Erweitert” → “Leistung” bölümünü açın. “Hardware für Spracherkennung” altında “Nur CPU” seçeneğini seçin. Sonra “Start” bölümüne dönün. Diğer ayarları olduğu gibi bırakabilirsiniz.</li>
-<li>Şuna <span data-i18n-ignore="">„Verarbeitung starten“</span> tıkla. İlk seferde LinguoAI konuşma tanıma modelini de indirir. Bu biraz sürebilir.</li>
-<li>Şu durumu gördüğünde: <span data-i18n-ignore="">„FERTIG“</span> şuna <span data-i18n-ignore="">„Video öffnen“</span> tıkla. Şu düğme: <span data-i18n-ignore="">„Ordner öffnen“</span> ile videoyu ve iki altyazı dosyasını bulabilirsin.</li>
+<li>“Verarbeitung starten” düğmesine tıkla.</li>
+<li>“FERTIG” yazısını gördüğünde “Video öffnen” düğmesine tıkla. Videoyu ve iki SRT dosyasını içeren klasörü açmak için “Ordner öffnen” düğmesine tıkla.</li>
 </ol>
 <aside class="guide-note"><strong>Bilmenizde fayda var</strong><p>Bu basit denemede çeviri ve ses oluşturma için Google ve Microsoft’a metin gönderilir. Yeni ses, müzik dahil önceki sesin tamamının yerini alır. Orijinal dosyan korunur.</p></aside>
 </section>
 <section aria-labelledby="setup-help-title" class="guide-section" id="installationshilfe">
 <h2 id="setup-help-title">Devam edemiyorsan</h2>
-<details class="guide-detail"><summary>LinguoAI’ı bir sonraki sefer nasıl açarım?</summary><div><p>Ayıkladığın LinguoAI klasörünü yeniden aç. Üstteki adres çubuğuna şunu yaz: <kbd>powershell</kbd>. Yalnızca 5. adımdaki komutu çalıştır. Kurulumu tekrarlamana gerek yok.</p></div></details>
-<details class="guide-detail"><summary>«winget» bulunamıyor</summary><div><p>Microsoft Store’dan Microsoft’un «Uygulama Yükleyicisi» uygulamasını kur veya güncelle. Ardından PowerShell penceresini yeniden aç ve 1. adımı tekrarla.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Microsoft rehberini aç ↗</a></div></details>
-<details class="guide-detail"><summary>Python veya FFmpeg bulunamıyor</summary><div><p>PowerShell penceresini kapat ve 3. adımdaki gibi yeniden aç. Bu yeterli olmazsa bilgisayarı yeniden başlat ve üç satırı tekrar kontrol et. Bu rehber için Python 3.11 kurulu olmalıdır.</p></div></details>
+<details class="guide-detail"><summary>Google Translate 429 hatası veriyor</summary><div><p>İstek sınırına ulaştın. Yeniden denemeden önce biraz bekle veya Gemini seçeneğini belirleyip “Erweitert” bölümüne kendi API anahtarını gir.</p></div></details>
+<details class="guide-detail"><summary>Gemini 504 hatası veriyor</summary><div><p>Yanıt zaman aşımına uğradı. Daha sonra tekrar deneyin veya “Erweitert” bölümündeki “Gemini-Modell” alanına aşağıdaki model adını girin.</p><pre><code>gemini-3.5-flash-lite</code></pre></div></details>
+<details class="guide-detail"><summary>LinguoAI’ı bir sonraki sefer nasıl açarım?</summary><div><p>Arşivden çıkardığın klasörü aç ve şu dosyaya çift tıkla: <code>start.bat</code>.</p></div></details>
+<details class="guide-detail"><summary>«winget» bulunamıyor</summary><div><p>Microsoft Store’dan Microsoft’un Uygulama Yükleyicisi’ni yükle veya güncelle. Ardından PowerShell’i yeniden aç ve 2. adımı tekrarla.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Microsoft rehberini aç ↗</a></div></details>
+<details class="guide-detail"><summary>Python veya FFmpeg bulunamıyor</summary><div>
+<p>PowerShell’i yeniden aç ve bu üç komutu çalıştır. Bir programın sürüm numarası görünmüyorsa o program için 2. adımı tekrarla.</p>
+<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="check-code"><code>py -3.11 --version</code></pre><button class="copy-button" data-copy="check-code" type="button"><span data-copy-label="">Kopyala</span></button></div><div class="command-row"><pre id="check-code-1"><code>ffmpeg -version</code></pre><button class="copy-button" data-copy="check-code-1" type="button"><span data-copy-label="">Kopyala</span></button></div><div class="command-row"><pre id="check-code-2"><code>ffprobe -version</code></pre><button class="copy-button" data-copy="check-code-2" type="button"><span data-copy-label="">Kopyala</span></button></div></div>
+</div></details>
 <details class="guide-detail"><summary>Bir komut hata veriyor</summary><div><p>Sonraki satırı henüz çalıştırma. Önce ayıklanan klasörde <code>pyproject.toml</code> dosyasının bulunduğunu ve satırın tamamını kopyaladığını kontrol et. Yardım gerektiğinde göstermek için hata mesajının tamamını sakla.</p></div></details>
-<details class="guide-detail"><summary>Çok uzun sürüyor veya video tamamlanmıyor</summary><div><p>İlk açılışta modeller indirilir. Pencereyi açık bırak ve işlemin ilerleyip ilerlemediğini kontrol et. LinguoAI hata gösterirse günlükteki mesajı oku. Sonra daha kısa bir videoyla dene.</p></div></details>
+<details class="guide-detail"><summary>Videomun SRT dosyası yok</summary><div><p>Altyazısı olmayan videolar için konuşma tanıma özelliğini ayrıca kurabilirsin.</p><a class="text-link" href="#spracherkennung">Konuşma tanıma seçin →</a></div></details>
+<details class="guide-detail"><summary>NLLB ile yerel çeviri</summary><div>
+<p>Bu komutları arşivden çıkardığın proje klasöründe çalıştır. Ardından SRT dosyanın kaynak dilini seç.</p>
+<pre><code>.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -e ".[local]"</code></pre>
+</div></details>
 </section>
 <details class="guide-detail guide-advanced" id="mehr-optionen"><summary>Diğer seçenekler: Linux, yerel sesler ve daha fazlası</summary><div>
 <details class="guide-detail">
@@ -243,6 +239,7 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <p class="section-kicker">Tekrarlanabilir işlemler için</p>
 <h2 id="cli-title">Komut satırı</h2>
 <p>Bu örnek yerel olarak NLLB'ye çevrilir ve bir Piper modeli kullanır. Otomasyon için GUI'dekiyle aynı ayarlar mevcuttur.</p>
+<pre><code>.\.venv\Scripts\python.exe -m pip install -e ".[local,piper]"</code></pre>
 <p>Kendi çıktısı ve model yolları</p>
 <div class="code-card">
 <div class="code-card-head">
@@ -251,6 +248,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 </div>
 <pre id="cli-code"><code>.\.venv\Scripts\python.exe -m linguoai `
   --input "C:\Videos\quelle.mp4" `
+  --srt "C:\Videos\quelle.srt" `
+  --source-language en `
   --output "C:\Videos\quelle.de.mp4" `
   --language de `
   --service nllb `
@@ -292,8 +291,9 @@ python -m linguoai</code></pre>
 <p class="section-kicker">CPU üzerinde isteğe bağlı daha hızlı tanıma</p>
 <h2 id="asr-title">Parakeet mi, Whisper mı?</h2>
 <p>Videoyu ve özgün altyazıları yükleyip SRT dosyasının kaynak dilini seçin. Masaüstünde, videoyla aynı klasördeki aynı adlı SRT dosyası otomatik olarak bulunur.</p>
-<pre><code>python -m linguoai --input film.mp4 --srt original.srt --source-language de --language en --output film.en.mp4</code></pre>
-<pre><code>python -m pip install -e ".[whisper]"</code></pre>
+<pre><code>.\.venv\Scripts\python.exe -m linguoai --input film.mp4 --srt original.srt --source-language de --language en --service google --output film.en.mp4</code></pre>
+<p>Altyazısı olmayan videolar için konuşma tanıma özelliğini ayrıca kurabilirsin.</p>
+<pre><code>.\.venv\Scripts\python.exe -m pip install -e ".[whisper]"</code></pre>
 <div class="guide-engine-grid">
 <article><h3>Parakeet · 25 dil</h3><p>NVIDIA Parakeet v3, 25 Avrupa dilini tanır. İsteğe bağlı sherpa-onnx adaptörü, varsayılan olarak dört iş parçacığıyla yerel CPU üzerinde çalışır.</p><p><a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3">NVIDIA model kartı ↗</a></p></article>
 <article><h3>Whisper · çok yönlü</h3><p>Faster-Whisper; otomatik dil algılama, daha geniş dil desteği ve CPU veya GPU üzerinde işlemeyle varsayılan seçenek olmaya devam eder.</p><p><a href="https://github.com/SYSTRAN/faster-whisper">Faster-Whisper ↗</a></p></article>

@@ -122,6 +122,29 @@ class GitHubPagesTests(unittest.TestCase):
                 self.assertIn("Batch verarbeiten", finish)
                 self.assertIn("Ergebnisse herunterladen", finish)
 
+    def test_desktop_quickstart_uses_the_downloaded_srt_setup_in_every_language(self):
+        for locale in LOCALES:
+            directory = self.output if locale == "de" else self.output / locale
+            with self.subTest(locale=locale):
+                home = BeautifulSoup((directory / "index.html").read_text("utf-8"), "html.parser")
+                guide = BeautifulSoup(
+                    (directory / "anleitung.html").read_text("utf-8"), "html.parser"
+                )
+                download = home.select_one('a[href$="-source.zip"]')["href"]
+                steps = guide.select("#desktop .install-steps > li")
+                self.assertEqual(len(steps), 3)
+                self.assertEqual(
+                    urljoin(DEFAULT_BASE_URL, steps[0].select_one("a[download]")["href"]),
+                    urljoin(DEFAULT_BASE_URL, download),
+                )
+                setup = steps[-1].get_text(" ", strip=True)
+                self.assertIn("venv .venv", setup)
+                self.assertIn('pip install -e ".[gemini]"', setup)
+                self.assertIn("start.bat", setup)
+                first_video = guide.select_one("#erstes-video").get_text(" ", strip=True)
+                for name in ("film.mp4", "film.srt", "Google Translate", "Edge TTS"):
+                    self.assertIn(name, first_video)
+
     def test_studio_links_and_bookmarks_open_the_hosted_login(self):
         for locale in LOCALES:
             directory = self.output if locale == "de" else self.output / locale

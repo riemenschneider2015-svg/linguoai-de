@@ -125,61 +125,57 @@
 <section aria-labelledby="desktop-title" class="guide-section" id="desktop">
 <p class="section-kicker">Eenmalig instellen</p>
 <h2 id="desktop-title">Installeer op uw Windows-pc</h2>
-<p>Je hebt een Windows pc nodig met internet en ruimte voor meerdere gigabytes. Er is nog geen voltooid installatiebestand. Met de volgende stappen stelt u het programma in. Je hoeft hiervoor niet te kunnen programmeren.</p>
+<p>Voor de eerste test hebt u een video en de bijbehorende ondertitels in SRT-formaat nodig.</p>
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
-<h3>Installeer twee hulpprogramma's</h3>
-<p>Open het Windows Startmenu, typ <kbd>PowerShell</kbd> en open het programma. Kopieer de volgende regels één voor één en druk voor elke regel op Enter. Wacht na elke regel totdat de installatie is voltooid.</p>
-<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="requirements-code"><code>winget install --id Python.Python.3.11 --exact --source winget</code></pre><button class="copy-button" data-copy="requirements-code" type="button"><span data-copy-label="">Kopieer</span></button></div><div class="command-row"><pre id="requirements-code-1"><code>winget install --id Gyan.FFmpeg --exact --source winget</code></pre><button class="copy-button" data-copy="requirements-code-1" type="button"><span data-copy-label="">Kopieer</span></button></div></div>
-<p>Python voert LinguoAI uit. FFmpeg leest en schrijft video's. Als Windows om bevestiging vraagt, controleer dan of deze bij deze installatie hoort.</p>
-<p class="step-result">Klaar? Beide installaties melden succes of “reeds geïnstalleerd”. Sluit nu PowerShell.</p>
-</div></li>
-<li><div class="step-card-header"><span class="step-pill">02</span></div><div>
 <h3>Download en pak LinguoAI uit</h3>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.3.0-source.zip">Download LinguoAI 2.3.0 ↓</a></p>
 <p>Download het ZIP-bestand. Klik er met de rechtermuisknop op in de downloadmap en selecteer 'Alles uitpakken'. Open vervolgens de uitgepakte map.</p>
-<p><a class="button button-secondary" download="" href="/downloads/LinguoAI-2.3.0-source.zip">Download LinguoAI 2.3.0 ↓</a></p>
 <p class="step-result">Je hebt gelijk als je het bestand hebt <code>pyproject.toml</code> en de map <code>linguoai</code> zie.</p>
 </div></li>
+<li><div class="step-card-header"><span class="step-pill">02</span></div><div>
+<h3>Python en FFmpeg installeren</h3>
+<p>Open PowerShell via het startmenu. Voer voor elk ontbrekend programma de bijbehorende opdracht uit. Sluit PowerShell daarna.</p>
+<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="requirements-code"><code>winget install --id Python.Python.3.11 --exact --source winget</code></pre><button class="copy-button" data-copy="requirements-code" type="button"><span data-copy-label="">Kopieer</span></button></div><div class="command-row"><pre id="requirements-code-1"><code>winget install --id Gyan.FFmpeg --exact --source winget</code></pre><button class="copy-button" data-copy="requirements-code-1" type="button"><span data-copy-label="">Kopieer</span></button></div></div>
+</div></li>
 <li><div class="step-card-header"><span class="step-pill">03</span></div><div>
-<h3>Begin in de juiste map</h3>
-<p>Klik in de geopende map in de adresbalk bovenaan. Typ <kbd>powershell</kbd> en druk op Enter. Er wordt een nieuw venster geopend. Kopieer deze drie controleregels afzonderlijk:</p>
-<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="check-code"><code>py -3.11 --version</code></pre><button class="copy-button" data-copy="check-code" type="button"><span data-copy-label="">Kopieer</span></button></div><div class="command-row"><pre id="check-code-1"><code>ffmpeg -version</code></pre><button class="copy-button" data-copy="check-code-1" type="button"><span data-copy-label="">Kopieer</span></button></div><div class="command-row"><pre id="check-code-2"><code>ffprobe -version</code></pre><button class="copy-button" data-copy="check-code-2" type="button"><span data-copy-label="">Kopieer</span></button></div></div>
-<p class="step-result">U ziet Python 3.11 en twee versiedisplays. Als er 'niet gevonden' staat, gebruik dan de onderstaande hulp voordat u verdergaat.</p>
-</div></li>
-<li><div class="step-card-header"><span class="step-pill">04</span></div><div>
 <h3>LinguoAI instellen</h3>
-<p>Blijf in dit venster. Kopieer elke regel afzonderlijk en druk op Enter. Wacht tot je weer iets kunt invoeren. Grotere bestanden worden de eerste keer geladen.</p>
-<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="desktop-code"><code>py -3.11 -m venv .venv</code></pre><button class="copy-button" data-copy="desktop-code" type="button"><span data-copy-label="">Kopieer</span></button></div><div class="command-row"><pre id="desktop-code-1"><code>.\.venv\Scripts\python.exe -m pip install --upgrade pip</code></pre><button class="copy-button" data-copy="desktop-code-1" type="button"><span data-copy-label="">Kopieer</span></button></div><div class="command-row"><pre id="desktop-code-2"><code>.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu</code></pre><button class="copy-button" data-copy="desktop-code-2" type="button"><span data-copy-label="">Kopieer</span></button></div><div class="command-row"><pre id="desktop-code-3"><code>.\.venv\Scripts\python.exe -m pip install -e ".[desktop]"</code></pre><button class="copy-button" data-copy="desktop-code-3" type="button"><span data-copy-label="">Kopieer</span></button></div></div>
-<p class="step-result">Voltooid zonder foutmelding? Dan is de installatie voltooid. Je hebt ze maar één keer nodig.</p>
-</div></li>
-<li><div class="step-card-header"><span class="step-pill">05</span></div><div>
-<h3>Programma openen</h3>
-<p>Kopieer deze regel naar hetzelfde venster:</p>
-<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="launch-code"><code>.\.venv\Scripts\python.exe -m linguoai</code></pre><button class="copy-button" data-copy="launch-code" type="button"><span data-copy-label="">Kopieer</span></button></div></div>
-<p class="step-result">Het LinguoAI-venster wordt geopend. Houd de PowerShell open zolang u LinguoAI gebruikt.</p>
+<p>Typ in de adresbalk van de uitgepakte map <kbd>powershell</kbd> en druk op Enter. Voer de twee opdrachten na elkaar uit.</p>
+<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="desktop-code"><code>py -3.11 -m venv .venv</code></pre><button class="copy-button" data-copy="desktop-code" type="button"><span data-copy-label="">Kopieer</span></button></div><div class="command-row"><pre id="desktop-code-1"><code>.\.venv\Scripts\python.exe -m pip install -e ".[gemini]"</code></pre><button class="copy-button" data-copy="desktop-code-1" type="button"><span data-copy-label="">Kopieer</span></button></div></div>
+<p class="step-result">Dubbelklik na de installatie op <code>start.bat</code> om LinguoAI te openen. De volgende keer start u het programma op dezelfde manier.</p>
 </div></li>
 </ol>
 </section>
 <section aria-labelledby="first-video-title" class="guide-section" id="erstes-video">
 <p class="section-kicker">Probeer het nu</p><h2 id="first-video-title">Je eerste vertaalde video</h2>
-<p>Maak eerst een korte video met duidelijk gesproken taal, bijvoorbeeld 30 seconden.</p>
+<p>Zet de video en de ondertitels in dezelfde map en geef ze dezelfde naam met verschillende extensies, bijvoorbeeld film.mp4 en film.srt.</p>
 <ol class="plain-steps">
-<li>Onder <span data-i18n-ignore="">„Start“</span> op <span data-i18n-ignore="">„Datei …“</span> klik en selecteer uw video.</li>
-<li>Degene die jij wilt <span data-i18n-ignore="">„Zielsprache“</span> kiezen. De brontaal kan automatisch worden herkend.</li>
+<li>Klik op het tabblad ‘Start’ op ‘Datei …’ en kies uw video.</li>
+<li>Controleer de naam van het gevonden SRT-bestand. Klik voor een ander bestand op <span data-i18n-ignore="">„SRT …“</span>.</li>
+<li>Kies de taal van de ondertitels en de gewenste doeltaal.</li>
 <li>Voor deze eerste test selecteert u “Google Translate · online” en “Edge TTS · online”.</li>
-<li>Open “Geavanceerd” → “Prestaties”. Selecteer onder 'Hardware voor spraakherkenning' de optie 'Alleen CPU'. Schakel vervolgens terug naar “Start”. De overige instellingen kunt u laten staan.</li>
-<li>Op <span data-i18n-ignore="">„Verarbeitung starten“</span> klik. De eerste keer laadt LinguoAI ook het spraakherkenningsmodel. Dit kan enige tijd duren.</li>
-<li>Bij <span data-i18n-ignore="">„FERTIG“</span> op <span data-i18n-ignore="">„Video öffnen“</span> klik. Over <span data-i18n-ignore="">„Ordner öffnen“</span> je vindt de video en de twee ondertitelbestanden.</li>
+<li>Klik op ‘Verarbeitung starten’.</li>
+<li>Zodra ‘FERTIG’ verschijnt, klikt u op ‘Video öffnen’. Klik op ‘Ordner öffnen’ om de video en beide SRT-bestanden te vinden.</li>
 </ol>
 <aside class="guide-note"><strong>Goed om te weten</strong><p>In deze eenvoudige test ontvangen Google en Microsoft tekst voor vertaling en spraak. De nieuwe stem vervangt al het voorgaande geluid, inclusief muziek. Uw originele bestand blijft intact.</p></aside>
 </section>
 <section aria-labelledby="setup-help-title" class="guide-section" id="installationshilfe">
 <h2 id="setup-help-title">Als je vastloopt</h2>
-<details class="guide-detail"><summary>Hoe open ik LinguoAI de volgende keer?</summary><div><p>Open uw uitgepakte LinguoAI-map opnieuw. Tik bovenaan in de adresbalk <kbd>powershell</kbd>. Voer gewoon de opdracht uit stap 5 uit. U hoeft de installatie niet te herhalen.</p></div></details>
-<details class="guide-detail"><summary>“vleugelet” wordt niet gevonden</summary><div><p>Installeer of update Microsoft App Installer vanuit de Microsoft Store. Open vervolgens de PowerShell opnieuw en herhaal stap 1.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Open Microsoft-instructies ↗</a></div></details>
-<details class="guide-detail"><summary>Python of FFmpeg is niet gevonden</summary><div><p>Sluit PowerShell en open het opnieuw zoals in stap 3. Als dat niet werkt, start u de pc opnieuw op en controleert u de drie regels opnieuw. Voor deze handleiding moet Python 3.11 zijn geïnstalleerd.</p></div></details>
+<details class="guide-detail"><summary>Google Translate geeft fout 429</summary><div><p>U hebt het maximale aantal verzoeken bereikt. Wacht even voordat u het opnieuw probeert of kies Gemini en voer onder ‘Erweitert’ uw eigen API-sleutel in.</p></div></details>
+<details class="guide-detail"><summary>Gemini geeft fout 504</summary><div><p>Het antwoord liet te lang op zich wachten. Probeer het later opnieuw of vul onder ‘Erweitert’ het volgende model in bij ‘Gemini-Modell’.</p><pre><code>gemini-3.5-flash-lite</code></pre></div></details>
+<details class="guide-detail"><summary>Hoe open ik LinguoAI de volgende keer?</summary><div><p>Open de uitgepakte map en dubbelklik op <code>start.bat</code>.</p></div></details>
+<details class="guide-detail"><summary>“vleugelet” wordt niet gevonden</summary><div><p>Installeer App Installer van Microsoft via de Microsoft Store of werk de app daar bij. Open daarna PowerShell opnieuw en herhaal stap 2.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Open Microsoft-instructies ↗</a></div></details>
+<details class="guide-detail"><summary>Python of FFmpeg is niet gevonden</summary><div>
+<p>Open PowerShell opnieuw en voer deze drie opdrachten uit. Verschijnt er voor een programma geen versienummer? Herhaal dan stap 2 voor dat programma.</p>
+<div class="code-card"><div class="code-card-head"><span>PowerShell</span></div><div class="command-row"><pre id="check-code"><code>py -3.11 --version</code></pre><button class="copy-button" data-copy="check-code" type="button"><span data-copy-label="">Kopieer</span></button></div><div class="command-row"><pre id="check-code-1"><code>ffmpeg -version</code></pre><button class="copy-button" data-copy="check-code-1" type="button"><span data-copy-label="">Kopieer</span></button></div><div class="command-row"><pre id="check-code-2"><code>ffprobe -version</code></pre><button class="copy-button" data-copy="check-code-2" type="button"><span data-copy-label="">Kopieer</span></button></div></div>
+</div></details>
 <details class="guide-detail"><summary>Een opdracht meldt een fout</summary><div><p>Voer de volgende regel nog niet uit. Controleer eerst of u zich in de uitgepakte map bevindt <code>pyproject.toml</code> en je hebt de hele regel gekopieerd. Bewaar de exacte fouttekst als u hulp nodig heeft.</p></div></details>
-<details class="guide-detail"><summary>Het duurt lang of de video wordt niet voltooid</summary><div><p>Wanneer u voor het eerst start, worden modellen gedownload. Laat het venster open en controleer of de voortgang doorgaat. Als LinguoAI een fout vertoont, lees dan het bericht in het logboek. Test dan eerst een kortere video.</p></div></details>
+<details class="guide-detail"><summary>Mijn video heeft geen SRT-bestand</summary><div><p>Voor video’s zonder ondertiteling kunt u spraakherkenning apart installeren.</p><a class="text-link" href="#spracherkennung">Selecteer spraakherkenning →</a></div></details>
+<details class="guide-detail"><summary>Lokaal vertalen met NLLB</summary><div>
+<p>Voer deze opdrachten uit in de uitgepakte projectmap. Kies daarna de brontaal van het SRT-bestand.</p>
+<pre><code>.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -e ".[local]"</code></pre>
+</div></details>
 </section>
 <details class="guide-detail guide-advanced" id="mehr-optionen"><summary>Andere opties: Linux, lokale stemmen en meer</summary><div>
 <details class="guide-detail">
@@ -243,6 +239,7 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <p class="section-kicker">Voor herhaalbare processen</p>
 <h2 id="cli-title">Commandoregel</h2>
 <p>Dit voorbeeld wordt lokaal vertaald naar NLLB en gebruikt een Piper-model. Voor automatisering zijn dezelfde instellingen beschikbaar als in de GUI.</p>
+<pre><code>.\.venv\Scripts\python.exe -m pip install -e ".[local,piper]"</code></pre>
 <p>Eigen uitvoer- en modelpaden</p>
 <div class="code-card">
 <div class="code-card-head">
@@ -251,6 +248,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 </div>
 <pre id="cli-code"><code>.\.venv\Scripts\python.exe -m linguoai `
   --input "C:\Videos\quelle.mp4" `
+  --srt "C:\Videos\quelle.srt" `
+  --source-language en `
   --output "C:\Videos\quelle.de.mp4" `
   --language de `
   --service nllb `
@@ -292,8 +291,9 @@ python -m linguoai</code></pre>
 <p class="section-kicker">Optioneel sneller op de CPU</p>
 <h2 id="asr-title">Parkiet of Whisper?</h2>
 <p>Upload de video en de originele ondertitels en kies de brontaal van het SRT-bestand. Op de desktop wordt een gelijknamig SRT-bestand naast de video automatisch gevonden.</p>
-<pre><code>python -m linguoai --input film.mp4 --srt original.srt --source-language de --language en --output film.en.mp4</code></pre>
-<pre><code>python -m pip install -e ".[whisper]"</code></pre>
+<pre><code>.\.venv\Scripts\python.exe -m linguoai --input film.mp4 --srt original.srt --source-language de --language en --service google --output film.en.mp4</code></pre>
+<p>Voor video’s zonder ondertiteling kunt u spraakherkenning apart installeren.</p>
+<pre><code>.\.venv\Scripts\python.exe -m pip install -e ".[whisper]"</code></pre>
 <div class="guide-engine-grid">
 <article><h3>Parkiet · 25 talen</h3><p>NVIDIA Parakeet v3 herkent 25 Europese talen. De optionele sherpa-onnx-adapter werkt lokaal op de CPU met standaard vier schroefdraden.</p><p><a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3">NVIDIA-modelkaart ↗</a></p></article>
 <article><h3>Whisper · veelzijdig</h3><p>Faster-Whisper blijft de standaard met automatische spraakherkenning, ruimere taalselectie en CPU- of GPU-verwerking.</p><p><a href="https://github.com/SYSTRAN/faster-whisper">Faster-Whisper ↗</a></p></article>
