@@ -80,6 +80,32 @@ class GuiHelperTests(unittest.TestCase):
         # Die Oberfläche muss ohne zweites Tk-Fenster auskommen (ttkbootstrap-Layouts
         # werden pro Prozess nur einmal registriert), daher hier mitgeprüft.
         self._check_interface_language_switch(app, root)
+        self._check_subtitle_on_source_change(app, Path(temporary_home.name))
+
+    def _check_subtitle_on_source_change(self, app, folder: Path) -> None:
+        first = folder / "first.mp4"
+        second = folder / "second.mp4"
+        manual = folder / "captions.srt"
+        sidecar = second.with_suffix(".srt")
+        for path in (first, second, manual, sidecar):
+            path.touch()
+
+        app.subtitle_path.set(str(manual))
+        with patch("linguoai.gui.filedialog.askopenfilename", return_value=str(first)):
+            app._select_file()
+            self.assertEqual(app._source_subtitle(), manual)
+            app._select_file()
+            self.assertEqual(app._source_subtitle(), manual)
+
+        app.source_path.set(str(second))
+        self.assertEqual(app.subtitle_path.get(), "")
+        self.assertEqual(app._source_subtitle(), sidecar)
+
+        app.subtitle_path.set(str(manual))
+        with patch("linguoai.gui.filedialog.askdirectory", return_value=str(folder)):
+            app._select_folder()
+        self.assertEqual(app.subtitle_path.get(), "")
+        self.assertIsNone(app._source_subtitle())
 
     def _check_interface_language_switch(self, app, root) -> None:
         from linguoai import i18n

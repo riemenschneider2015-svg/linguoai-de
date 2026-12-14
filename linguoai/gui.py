@@ -320,6 +320,7 @@ class LinguoAIApp:
         self._badge_source = "BEREIT"
         self._badge_style = "success-inverse"
         self._source_mode: str | None = None
+        self._selected_video: Path | None = None
         self._output_is_automatic = True
         self._setting_output_programmatically = False
         self._last_video_path: Path | None = None
@@ -1576,8 +1577,13 @@ class LinguoAIApp:
         value = self.source_path.get().strip()
         path = Path(value).expanduser() if value else None
         self._source_mode = "folder" if path and path.is_dir() else "file" if path else None
-        self._refresh_summary()
-        self._check_environment()
+        # Eine vorab gewählte SRT erst beim Wechsel vom ersten gültigen Video lösen.
+        previous_video = self._selected_video
+        self._selected_video = path.absolute() if path and path.is_file() else None
+        if previous_video and previous_video != self._selected_video and self.subtitle_path.get():
+            self.subtitle_path.set("")  # Löst ebenfalls _hardware_changed aus.
+        else:
+            self._hardware_changed()
         if not self._running and self._output_is_automatic and value:
             self._set_suggested_output()
 
