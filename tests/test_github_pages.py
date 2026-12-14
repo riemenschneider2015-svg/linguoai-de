@@ -141,6 +141,9 @@ class GitHubPagesTests(unittest.TestCase):
                 self.assertIn("venv .venv", setup)
                 self.assertIn('pip install -e ".[gemini]"', setup)
                 self.assertIn("start.bat", setup)
+                update_help = guide.select_one("#installationshilfe details#updates")
+                self.assertIn("start.bat", update_help.get_text())
+                self.assertIn("GitHub", update_help.get_text())
                 first_video = guide.select_one("#erstes-video").get_text(" ", strip=True)
                 for name in ("film.mp4", "film.srt", "Google Translate", "Edge TTS"):
                     self.assertIn(name, first_video)

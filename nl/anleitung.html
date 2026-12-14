@@ -63,7 +63,7 @@
       })();
     </script>
 <script defer="" src="/assets/locale.js?v=20261110-1"></script>
-<script defer="" src="/assets/site.js?v=20261110-4"></script>
+<script defer="" src="/assets/site.js?v=20261214-1"></script>
 </head>
 <body class="guide-page editorial">
 <a class="skip-link" href="#main">Ga direct naar de inhoud</a>
@@ -129,7 +129,7 @@
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
 <h3>Download en pak LinguoAI uit</h3>
-<p><a class="button" download="" href="/downloads/LinguoAI-2.3.1-source.zip">Download LinguoAI 2.3.1 ↓</a></p>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.4.0-source.zip">Download LinguoAI 2.4.0 ↓</a></p>
 <p>Download het ZIP-bestand. Klik er met de rechtermuisknop op in de downloadmap en selecteer 'Alles uitpakken'. Open vervolgens de uitgepakte map.</p>
 <p class="step-result">Je hebt gelijk als je het bestand hebt <code>pyproject.toml</code> en de map <code>linguoai</code> zie.</p>
 </div></li>
@@ -164,6 +164,11 @@
 <details class="guide-detail"><summary>Google Translate geeft fout 429</summary><div><p>U hebt het maximale aantal verzoeken bereikt. Wacht even voordat u het opnieuw probeert of kies Gemini en voer onder ‘Erweitert’ uw eigen API-sleutel in.</p></div></details>
 <details class="guide-detail"><summary>Gemini geeft fout 504</summary><div><p>Het antwoord liet te lang op zich wachten. Probeer het later opnieuw of vul onder ‘Erweitert’ het volgende model in bij ‘Gemini-Modell’.</p><pre><code>gemini-3.5-flash-lite</code></pre></div></details>
 <details class="guide-detail"><summary>Hoe open ik LinguoAI de volgende keer?</summary><div><p>Open de uitgepakte map en dubbelklik op <code>start.bat</code>.</p></div></details>
+<details class="guide-detail" id="updates"><summary>Hoe krijg ik updates?</summary><div>
+<p>Vanaf versie 2.4.0 controleert de desktopapp bij het opstarten of er op GitHub een nieuwe stabiele versie is. Open je LinguoAI via start.bat, kies dan ‘Ja’ om de update te downloaden. De app controleert de update en activeert deze de volgende keer dat je de app opent. Met ‘Nee’ sla je alleen deze versie over.</p>
+<p>Onder ‘Start’ → ‘Systemcheck’ kun je met ‘Nach Updates suchen’ op elk moment zelf op updates controleren. Schakel ‘Beim Start prüfen’ uit als je alleen handmatig wilt controleren.</p>
+<p>Gebruik je een versie van vóór 2.4.0? Download eenmalig het nieuwste ZIP-bestand en stel LinguoAI in een nieuwe map in.</p>
+</div></details>
 <details class="guide-detail"><summary>“vleugelet” wordt niet gevonden</summary><div><p>Installeer App Installer van Microsoft via de Microsoft Store of werk de app daar bij. Open daarna PowerShell opnieuw en herhaal stap 2.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Open Microsoft-instructies ↗</a></div></details>
 <details class="guide-detail"><summary>Python of FFmpeg is niet gevonden</summary><div>
 <p>Open PowerShell opnieuw en voer deze drie opdrachten uit. Verschijnt er voor een programma geen versienummer? Herhaal dan stap 2 voor dat programma.</p>
@@ -265,8 +270,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <summary>Python-Wheel</summary>
 <div>
 <p>Het kant-en-klare pakket voor een bestaande Python-omgeving; FFmpeg is nog steeds vereist.</p>
-<p><a class="text-link" download="" href="/downloads/linguoai-2.3.1-py3-none-any.whl">Laad Wheel ↓</a></p>
-<pre><code>python -m pip install ".\linguoai-2.3.1-py3-none-any.whl[desktop]"
+<p><a class="text-link" download="" href="/downloads/linguoai-2.4.0-py3-none-any.whl">Laad Wheel ↓</a></p>
+<pre><code>python -m pip install ".\linguoai-2.4.0-py3-none-any.whl[desktop]"
 python -m linguoai</code></pre>
 </div>
 </details>

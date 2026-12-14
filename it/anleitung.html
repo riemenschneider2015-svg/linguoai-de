@@ -63,7 +63,7 @@
       })();
     </script>
 <script defer="" src="/assets/locale.js?v=20261110-1"></script>
-<script defer="" src="/assets/site.js?v=20261110-4"></script>
+<script defer="" src="/assets/site.js?v=20261214-1"></script>
 </head>
 <body class="guide-page editorial">
 <a class="skip-link" href="#main">Vai direttamente al contenuto</a>
@@ -129,7 +129,7 @@
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
 <h3>Scaricare ed estrarre LinguoAI</h3>
-<p><a class="button" download="" href="/downloads/LinguoAI-2.3.1-source.zip">Scarica LinguoAI 2.3.1 ↓</a></p>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.4.0-source.zip">Scarica LinguoAI 2.4.0 ↓</a></p>
 <p>Scarica il file ZIP. Nella cartella dei download, fai clic sul file con il tasto destro e scegli «Estrai tutto». Poi apri la cartella estratta.</p>
 <p class="step-result">Sei nella cartella giusta se vedi il file <code>pyproject.toml</code> e la cartella <code>linguoai</code> in quella cartella.</p>
 </div></li>
@@ -164,6 +164,11 @@
 <details class="guide-detail"><summary>Google Translate segnala l’errore 429</summary><div><p>Hai raggiunto il limite di richieste. Attendi prima di riprovare oppure seleziona Gemini e inserisci la tua chiave API nella sezione «Erweitert».</p></div></details>
 <details class="guide-detail"><summary>Gemini mostra l’errore 504</summary><div><p>La richiesta è scaduta. Riprova più tardi o inserisci il modello seguente nel campo «Gemini-Modell» in «Erweitert».</p><pre><code>gemini-3.5-flash-lite</code></pre></div></details>
 <details class="guide-detail"><summary>Come apro LinguoAI la prossima volta?</summary><div><p>Apri la cartella estratta e fai doppio clic su <code>start.bat</code>.</p></div></details>
+<details class="guide-detail" id="updates"><summary>Come ricevo gli aggiornamenti?</summary><div>
+<p>Dalla versione 2.4.0, l’app desktop controlla all’avvio se su GitHub è disponibile una nuova versione stabile. Se apri LinguoAI con start.bat, scegli «Sì» per scaricare l’aggiornamento. L’app lo verifica e lo attiva alla successiva apertura. «No» salta solo questa versione.</p>
+<p>In «Start» → «Systemcheck», seleziona «Nach Updates suchen» per cercare aggiornamenti in qualsiasi momento. Per disattivare la ricerca automatica, deseleziona «Beim Start prüfen».</p>
+<p>Usi una versione precedente alla 2.4.0? Scarica una volta il file ZIP più recente e configura LinguoAI in una nuova cartella.</p>
+</div></details>
 <details class="guide-detail"><summary>«winget» non viene trovato</summary><div><p>Installa o aggiorna il Programma di installazione app di Microsoft dal Microsoft Store. Poi riapri PowerShell e ripeti il passaggio 2.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Apri la guida di Microsoft ↗</a></div></details>
 <details class="guide-detail"><summary>Python o FFmpeg non viene trovato</summary><div>
 <p>Riapri PowerShell ed esegui questi tre comandi. Se manca il numero di versione di un programma, ripeti il passaggio 2 per quel programma.</p>
@@ -265,8 +270,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <summary>Python-Wheel</summary>
 <div>
 <p>Il pacchetto finito per un ambiente Python esistente; FFmpeg è ancora necessario.</p>
-<p><a class="text-link" download="" href="/downloads/linguoai-2.3.1-py3-none-any.whl">Carica Wheel ↓</a></p>
-<pre><code>python -m pip install ".\linguoai-2.3.1-py3-none-any.whl[desktop]"
+<p><a class="text-link" download="" href="/downloads/linguoai-2.4.0-py3-none-any.whl">Carica Wheel ↓</a></p>
+<pre><code>python -m pip install ".\linguoai-2.4.0-py3-none-any.whl[desktop]"
 python -m linguoai</code></pre>
 </div>
 </details>

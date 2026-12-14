@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## 2.4.0
+
+- Die Desktop-App sucht beim Start im Hintergrund nach einer neuen stabilen GitHub-Version. Unter **Start → Systemcheck** kannst du die Prüfung abschalten oder jederzeit selbst anstoßen.
+- Beim Start über `start.bat` lädt **Ja** das Update und bereitet es für den nächsten Start vor. **Nein** überspringt nur die angezeigte Version.
+- Die App prüft die Dateigröße, die SHA-256-Prüfsumme und die benötigten Basispakete. Die ursprüngliche Installation und die private `.env` bleiben erhalten.
+- Bei anderen Startarten führt **Ja** zur passenden GitHub-Veröffentlichung. Das Update betrifft ausschließlich die Desktop-Oberfläche.
+
 ## 2.3.1
 
 - Beim Wechsel zu einem anderen Video löst die Desktop-App die manuell gewählte SRT des vorherigen Videos. Sie sucht dann nach passenden Untertiteln für das neue Video.

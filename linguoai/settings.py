@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any
 
 _STORED_FIELDS = {
+    "check_updates_on_start",
+    "skipped_update",
     "asr_engine",
     "parakeet_model_directory",
     "parakeet_profile",

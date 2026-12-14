@@ -10,12 +10,34 @@ Direkte Einstiege:
 
 - [Projektwebsite mit Download und Anleitung](https://linguoai.de/)
 - [Google-Colab-Anleitung öffnen](https://linguoai.de/colab.html)
-- [Quellcode-ZIP 2.3.1 herunterladen](https://linguoai.de/downloads/LinguoAI-2.3.1-source.zip)
-- [Änderungen in Version 2.3.1](CHANGELOG.md)
+- [Quellcode-ZIP 2.4.0 herunterladen](https://linguoai.de/downloads/LinguoAI-2.4.0-source.zip)
+- [Änderungen in Version 2.4.0](CHANGELOG.md)
+
+## Desktop aktualisieren
+
+Wer noch eine Version vor 2.4.0 verwendet, richtet das [aktuelle ZIP](https://linguoai.de/anleitung.html#desktop)
+einmal in einem neuen Ordner ein. Starte die App danach unter Windows über `start.bat`.
+Die laufende Version steht im Fenstertitel.
+
+Die App fragt beim Start im Hintergrund die neueste stabile Veröffentlichung auf GitHub ab.
+Dafür werden weder Videodateien noch Untertitel oder API-Schlüssel übertragen. Unter
+**Start → Systemcheck** kannst du **Beim Start prüfen** ausschalten.
+
+- **Ja** lädt das angezeigte Paket und prüft Größe, SHA-256 und die erforderlichen
+  Basispakete. Schließe die App nach der Bestätigung und öffne sie erneut über `start.bat`.
+- **Nein** überspringt nur diese Version. **Nach Updates suchen** zeigt dir das Angebot
+  auf Wunsch erneut an.
+- Bei anderen Startarten öffnet **Ja** die zugehörige GitHub-Seite zum manuellen Update.
+
+Das Paket liegt separat in `.venv/linguoai-updates`. Die alte ZIP-Version, eigene
+Dateien und die `.env` bleiben erhalten. Falls die neue Oberfläche nicht startet,
+öffnet der Starter die Originalversion. Für einen manuellen Rückweg kannst du bei
+geschlossener App `.venv/linguoai-updates/active.json` in `active.json.bak` umbenennen.
+Kommandozeile, Studio und Colab werden durch Desktop-Updates nicht verändert.
 
 ## Video mit vorhandenen Untertiteln übersetzen
 
-LinguoAI 2.3.1 übernimmt Text und Zeitmarken aus einer SRT-Datei. Für diesen Weg brauchst du
+LinguoAI 2.4.0 übernimmt Text und Zeitmarken aus einer SRT-Datei. Für diesen Weg brauchst du
 Python, FFmpeg und den gewählten Übersetzungs- und Stimmdienst. Whisper und Parakeet sind optional.
 
 ```powershell
@@ -562,7 +584,7 @@ Das Notebook liegt außerdem unter
    eintragen, den Auftrag starten und die Ergebnisdateien herunterladen oder nach Drive kopieren.
 
 Alternativ kann in der Startzelle `PROJECT_SOURCE = "upload_zip"` gewählt und das
-[Quellcode-ZIP](https://linguoai.de/downloads/LinguoAI-2.3.1-source.zip) ungeöffnet
+[Quellcode-ZIP](https://linguoai.de/downloads/LinguoAI-2.4.0-source.zip) ungeöffnet
 hochgeladen werden. Eine eigene installierbare Git-Quelle kann über `PROJECT_SOURCE = "git"`
 und `GIT_URL` verwendet werden. Beide Wege sind für eigene oder zuvor geänderte Projektfassungen
 nützlich.

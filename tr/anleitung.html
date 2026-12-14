@@ -63,7 +63,7 @@
       })();
     </script>
 <script defer="" src="/assets/locale.js?v=20261110-1"></script>
-<script defer="" src="/assets/site.js?v=20261110-4"></script>
+<script defer="" src="/assets/site.js?v=20261214-1"></script>
 </head>
 <body class="guide-page editorial">
 <a class="skip-link" href="#main">Doğrudan içeriğe gidin</a>
@@ -129,7 +129,7 @@
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
 <h3>LinguoAI’ı indir ve dosyalarını ayıkla</h3>
-<p><a class="button" download="" href="/downloads/LinguoAI-2.3.1-source.zip">LinguoAI 2.3.1 indir ↓</a></p>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.4.0-source.zip">LinguoAI 2.4.0 indir ↓</a></p>
 <p>ZIP dosyasını indir. İndirilenler klasöründe dosyaya sağ tıkla ve «Tümünü ayıkla» seçeneğini seç. Ardından ayıklanan klasörü aç.</p>
 <p class="step-result">Doğru klasördeysen <code>pyproject.toml</code> dosyasını ve <code>linguoai</code> klasörünü görürsün.</p>
 </div></li>
@@ -164,6 +164,11 @@
 <details class="guide-detail"><summary>Google Translate 429 hatası veriyor</summary><div><p>İstek sınırına ulaştın. Yeniden denemeden önce biraz bekle veya Gemini seçeneğini belirleyip “Erweitert” bölümüne kendi API anahtarını gir.</p></div></details>
 <details class="guide-detail"><summary>Gemini 504 hatası veriyor</summary><div><p>Yanıt zaman aşımına uğradı. Daha sonra tekrar deneyin veya “Erweitert” bölümündeki “Gemini-Modell” alanına aşağıdaki model adını girin.</p><pre><code>gemini-3.5-flash-lite</code></pre></div></details>
 <details class="guide-detail"><summary>LinguoAI’ı bir sonraki sefer nasıl açarım?</summary><div><p>Arşivden çıkardığın klasörü aç ve şu dosyaya çift tıkla: <code>start.bat</code>.</p></div></details>
+<details class="guide-detail" id="updates"><summary>Güncellemeleri nasıl alırım?</summary><div>
+<p>2.4.0 sürümünden itibaren masaüstü uygulaması açılışta GitHub’da yeni bir kararlı sürüm olup olmadığını kontrol eder. LinguoAI’ı start.bat ile açıyorsan güncellemeyi indirmek için “Evet”i seç. Uygulama güncellemeyi doğrular ve bir sonraki açılışta etkinleştirir. “Hayır” yalnızca bu sürümü atlar.</p>
+<p>“Start” → “Systemcheck” bölümünde “Nach Updates suchen” ile istediğin zaman güncellemeleri kontrol edebilirsin. Otomatik kontrolü kapatmak için “Beim Start prüfen” işaretini kaldır.</p>
+<p>2.4.0’dan önceki bir sürümü mü kullanıyorsun? En güncel ZIP dosyasını bir kez indir ve LinguoAI’ı yeni bir klasöre kur.</p>
+</div></details>
 <details class="guide-detail"><summary>«winget» bulunamıyor</summary><div><p>Microsoft Store’dan Microsoft’un Uygulama Yükleyicisi’ni yükle veya güncelle. Ardından PowerShell’i yeniden aç ve 2. adımı tekrarla.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Microsoft rehberini aç ↗</a></div></details>
 <details class="guide-detail"><summary>Python veya FFmpeg bulunamıyor</summary><div>
 <p>PowerShell’i yeniden aç ve bu üç komutu çalıştır. Bir programın sürüm numarası görünmüyorsa o program için 2. adımı tekrarla.</p>
@@ -265,8 +270,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <summary>Python-Wheel</summary>
 <div>
 <p>Mevcut bir Python ortamı için tamamlanmış paket; FFmpeg hala gereklidir.</p>
-<p><a class="text-link" download="" href="/downloads/linguoai-2.3.1-py3-none-any.whl">Yük Wheel ↓</a></p>
-<pre><code>python -m pip install ".\linguoai-2.3.1-py3-none-any.whl[desktop]"
+<p><a class="text-link" download="" href="/downloads/linguoai-2.4.0-py3-none-any.whl">Yük Wheel ↓</a></p>
+<pre><code>python -m pip install ".\linguoai-2.4.0-py3-none-any.whl[desktop]"
 python -m linguoai</code></pre>
 </div>
 </details>

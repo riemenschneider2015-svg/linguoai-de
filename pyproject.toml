@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "linguoai"
-version = "2.3.1"
+version = "2.4.0"
 description = "Videos mit vorhandenen SRT-Untertiteln übersetzen und synchron vertonen"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -14,6 +14,7 @@ dependencies = [
     "deep-translator>=1.11.4,<2",
     "edge-tts>=7.2,<8",
     "gTTS>=2.5.4,<3",
+    "packaging>=23",
     "ttkbootstrap>=1.10,<2",
 ]
 

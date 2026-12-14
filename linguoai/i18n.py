@@ -812,7 +812,71 @@ for _code, _name in sorted(LANGUAGES.items(), key=lambda item: item[1]):
 
 _DISPLAY_TO_CODE = {name: code for code, name in UI_LANGUAGE_NAMES.items()}
 
+# Deutsch → (Ukrainisch, Englisch). Auch ältere englische Sprachpakete sollen
+# den neuen Update-Dialog ohne weitere Übersetzungsanfrage anzeigen können.
+_UPDATE_LABELS: dict[str, tuple[str, str]] = {
+    "Updates": ("Оновлення", "Updates"),
+    "Nach Updates suchen": ("Перевірити наявність оновлень", "Check for updates"),
+    "Beim Start auf GitHub prüfen": (
+        "Перевіряти оновлення на GitHub під час запуску",
+        "Check GitHub on startup",
+    ),
+    "Suche nach Updates …": ("Пошук оновлень…", "Checking for updates…"),
+    "LinguoAI {version} ist aktuell.": (
+        "Ви використовуєте останню версію LinguoAI {version}.",
+        "LinguoAI {version} is up to date.",
+    ),
+    "Die Update-Prüfung ist gerade nicht möglich.": (
+        "Зараз неможливо перевірити наявність оновлень.",
+        "Unable to check for updates right now.",
+    ),
+    "LinguoAI {latest} ist verfügbar. Du verwendest {current}.": (
+        "Доступна версія LinguoAI {latest}. Ви використовуєте версію {current}.",
+        "LinguoAI {latest} is available. You’re using {current}.",
+    ),
+    "Update herunterladen und beim nächsten Start aktivieren?": (
+        "Завантажити оновлення й активувати його під час наступного запуску?",
+        "Download the update and apply it the next time you start LinguoAI?",
+    ),
+    "Die neue Version auf GitHub öffnen?": (
+        "Відкрити нову версію на GitHub?",
+        "Open the new release on GitHub?",
+    ),
+    "Nein überspringt diese Version. Du kannst jederzeit manuell nach Updates suchen.": (
+        "Якщо вибрати «Ні», цю версію буде пропущено. Ви можете будь-коли "
+        "перевірити наявність оновлень вручну.",
+        "Choose No to skip this version. You can check for updates manually at any time.",
+    ),
+    "Update wird heruntergeladen …": (
+        "Завантаження оновлення…",
+        "Downloading the update…",
+    ),
+    "LinguoAI {version} ist bereit. Öffne die App erneut über start.bat.": (
+        "LinguoAI {version} готова до запуску. Перезапустіть програму через start.bat.",
+        "LinguoAI {version} is ready. Restart the app using start.bat.",
+    ),
+    "Das Update konnte nicht vorbereitet werden. Deine Version bleibt erhalten.": (
+        "Не вдалося підготувати оновлення. Поточну версію збережено.",
+        "Couldn’t prepare the update. Your current version is unchanged.",
+    ),
+    "Download auf GitHub öffnen?": (
+        "Відкрити сторінку завантаження на GitHub?",
+        "Open the download page on GitHub?",
+    ),
+    "Update verfügbar": ("Доступне оновлення", "Update available"),
+    "Update bereit": ("Оновлення готове", "Update ready"),
+    "GitHub konnte nicht geöffnet werden.": (
+        "Не вдалося відкрити GitHub.",
+        "Couldn’t open GitHub.",
+    ),
+    "Updates beim Start": ("Оновлення під час запуску", "Updates on startup"),
+    "Jetzt prüfen": ("Перевірити зараз", "Check now"),
+    "Beim Start prüfen": ("Перевіряти під час запуску", "Check on startup"),
+    "Update-Prüfung": ("Перевірка оновлень", "Update check"),
+}
+
 _UKRAINIAN: dict[str, str] = {
+    **{source: uk for source, (uk, _) in _UPDATE_LABELS.items()},
     "Start": "Старт",
     "Erweitert": "Додатково",
     "Protokoll": "Журнал",
@@ -1000,7 +1064,7 @@ _UKRAINIAN: dict[str, str] = {
 }
 
 _tables: dict[str, dict[str, str]] = {}
-_reverse: dict[str, str] = {}
+_reverse: dict[str, str] = {en: source for source, (_, en) in _UPDATE_LABELS.items()}
 _current_language = DEFAULT_LANGUAGE
 
 
@@ -1015,6 +1079,10 @@ def _register_table(code: str, mapping: Mapping[str, str]) -> None:
         for german, translated in mapping.items()
         if normalize(german) and translated
     }
+    # Automatisch übersetzte Feldnamen dürfen den Update-Dialog nicht unterbrechen.
+    for source in _UPDATE_LABELS.keys() & table.keys():
+        if catalog_placeholder_errors({code: {source: table[source]}}):
+            del table[source]
     _tables[code] = table
     for german, translated in table.items():
         _reverse.setdefault(normalize(translated), german)
@@ -1155,6 +1223,8 @@ def switch_text(text: str, language: str) -> str:
         return text
     if language == DEFAULT_LANGUAGE:
         return _reverse.get(key, text)
+    if language == "en" and key in _UPDATE_LABELS:
+        return _UPDATE_LABELS[key][1]
     return _tables.get(language, {}).get(key, text)
 
 

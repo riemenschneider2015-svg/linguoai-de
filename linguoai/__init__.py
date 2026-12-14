@@ -7,8 +7,8 @@ from .config import AppConfig
 from .domain import BatchResult, JobResult, Segment
 
 
-def _load_project_environment() -> None:
-    project = Path(__file__).resolve().parents[1]
+def _load_project_environment(project: Path | None = None) -> None:
+    project = project or Path(__file__).resolve().parents[1]
     if not (project / "pyproject.toml").is_file():
         return
     try:
@@ -35,4 +35,4 @@ def _load_project_environment() -> None:
 _load_project_environment()
 
 __all__ = ["AppConfig", "BatchResult", "JobResult", "Segment"]
-__version__ = "2.3.1"
+__version__ = "2.4.0"

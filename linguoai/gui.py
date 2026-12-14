@@ -18,6 +18,7 @@ from tkinter import filedialog, messagebox, scrolledtext
 import ttkbootstrap as ttk
 from ttkbootstrap.scrolled import ScrolledFrame
 
+from . import __version__
 from .config import (
     CHATTERBOX_LANGUAGES,
     LANGUAGES,
@@ -48,6 +49,7 @@ from .settings import load_settings, save_settings
 from .speech import DEFAULT_EDGE_VOICES
 from .subtitles import find_sidecar
 from .translation import DEEPL_TARGET_LANGUAGE_MAP, TranslationCache
+from .update_ui import UpdatePanel
 
 SERVICE_DISPLAY = {
     "NLLB lokal · CPU/GPU": "nllb",
@@ -216,9 +218,10 @@ class _GuiError:
 
 
 class LinguoAIApp:
-    def __init__(self, root: ttk.Window) -> None:
+    def __init__(self, root: ttk.Window, *, update_root: Path | None = None) -> None:
         self.root = root
-        self.root.title("LinguoAI · Video Dubbing")
+        self._update_root = update_root
+        self.root.title(f"LinguoAI {__version__} · Video Dubbing")
         self._fit_initial_window()
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
@@ -226,6 +229,7 @@ class LinguoAIApp:
         self.subtitle_path = tk.StringVar()
         self.output_path = tk.StringVar()
         stored_settings = load_settings()
+        self._update_settings = stored_settings
         set_language(str(stored_settings.get("ui_language") or "de"))
         self.ui_language = tk.StringVar(value=display_name(current_language()))
         self.target_language = tk.StringVar(value=stored_target_language_display(stored_settings))
@@ -756,6 +760,10 @@ class LinguoAIApp:
             bootstyle="primary-outline",
         )
         check_button.grid(row=0, column=1, sticky="e")
+        self.updates = UpdatePanel(
+            card, self._update_root, self._update_settings, lambda: self._running or self._closing
+        )
+        self.updates.frame.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(9, 0))
 
     def _build_progress_card(self, parent: ttk.Frame) -> None:
         card = ttk.Labelframe(parent, text="Fortschritt und Ergebnis", padding=12)
@@ -2661,6 +2669,7 @@ class LinguoAIApp:
         """Merkt sich Sprachen, Übersetzungsdienst, Spracherkennung und Parakeet-Pfad."""
         save_settings(
             {
+                **self.updates.preferences(),
                 "target_language": self._target_code(),
                 "source_language": self._source_code(),
                 "translation_service": SERVICE_DISPLAY.get(self.service.get(), "gemini"),
@@ -2727,9 +2736,9 @@ class LinguoAIApp:
         return _display_for_code(SERVICE_DISPLAY, "gemini") or next(iter(SERVICE_DISPLAY))
 
 
-def run_gui() -> None:
+def run_gui(*, update_root: Path | None = None) -> None:
     root = ttk.Window(themename="darkly")
-    LinguoAIApp(root)
+    LinguoAIApp(root, update_root=update_root)
     root.mainloop()
 
 
