@@ -46,6 +46,7 @@ PUBLIC_ASSETS = (
     "guide.css",
     "locale.js",
     "logo-mark.svg",
+    "nano-workflow.jpg",
     "showcase-cloud.jpg",
     "showcase-dubbing.jpg",
     "showcase-graphics.jpg",

@@ -447,5 +447,51 @@
 
     showSlide(0);
     syncTimer();
+
+    document.querySelectorAll("[data-slide-jump]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const targetIndex = Number(button.dataset.slideJump);
+        if (!Number.isFinite(targetIndex)) return;
+        showSlide(targetIndex);
+        syncTimer();
+        slider.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "nearest" });
+      });
+    });
+  }
+
+  // Subtle Web 3.0 pointer spotlight and scroll-reveal animations.
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(pointer: fine)").matches;
+  if (!prefersReducedMotion && finePointer) {
+    document.querySelectorAll(".web3-glow-surface").forEach((surface) => {
+      let frameId = 0;
+      surface.addEventListener("pointermove", (event) => {
+        if (frameId) return;
+        const { clientX, clientY } = event;
+        frameId = window.requestAnimationFrame(() => {
+          frameId = 0;
+          const rect = surface.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          surface.style.setProperty("--mx", `${(((clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+          surface.style.setProperty("--my", `${(((clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+        });
+      }, { passive: true });
+    });
+  }
+
+  const revealTargets = [...document.querySelectorAll("[data-reveal]")];
+  if (revealTargets.length) {
+    if (prefersReducedMotion || typeof window.IntersectionObserver !== "function") {
+      revealTargets.forEach((node) => node.classList.add("is-visible"));
+    } else {
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      }, { rootMargin: "0px 0px -36px 0px", threshold: 0.08 });
+      revealTargets.forEach((node) => revealObserver.observe(node));
+    }
   }
 })();
