@@ -82,11 +82,17 @@ class GitHubPagesTests(unittest.TestCase):
                 self.assertIsNone(document.select_one('input[name="version-need"]'))
                 hero = document.select_one(".simple-actions a.button")
                 self.assertIsNotNone(hero)
-                self.assertTrue(hero.has_attr("data-colab-start"))
+                desktop_card = document.select_one("#version-desktop")
+                self.assertIsNotNone(desktop_card)
+                self.assertIn("is-primary", desktop_card.get("class", []))
+                cards = [
+                    card.get("id") for card in document.select(".version-grid > .version-card")
+                ]
+                self.assertEqual(cards, ["version-desktop", "version-colab", "version-studio"])
             destinations = {
-                ".simple-actions": COLAB_URL,
-                "#version-colab": COLAB_URL,
+                ".simple-actions": urljoin(page_url, "anleitung.html#desktop"),
                 "#version-desktop": urljoin(page_url, "anleitung.html#desktop"),
+                "#version-colab": COLAB_URL,
                 "#version-studio": STUDIO_URL,
             }
             for selector, expected in destinations.items():
