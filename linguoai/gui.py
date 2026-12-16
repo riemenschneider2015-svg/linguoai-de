@@ -32,12 +32,14 @@ from .config import (
 from .domain import BatchResult, ProgressUpdate, Stage
 from .errors import CancelledError, ConfigurationError, DependencyError, LinguoAIError
 from .i18n import (
+    DEFAULT_LANGUAGE,
     UI_LANGUAGE_NAMES,
     current_language,
     display_name,
     ensure_language,
     language_code,
     language_ready,
+    resolve_desktop_ui_language,
     set_language,
     switch_text,
 )
@@ -123,6 +125,7 @@ def default_asr_engine_display(stored: dict[str, object], parakeet_ready: bool) 
     if remembered == parakeet and parakeet_ready:
         return parakeet
     return parakeet if parakeet_ready else whisper
+
 
 DEVICE_DISPLAY = {
     "Automatisch (empfohlen)": "auto",
@@ -231,7 +234,10 @@ class LinguoAIApp:
         self.output_path = tk.StringVar()
         stored_settings = load_settings()
         self._update_settings = stored_settings
-        set_language(str(stored_settings.get("ui_language") or "de"))
+        initial_ui = resolve_desktop_ui_language(str(stored_settings.get("ui_language") or ""))
+        if initial_ui != DEFAULT_LANGUAGE and not language_ready(initial_ui):
+            ensure_language(initial_ui)
+        set_language(initial_ui if language_ready(initial_ui) else DEFAULT_LANGUAGE)
         self.ui_language = tk.StringVar(value=display_name(current_language()))
         self.target_language = tk.StringVar(value=stored_target_language_display(stored_settings))
         self.source_language = tk.StringVar(value=stored_source_language_display(stored_settings))
@@ -246,9 +252,7 @@ class LinguoAIApp:
             value=default_asr_engine_display(stored_settings, parakeet_ready)
         )
         # Der Standard-Modellordner ist vorbelegt, damit ein Download ihn direkt nutzt.
-        self.parakeet_model_directory = tk.StringVar(
-            value=stored_parakeet or str(default_parakeet)
-        )
+        self.parakeet_model_directory = tk.StringVar(value=stored_parakeet or str(default_parakeet))
         self.parakeet_download_status = tk.StringVar(value="")
         self._parakeet_downloading = False
         self.parakeet_profile = tk.StringVar(
@@ -2078,9 +2082,7 @@ class LinguoAIApp:
             use_existing_subtitles=self.use_existing_subtitles.get(),
             gemini_model=self.gemini_model.get(),
             gemini_fallback_models=tuple(
-                part.strip()
-                for part in self.gemini_fallbacks.get().split(",")
-                if part.strip()
+                part.strip() for part in self.gemini_fallbacks.get().split(",") if part.strip()
             ),
             gemini_api_key=self.gemini_key.get().strip(),
             gemini_request_pause_seconds=self.gemini_pause.get(),
@@ -2463,6 +2465,7 @@ class LinguoAIApp:
         elif asr_engine_code == "parakeet":
             asr_modules = ("sherpa_onnx", "numpy")
             from .model_downloader import is_parakeet_model_ready
+
             parakeet_dir_str = self.parakeet_model_directory.get().strip()
             if not parakeet_dir_str:
                 problems.append("Parakeet-Modell herunterladen oder Ordner wählen")
@@ -2533,7 +2536,8 @@ class LinguoAIApp:
             self.environment_status.set("\n".join(status_parts))
             self.environment_label.configure(bootstyle="danger")
         elif (
-            needs_asr and COMPUTE_TYPE_DISPLAY.get(self.compute_type.get()) == "float16"
+            needs_asr
+            and COMPUTE_TYPE_DISPLAY.get(self.compute_type.get()) == "float16"
             and DEVICE_DISPLAY.get(self.device.get()) != "cuda"
         ):
             self.environment_status.set("float16 benötigt die explizite Auswahl NVIDIA-GPU (CUDA).")
@@ -2724,9 +2728,7 @@ class LinguoAIApp:
             if translated != current:
                 variable.set(translated)
         self.theme_button.configure(
-            text=switch_text(
-                "Helles Design" if self._dark_theme else "Dunkles Design", language
-            )
+            text=switch_text("Helles Design" if self._dark_theme else "Dunkles Design", language)
         )
         self.run_badge.configure(text=switch_text(self._badge_source, language))
 
@@ -2746,8 +2748,7 @@ class LinguoAIApp:
             stored_tabs = getattr(widget, "_linguoai_tabs", None)
             if stored_tabs is None:
                 stored_tabs = {
-                    index: widget.tab(index, "text")
-                    for index in range(len(widget.tabs()))
+                    index: widget.tab(index, "text") for index in range(len(widget.tabs()))
                 }
                 widget._linguoai_tabs = stored_tabs
             for index, text in stored_tabs.items():
@@ -2838,9 +2839,7 @@ class LinguoAIApp:
     @staticmethod
     def _default_service_display(stored: dict[str, object] | None = None) -> str:
         """Gemini ist der Standard; eine gemerkte Auswahl hat Vorrang."""
-        remembered = _display_for_code(
-            SERVICE_DISPLAY, (stored or {}).get("translation_service")
-        )
+        remembered = _display_for_code(SERVICE_DISPLAY, (stored or {}).get("translation_service"))
         if remembered is not None:
             return remembered
         return _display_for_code(SERVICE_DISPLAY, "gemini") or next(iter(SERVICE_DISPLAY))

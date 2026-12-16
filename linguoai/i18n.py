@@ -22,6 +22,7 @@ from types import MappingProxyType
 from typing import Any
 
 from .config import LANGUAGES
+from .desktop_locales import DESKTOP_LOCALES, build_desktop_tables
 
 SUPPORTED_UI_LOCALES = ("de", "en", "ru", "uk", "tr", "es", "it")
 DEFAULT_UI_LOCALE = "en"
@@ -899,8 +900,7 @@ _UKRAINIAN: dict[str, str] = {
     "Der Job wurde abgebrochen. Die Quelldatei blieb unverändert.": (
         "Завдання скасовано. Вихідний файл не змінено."
     ),
-    "Der Job konnte nicht abgeschlossen werden. Technische Details stehen im "
-    "Protokoll.": (
+    "Der Job konnte nicht abgeschlossen werden. Technische Details stehen im Protokoll.": (
         "Завдання не вдалося завершити. Технічні подробиці є в журналі."
     ),
     "Sprache": "Мова",
@@ -977,9 +977,7 @@ _UKRAINIAN: dict[str, str] = {
         "За бажанням виправляти транскрипт через Gemini"
     ),
     "Lernzusammenfassung erstellen": "Створити навчальний конспект",
-    "Fakten-Lernzusammenfassung als PDF erstellen": (
-        "Створити конспект фактів у PDF"
-    ),
+    "Fakten-Lernzusammenfassung als PDF erstellen": ("Створити конспект фактів у PDF"),
     "Mit Grafiken & Animation": "Із графікою та анімацією",
     "Nur Text-Zusammenfassung": "Лише текстовий конспект",
     "Lernhilfe (PDF)": "Конспект (PDF)",
@@ -992,7 +990,6 @@ _UKRAINIAN: dict[str, str] = {
     ),
     "Original-Untertitel (SRT, optional)": "Оригінальні субтитри (SRT, необов’язково)",
     "Original-Untertitel auswählen": "Вибрати оригінальні субтитри",
-
     "Leer lassen für Zielsprache automatisch. Optional z. B. de, en, fr oder es.": (
         "Залиште порожнім для автоматичного вибору цільової мови. Наприклад: de, en, fr або es."
     ),
@@ -1061,24 +1058,36 @@ _UKRAINIAN: dict[str, str] = {
     "Modell vollständig geladen ✓": "Модель повністю завантажена ✓",
     "Pipeline und Modelle werden vorbereitet …": "Підготовка обробки та моделей …",
     "Protokoll in die Zwischenablage kopiert": "Журнал скопійовано в буфер обміну",
-    "Verarbeitung läuft. Details stehen im Protokoll.": (
-        "Обробка триває. Подробиці в журналі."
-    ),
+    "Verarbeitung läuft. Details stehen im Protokoll.": ("Обробка триває. Подробиці в журналі."),
     "System wird geprüft …": "Система перевіряється …",
     "Sprachpaket wird vorbereitet …": "Готується мовний пакет …",
-    "Nach dem Lauf erscheinen hier die Ergebnisse.": (
-        "Після запуску тут з’являться результати."
-    ),
+    "Nach dem Lauf erscheinen hier die Ergebnisse.": ("Після запуску тут з’являться результати."),
 }
 
-_tables: dict[str, dict[str, str]] = {}
-_reverse: dict[str, str] = {en: source for source, (_, en) in _UPDATE_LABELS.items()}
-_current_language = DEFAULT_LANGUAGE
+
+def _extra_ukrainian_entry() -> dict[str, str]:
+    key = (
+        "Parakeet: Quellsprache auswählen, sherpa-onnx-Export lokal laden. "
+        "CPU, standardmäßig 4 Threads. Whisper-Modell/Hardware gelten nur für Whisper."
+    )
+    return {
+        key: "Parakeet: виберіть мову джерела та завантажте sherpa-onnx локально. "
+        "CPU, типово 4 потоки. Налаштування Whisper стосуються лише Whisper."
+    }
 
 
 def normalize(text: str) -> str:
     """Vergleichsform eines GUI-Textes: alle Whitespace-Folgen zu einem Leerzeichen."""
     return " ".join(str(text).split())
+
+
+_DESKTOP_SOURCE_KEYS: frozenset[str] = frozenset(
+    normalize(k) for k in ({**_UKRAINIAN, **_extra_ukrainian_entry()})
+)
+
+_tables: dict[str, dict[str, str]] = {}
+_reverse: dict[str, str] = {en: source for source, (_, en) in _UPDATE_LABELS.items()}
+_current_language = DEFAULT_LANGUAGE
 
 
 def _register_table(code: str, mapping: Mapping[str, str]) -> None:
@@ -1093,10 +1102,53 @@ def _register_table(code: str, mapping: Mapping[str, str]) -> None:
             del table[source]
     _tables[code] = table
     for german, translated in table.items():
-        _reverse.setdefault(normalize(translated), german)
+        norm_translated = normalize(translated)
+        # Deutsche Quellbegriffe nie durch gleichlautende Fremdwörter überschreiben.
+        if norm_translated not in _DESKTOP_SOURCE_KEYS:
+            _reverse.setdefault(norm_translated, german)
 
 
-_register_table("uk", _UKRAINIAN)
+_register_table("uk", {**_UKRAINIAN, **_extra_ukrainian_entry()})
+for _desktop_code, _desktop_map in build_desktop_tables().items():
+    _register_table(_desktop_code, _desktop_map)
+
+
+def resolve_desktop_ui_language(
+    explicit: str | None = None,
+    *,
+    environ: Mapping[str, str] | None = None,
+    os_locale: str | None = None,
+) -> str:
+    """Ermittelt die UI-Sprache für die Desktop-App inkl. aller 38+ Desktop-Sprachen."""
+    environment = os.environ if environ is None else environ
+    candidates = (
+        explicit,
+        environment.get(UI_LANGUAGE_ENV),
+        os_locale if os_locale is not None else _system_locale_name(),
+    )
+    for raw in candidates:
+        if not raw or not isinstance(raw, str):
+            continue
+        cleaned = raw.strip()
+        if not cleaned or cleaned.casefold() in {"auto", "c", "posix"}:
+            continue
+        # Exakte oder gebietsbereinigte Prüfung gegen alle Desktop-Sprachcodes.
+        hyphenated = cleaned.split(".", 1)[0].split("@", 1)[0].replace("_", "-")
+        for cand in (hyphenated, hyphenated.split("-", 1)[0].lower()):
+            if cand in UI_LANGUAGE_NAMES:
+                return cand
+        alias = _LOCALE_NAME_ALIASES.get(cleaned.lower())
+        if alias and alias in UI_LANGUAGE_NAMES:
+            return alias
+        matched = _match_supported_locale(cleaned)
+        if matched:
+            return matched
+    return DEFAULT_UI_LOCALE
+
+
+def desktop_supported_builtin_locales() -> tuple[str, ...]:
+    """Alle ohne Internet sofort verfügbaren Desktop-Oberflächensprachen."""
+    return ("de", "uk", *DESKTOP_LOCALES)
 
 
 def language_code(display: str | None) -> str:
@@ -1134,9 +1186,7 @@ def _gtx_request(text: str, target: str, timeout: float = 25.0) -> str:
     query = urllib.parse.urlencode(
         {"client": "gtx", "sl": "de", "tl": target, "dt": "t", "q": text}
     )
-    request = urllib.request.Request(
-        f"{_GTX_ENDPOINT}?{query}", headers={"User-Agent": "LinguoAI"}
-    )
+    request = urllib.request.Request(f"{_GTX_ENDPOINT}?{query}", headers={"User-Agent": "LinguoAI"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         payload = json.loads(response.read().decode("utf-8"))
     return "".join(part[0] for part in payload[0] if part and part[0])
@@ -1230,6 +1280,8 @@ def switch_text(text: str, language: str) -> str:
     if not key:
         return text
     if language == DEFAULT_LANGUAGE:
+        if key in _DESKTOP_SOURCE_KEYS:
+            return key
         return _reverse.get(key, text)
     if language == "en" and key in _UPDATE_LABELS:
         return _UPDATE_LABELS[key][1]

@@ -56,6 +56,35 @@ class I18nTests(unittest.TestCase):
         self.assertEqual(i18n.display_name("fr"), "Französisch")
         self.assertEqual(i18n.UI_LANGUAGE_NAMES["uk"], "Українська")
 
+    def test_builtin_offline_desktop_locales_are_complete_and_reversible(self) -> None:
+        from linguoai import desktop_locales
+
+        expected = ("de", "uk", "en", "ru", "tr", "es", "it", "fr", "pt", "pl", "nl")
+        self.assertEqual(i18n.desktop_supported_builtin_locales(), expected)
+        for code in desktop_locales.DESKTOP_LOCALES:
+            with self.subTest(locale=code):
+                self.assertTrue(i18n.language_ready(code))
+                table = i18n._tables[code]
+                # Alle Schluessel der Desktop-Oberflaeche muessen eindeutig bleiben.
+                self.assertEqual(len(table), len(set(table.values())))
+                for german_key in i18n._UKRAINIAN:
+                    translated = i18n.switch_text(german_key, code)
+                    self.assertTrue(translated.strip())
+                    self.assertEqual(i18n.switch_text(translated, "de"), german_key)
+
+    def test_resolve_desktop_ui_language_detects_supported_languages(self) -> None:
+        self.assertEqual(i18n.resolve_desktop_ui_language("fr-FR"), "fr")
+        self.assertEqual(
+            i18n.resolve_desktop_ui_language(None, environ={}, os_locale="pl_PL"), "pl"
+        )
+        self.assertEqual(
+            i18n.resolve_desktop_ui_language(
+                None, environ={"LINGUOAI_UI_LANGUAGE": "nl-NL"}, os_locale="de_DE"
+            ),
+            "nl",
+        )
+        self.assertEqual(i18n.resolve_desktop_ui_language("auto", environ={}, os_locale="C"), "en")
+
     def test_other_languages_use_translator_and_cache(self) -> None:
         code = "xx-test"
         self.addCleanup(i18n._tables.pop, code, None)

@@ -57,12 +57,13 @@ namespace LinguoAISetupApp
             if (cli.ShowHelp)
             {
                 Console.WriteLine(
-                    "LinguoAI Profi-Setup " + AppVersion + "\n" +
+                    "LinguoAI Setup " + AppVersion + "\n" +
                     "  --version       Setup-Version anzeigen\n" +
                     "  --check-only    Systempruefung als JSON ausgeben\n" +
                     "  --silent        Automatische Installation ohne Fenster\n" +
                     "  --dir <Pfad>    Zielordner (Standard: %LOCALAPPDATA%\\LinguoAI)\n" +
                     "  --extras <List> Kommagetrennte Extras (gemini,whisper,parakeet,local)\n" +
+                    "  --lang <Code>   Sprache (de,en,ru,uk,tr,es,it,fr,pt,pl,nl)\n" +
                     "  --cuda          NVIDIA-CUDA-PyTorch installieren\n" +
                     "  --no-shortcuts  Keine Desktop-/Startmenue-Verknuepfungen anlegen\n" +
                     "  --no-register   Keinen Deinstallations-Eintrag in Registry anlegen"
@@ -78,13 +79,17 @@ namespace LinguoAISetupApp
             {
                 string py = SetupEngine.FindPythonExecutable();
                 string ff = SetupEngine.FindFfmpegDirectory();
+                string lang = string.IsNullOrWhiteSpace(cli.Lang)
+                    ? SetupCatalog.DetectSystemLanguage()
+                    : SetupCatalog.NormalizeLanguage(cli.Lang);
                 string json = string.Format(
                     CultureInfo.InvariantCulture,
-                    "{{\"version\":\"{0}\",\"default_dir\":\"{1}\",\"python\":\"{2}\",\"ffmpeg_dir\":\"{3}\"}}",
+                    "{{\"version\":\"{0}\",\"default_dir\":\"{1}\",\"python\":\"{2}\",\"ffmpeg_dir\":\"{3}\",\"lang\":\"{4}\"}}",
                     SetupEngine.JsonEscape(AppVersion),
                     SetupEngine.JsonEscape(SetupEngine.DefaultInstallDir()),
                     SetupEngine.JsonEscape(py ?? ""),
-                    SetupEngine.JsonEscape(ff ?? "")
+                    SetupEngine.JsonEscape(ff ?? ""),
+                    SetupEngine.JsonEscape(lang)
                 );
                 Console.WriteLine(json);
                 return 0;
@@ -145,6 +150,7 @@ namespace LinguoAISetupApp
         public bool NoRegister;
         public string InstallDir;
         public string Extras = "gemini";
+        public string Lang = "";
 
         public static CliOptions Parse(string[] args)
         {
@@ -163,6 +169,7 @@ namespace LinguoAISetupApp
                 else if (low == "--no-register") opt.NoRegister = true;
                 else if (low == "--dir" && i + 1 < args.Length) opt.InstallDir = args[++i];
                 else if (low == "--extras" && i + 1 < args.Length) opt.Extras = args[++i];
+                else if (low == "--lang" && i + 1 < args.Length) opt.Lang = args[++i];
             }
             return opt;
         }
@@ -188,6 +195,9 @@ namespace LinguoAISetupApp
             cfg.CreateDesktopShortcut = !NoShortcuts;
             cfg.CreateStartMenuShortcut = !NoShortcuts;
             cfg.RegisterUninstaller = !NoRegister;
+            cfg.UiLanguage = string.IsNullOrWhiteSpace(Lang)
+                ? SetupCatalog.DetectSystemLanguage()
+                : SetupCatalog.NormalizeLanguage(Lang);
             cfg.LaunchAfterInstall = false;
             return cfg;
         }
@@ -205,6 +215,7 @@ namespace LinguoAISetupApp
         public bool CreateStartMenuShortcut = true;
         public bool RegisterUninstaller = true;
         public bool LaunchAfterInstall = true;
+        public string UiLanguage = "en";
         public string GeminiApiKey = "";
         public string DeepLApiKey = "";
     }
@@ -528,6 +539,7 @@ namespace LinguoAISetupApp
             MergeEnvFile(Path.Combine(installDir, ".env"), cfg.GeminiApiKey, cfg.DeepLApiKey);
             if (cfg.RegisterUninstaller)
             {
+                SaveDesktopUiLanguage(cfg.UiLanguage);
                 WriteUninstallScript(installDir);
                 RegisterUninstallEntry(installDir);
             }
@@ -838,6 +850,50 @@ namespace LinguoAISetupApp
             lines.Add(key + "=" + value);
         }
 
+        private static void SaveDesktopUiLanguage(string langCode)
+        {
+            string normalized = SetupCatalog.NormalizeLanguage(langCode);
+            string userHome = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            if (string.IsNullOrWhiteSpace(userHome)) return;
+            try
+            {
+                string dir = Path.Combine(userHome, ".linguoai");
+                Directory.CreateDirectory(dir);
+                string settingsPath = Path.Combine(dir, "settings.json");
+                string existing = File.Exists(settingsPath) ? File.ReadAllText(settingsPath, Encoding.UTF8).Trim() : "";
+                string updated;
+                if (!string.IsNullOrEmpty(existing) && existing.StartsWith("{") && existing.EndsWith("}"))
+                {
+                    if (Regex.IsMatch(existing, "\"ui_language\"\\s*:"))
+                    {
+                        updated = Regex.Replace(
+                            existing,
+                            "\"ui_language\"\\s*:\\s*\"[^\"]*\"",
+                            "\"ui_language\": \"" + normalized + "\""
+                        );
+                    }
+                    else if (existing == "{}")
+                    {
+                        updated = "{\n  \"ui_language\": \"" + normalized + "\"\n}\n";
+                    }
+                    else
+                    {
+                        string inner = existing.Substring(0, existing.Length - 1).TrimEnd();
+                        updated = inner + ",\n  \"ui_language\": \"" + normalized + "\"\n}\n";
+                    }
+                }
+                else
+                {
+                    updated = "{\n  \"ui_language\": \"" + normalized + "\"\n}\n";
+                }
+                File.WriteAllText(settingsPath, updated, new UTF8Encoding(false));
+            }
+            catch
+            {
+                // Optionale Voreinstellung der UI-Sprache
+            }
+        }
+
         private static void WriteUninstallScript(string installDir)
         {
             string scriptPath = Path.Combine(installDir, "Uninstall-LinguoAI.ps1");
@@ -964,12 +1020,572 @@ namespace LinguoAISetupApp
         }
     }
 
+    internal static class SetupCatalog
+    {
+        public static readonly string[] Codes = new[]
+        {
+            "de", "en", "ru", "uk", "tr", "es", "it", "fr", "pt", "pl", "nl"
+        };
+
+        public static readonly Dictionary<string, string> NativeNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "de", "Deutsch" },
+            { "en", "English" },
+            { "ru", "Русский" },
+            { "uk", "Українська" },
+            { "tr", "Türkçe" },
+            { "es", "Español" },
+            { "it", "Italiano" },
+            { "fr", "Français" },
+            { "pt", "Português" },
+            { "pl", "Polski" },
+            { "nl", "Nederlands" }
+        };
+
+        private static readonly Dictionary<string, Dictionary<string, string>> Strings = BuildStrings();
+
+        public static string NormalizeLanguage(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return "en";
+            string code = raw.Trim().ToLowerInvariant().Replace('_', '-');
+            int dash = code.IndexOf('-');
+            if (dash > 0) code = code.Substring(0, dash);
+            return NativeNames.ContainsKey(code) ? code : "en";
+        }
+
+        public static string DetectSystemLanguage()
+        {
+            try
+            {
+                return NormalizeLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+            }
+            catch
+            {
+                return "en";
+            }
+        }
+
+        public static string Get(string lang, string key)
+        {
+            string normalized = NormalizeLanguage(lang);
+            Dictionary<string, string> map;
+            string val;
+            if (Strings.TryGetValue(normalized, out map) && map.TryGetValue(key, out val))
+            {
+                return val;
+            }
+            if (Strings["en"].TryGetValue(key, out val))
+            {
+                return val;
+            }
+            return key;
+        }
+
+        private static Dictionary<string, Dictionary<string, string>> BuildStrings()
+        {
+            var dict = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            dict["de"] = Make(
+                "LinguoAI " + Program.AppVersion + " · Setup",
+                "Vollautomatischer Windows-Installer (Python, FFmpeg, KI & Verknüpfungen)",
+                "Sprache:",
+                "Automatische Setup-Prüfung (fehlt etwas, lädt Setup es selbst)",
+                "Python: Prüfe …",
+                "FFmpeg: Prüfe …",
+                "Python: Bereit",
+                "Python: Wird automatisch installiert",
+                "FFmpeg: Bereit",
+                "FFmpeg: Wird automatisch installiert",
+                "Installationsordner",
+                "Wählen …",
+                "Komponenten & KI-Funktionen",
+                "Basis-Desktop + Video-Dubbing + Lernzusammenfassung (PDF & Grafik)",
+                "Whisper (Offline-Spracherkennung für Videos ohne Untertitel)",
+                "Parakeet (Schnelle Offline-CPU-Spracherkennung)",
+                "Parakeet v3 Sprachmodell (~670 MB) gleich vorladen",
+                "NLLB (Lokale Offline-Übersetzung ohne Internet)",
+                "NVIDIA-GPU (PyTorch CUDA 12.4 für Whisper / NLLB)",
+                "Verknüpfungen & optionale API-Schlüssel (.env)",
+                "Desktop-Verknüpfung",
+                "Startmenü-Eintrag",
+                "LinguoAI direkt starten",
+                "Gemini Key:",
+                "DeepL Key:",
+                "Optional: Leer lassen für lokale/kostenlose Dienste oder vorhandene .env.",
+                "Setup-Assistent bereit – ein Klick startet die automatische Einrichtung.",
+                "Details anzeigen",
+                "Details ausblenden",
+                "Ordner öffnen",
+                "Abbrechen",
+                "Jetzt installieren",
+                "Installiert …",
+                "Installation abgebrochen.",
+                "Fehler bei der Einrichtung.",
+                "LinguoAI " + Program.AppVersion + " wurde vollständig installiert!\n\nOrdner: {0}",
+                "Bitte einen gültigen Zielordner angeben."
+            );
+            dict["en"] = Make(
+                "LinguoAI " + Program.AppVersion + " · Setup",
+                "Fully automatic Windows Installer (Python, FFmpeg, AI & shortcuts)",
+                "Language:",
+                "Automatic system check (missing prerequisites install automatically)",
+                "Python: Checking…",
+                "FFmpeg: Checking…",
+                "Python: Ready",
+                "Python: Will install automatically",
+                "FFmpeg: Ready",
+                "FFmpeg: Will install automatically",
+                "Installation folder",
+                "Browse…",
+                "Components & AI Modules",
+                "Core Desktop + Video Dubbing + Study Summary (PDF & Graphics)",
+                "Whisper (Offline speech recognition for videos without subtitles)",
+                "Parakeet (Fast offline CPU speech recognition)",
+                "Pre-download Parakeet v3 model (~670 MB)",
+                "NLLB (Local offline translation without internet)",
+                "NVIDIA GPU acceleration (PyTorch CUDA 12.4 for Whisper / NLLB)",
+                "Shortcuts & optional API keys (.env)",
+                "Desktop shortcut",
+                "Start Menu entry",
+                "Launch LinguoAI afterwards",
+                "Gemini Key:",
+                "DeepL Key:",
+                "Optional: leave blank for local/free services or existing .env.",
+                "Setup wizard ready — one click installs everything automatically.",
+                "Show details",
+                "Hide details",
+                "Open folder",
+                "Cancel",
+                "Install now",
+                "Installing…",
+                "Installation canceled.",
+                "Setup failed.",
+                "LinguoAI " + Program.AppVersion + " was installed successfully!\n\nFolder: {0}",
+                "Please choose a valid installation folder."
+            );
+            dict["ru"] = Make(
+                "LinguoAI " + Program.AppVersion + " · Установка",
+                "Полностью автоматический установщик Windows (Python, FFmpeg, ИИ и ярлыки)",
+                "Язык:",
+                "Автопроверка системы (отсутствующие компоненты загрузятся сами)",
+                "Python: проверка…",
+                "FFmpeg: проверка…",
+                "Python: готов",
+                "Python: установится автоматически",
+                "FFmpeg: готов",
+                "FFmpeg: установится автоматически",
+                "Папка установки",
+                "Обзор…",
+                "Компоненты и модули ИИ",
+                "База Desktop + озвучка видео + PDF-конспект (текст и схемы)",
+                "Whisper (офлайн-распознавание речи без субтитров)",
+                "Parakeet (быстрое офлайн-распознавание на CPU)",
+                "Предзагрузить модель Parakeet v3 (~670 МБ)",
+                "NLLB (локальный офлайн-перевод без интернета)",
+                "Ускорение NVIDIA GPU (PyTorch CUDA 12.4 для Whisper / NLLB)",
+                "Ярлыки и необязательные ключи API (.env)",
+                "Ярлык на рабочем столе",
+                "Значок в меню «Пуск»",
+                "Запустить LinguoAI сразу",
+                "Gemini Key:",
+                "DeepL Key:",
+                "Необязательно: оставьте пустым для бесплатных/локальных сервисов.",
+                "Мастер готов — установка пройдёт полностью автоматически в один клик.",
+                "Показать детали",
+                "Скрыть детали",
+                "Открыть папку",
+                "Отмена",
+                "Установить",
+                "Установка…",
+                "Установка отменена.",
+                "Ошибка установки.",
+                "LinguoAI " + Program.AppVersion + " успешно установлен!\n\nПапка: {0}",
+                "Укажите корректную папку установки."
+            );
+            dict["uk"] = Make(
+                "LinguoAI " + Program.AppVersion + " · Інсталятор",
+                "Повністю автоматичний інсталятор Windows (Python, FFmpeg, ШІ та ярлики)",
+                "Мова:",
+                "Автоперевірка системи (відсутні компоненти встановляться самі)",
+                "Python: перевірка…",
+                "FFmpeg: перевірка…",
+                "Python: готовий",
+                "Python: встановиться автоматично",
+                "FFmpeg: готовий",
+                "FFmpeg: встановиться автоматично",
+                "Тека встановлення",
+                "Вибрати…",
+                "Компоненти та модулі ШІ",
+                "Базовий Desktop + озвучення відео + PDF-конспект (текст і схеми)",
+                "Whisper (офлайн-розпізнавання мовлення без субтитрів)",
+                "Parakeet (швидке офлайн-розпізнавання на CPU)",
+                "Попередньо завантажити модель Parakeet v3 (~670 МБ)",
+                "NLLB (локальний офлайн-переклад без інтернету)",
+                "Прискорення NVIDIA GPU (PyTorch CUDA 12.4 для Whisper / NLLB)",
+                "Ярлики та необов’язкові ключі API (.env)",
+                "Ярлик на робочому столі",
+                "Запис у меню «Пуск»",
+                "Запустити LinguoAI одразу",
+                "Gemini Key:",
+                "DeepL Key:",
+                "Необов’язково: залиште порожнім для локальних/безкоштовних сервісів.",
+                "Майстер готовий — один клік автоматично встановить усе потрібне.",
+                "Показати деталі",
+                "Сховати деталі",
+                "Відкрити теку",
+                "Скасувати",
+                "Встановити",
+                "Встановлення…",
+                "Встановлення скасовано.",
+                "Помилка встановлення.",
+                "LinguoAI " + Program.AppVersion + " успішно встановлено!\n\nТека: {0}",
+                "Вкажіть дійсну теку встановлення."
+            );
+            dict["tr"] = Make(
+                "LinguoAI " + Program.AppVersion + " · Kurulum",
+                "Tam otomatik Windows Kurulum Sihirbazı (Python, FFmpeg, Yapay Zekâ)",
+                "Dil:",
+                "Otomatik sistem denetimi (eksik bileşenler kendiliğinden yüklenir)",
+                "Python: Denetleniyor…",
+                "FFmpeg: Denetleniyor…",
+                "Python: Hazır",
+                "Python: Otomatik yüklenecek",
+                "FFmpeg: Hazır",
+                "FFmpeg: Otomatik yüklenecek",
+                "Kurulum klasörü",
+                "Gözat…",
+                "Bileşenler ve Yapay Zekâ Modülleri",
+                "Temel Masaüstü + Video Seslendirme + PDF Çalışma Özeti (Grafikli)",
+                "Whisper (Altyazısız videolar için çevrimdışı konuşma tanıma)",
+                "Parakeet (Hızlı çevrimdışı CPU konuşma tanıma)",
+                "Parakeet v3 dil modelini (~670 MB) şimdiden indir",
+                "NLLB (İnternetsiz yerel çevrimdışı çeviri)",
+                "NVIDIA GPU hızlandırma (Whisper / NLLB için PyTorch CUDA 12.4)",
+                "Kısayollar ve isteğe bağlı API anahtarları (.env)",
+                "Masaüstü kısayolu",
+                "Başlat Menüsü girişi",
+                "Kurulumdan sonra başlat",
+                "Gemini Key:",
+                "DeepL Key:",
+                "İsteğe bağlı: yerel veya ücretsiz servisler için boş bırakın.",
+                "Kurulum sihirbazı hazır — tek tık her şeyi otomatik kurar.",
+                "Ayrıntıları göster",
+                "Ayrıntıları gizle",
+                "Klasörü aç",
+                "İptal",
+                "Şimdi Kur",
+                "Kuruluyor…",
+                "Kurulum iptal edildi.",
+                "Kurulum sırasında hata oluştu.",
+                "LinguoAI " + Program.AppVersion + " başarıyla kuruldu!\n\nKlasör: {0}",
+                "Lütfen geçerli bir kurulum klasörü seçin."
+            );
+            dict["es"] = Make(
+                "LinguoAI " + Program.AppVersion + " · Instalador",
+                "Instalador automático para Windows (Python, FFmpeg, IA y accesos directos)",
+                "Idioma:",
+                "Comprobación automática del sistema (lo que falte se instala solo)",
+                "Python: Comprobando…",
+                "FFmpeg: Comprobando…",
+                "Python: Listo",
+                "Python: Se instalará automáticamente",
+                "FFmpeg: Listo",
+                "FFmpeg: Se instalará automáticamente",
+                "Carpeta de instalación",
+                "Examinar…",
+                "Componentes y módulos de IA",
+                "Escritorio base + doblaje + resumen de estudio (PDF y gráficos)",
+                "Whisper (Reconocimiento de voz sin conexión)",
+                "Parakeet (Reconocimiento rápido en CPU)",
+                "Precargar modelo Parakeet v3 (~670 MB)",
+                "NLLB (Traducción local sin conexión)",
+                "Aceleración NVIDIA GPU (PyTorch CUDA 12.4)",
+                "Accesos directos y claves API opcionales (.env)",
+                "Acceso directo escritorio",
+                "Menú Inicio",
+                "Abrir LinguoAI al finalizar",
+                "Gemini Key:",
+                "DeepL Key:",
+                "Opcional: déjalo vacío si usas servicios gratuitos o locales.",
+                "Asistente listo — un clic instala todo automáticamente.",
+                "Mostrar detalles",
+                "Ocultar detalles",
+                "Abrir carpeta",
+                "Cancelar",
+                "Instalar ahora",
+                "Instalando…",
+                "Instalación cancelada.",
+                "Error durante la instalación.",
+                "¡LinguoAI " + Program.AppVersion + " se instaló correctamente!\n\nCarpeta: {0}",
+                "Por favor elige una carpeta válida."
+            );
+            dict["it"] = Make(
+                "LinguoAI " + Program.AppVersion + " · Setup",
+                "Installer Windows automatico (Python, FFmpeg, IA e collegamenti)",
+                "Lingua:",
+                "Verifica automatica di sistema (i componenti mancanti vengono installati)",
+                "Python: Verifica…",
+                "FFmpeg: Verifica…",
+                "Python: Pronto",
+                "Python: Installato in automatico",
+                "FFmpeg: Pronto",
+                "FFmpeg: Installato in automatico",
+                "Cartella di installazione",
+                "Sfoglia…",
+                "Componenti e moduli IA",
+                "Desktop base + doppiaggio + riassunto studio (PDF e grafici)",
+                "Whisper (Riconoscimento vocale offline)",
+                "Parakeet (Riconoscimento veloce su CPU)",
+                "Precarica modello Parakeet v3 (~670 MB)",
+                "NLLB (Traduzione locale offline)",
+                "Accelerazione NVIDIA GPU (PyTorch CUDA 12.4)",
+                "Collegamenti e chiavi API opzionali (.env)",
+                "Collegamento desktop",
+                "Menu Start",
+                "Avvia LinguoAI subito",
+                "Gemini Key:",
+                "DeepL Key:",
+                "Opzionale: lascia vuoto per i servizi gratuiti o locali.",
+                "Setup pronto — un clic installa tutto automaticamente.",
+                "Mostra dettagli",
+                "Nascondi dettagli",
+                "Apri cartella",
+                "Annulla",
+                "Installa ora",
+                "Installazione…",
+                "Installazione annullata.",
+                "Errore durante l’installazione.",
+                "LinguoAI " + Program.AppVersion + " installato con successo!\n\nCartella: {0}",
+                "Seleziona una cartella valida."
+            );
+            dict["fr"] = Make(
+                "LinguoAI " + Program.AppVersion + " · Installation",
+                "Installateur Windows automatique (Python, FFmpeg, IA et raccourcis)",
+                "Langue :",
+                "Vérification système automatique (installation auto si nécessaire)",
+                "Python : Vérification…",
+                "FFmpeg : Vérification…",
+                "Python : Prêt",
+                "Python : Sera installé automatiquement",
+                "FFmpeg : Prêt",
+                "FFmpeg : Sera installé automatiquement",
+                "Dossier d’installation",
+                "Parcourir…",
+                "Composants et modules IA",
+                "Base Bureau + doublage vidéo + fiche d’étude (PDF & schémas)",
+                "Whisper (Reconnaissance vocale hors ligne)",
+                "Parakeet (Reconnaissance rapide sur CPU)",
+                "Précharger le modèle Parakeet v3 (~670 Mo)",
+                "NLLB (Traduction locale hors ligne)",
+                "Accélération NVIDIA GPU (PyTorch CUDA 12.4)",
+                "Raccourcis et clés API optionnelles (.env)",
+                "Raccourci Bureau",
+                "Menu Démarrer",
+                "Lancer LinguoAI ensuite",
+                "Gemini Key :",
+                "DeepL Key :",
+                "Optionnel : laisser vide pour les services locaux/gratuits.",
+                "Assistant prêt — un clic installe tout automatiquement.",
+                "Afficher détails",
+                "Masquer détails",
+                "Ouvrir dossier",
+                "Annuler",
+                "Installer maintenant",
+                "Installation…",
+                "Installation annulée.",
+                "Erreur lors de l’installation.",
+                "LinguoAI " + Program.AppVersion + " a été installé avec succès !\n\nDossier : {0}",
+                "Veuillez saisir un dossier valide."
+            );
+            dict["pt"] = Make(
+                "LinguoAI " + Program.AppVersion + " · Setup",
+                "Instalador automático Windows (Python, FFmpeg, IA e atalhos)",
+                "Idioma:",
+                "Verificação automática (componentes em falta serão instalados)",
+                "Python: A verificar…",
+                "FFmpeg: A verificar…",
+                "Python: Pronto",
+                "Python: Será instalado automaticamente",
+                "FFmpeg: Pronto",
+                "FFmpeg: Será instalado automaticamente",
+                "Pasta de instalação",
+                "Procurar…",
+                "Componentes e módulos de IA",
+                "Base Desktop + dobragem + resumo de estudo (PDF e gráficos)",
+                "Whisper (Reconhecimento de voz offline)",
+                "Parakeet (Reconhecimento rápido em CPU)",
+                "Pré-carregar modelo Parakeet v3 (~670 MB)",
+                "NLLB (Tradução local offline)",
+                "Aceleração NVIDIA GPU (PyTorch CUDA 12.4)",
+                "Atalhos e chaves API opcionais (.env)",
+                "Atalho no Ambiente",
+                "Menu Iniciar",
+                "Iniciar LinguoAI a seguir",
+                "Gemini Key:",
+                "DeepL Key:",
+                "Opcional: deixe vazio para serviços gratuitos ou locais.",
+                "Assistente pronto — um clique instala tudo automaticamente.",
+                "Mostrar detalhes",
+                "Ocultar detalhes",
+                "Abrir pasta",
+                "Cancelar",
+                "Instalar agora",
+                "A instalar…",
+                "Instalação cancelada.",
+                "Erro na instalação.",
+                "LinguoAI " + Program.AppVersion + " instalado com sucesso!\n\nPasta: {0}",
+                "Indique uma pasta válida."
+            );
+            dict["pl"] = Make(
+                "LinguoAI " + Program.AppVersion + " · Instalator",
+                "Automatyczny instalator Windows (Python, FFmpeg, AI i skróty)",
+                "Język:",
+                "Automatyczne sprawdzanie systemu (braki pobiorą się same)",
+                "Python: Sprawdzanie…",
+                "FFmpeg: Sprawdzanie…",
+                "Python: Gotowy",
+                "Python: Zostanie zainstalowany automatycznie",
+                "FFmpeg: Gotowy",
+                "FFmpeg: Zostanie zainstalowany automatycznie",
+                "Folder instalacji",
+                "Wybierz…",
+                "Komponenty i moduły AI",
+                "Baza Desktop + dubbing wideo + pomoc PDF (tekst i grafika)",
+                "Whisper (Rozpoznawanie mowy offline bez napisów)",
+                "Parakeet (Szybkie rozpoznawanie offline na CPU)",
+                "Wstępnie pobierz model Parakeet v3 (~670 MB)",
+                "NLLB (Lokalne tłumaczenie offline bez internetu)",
+                "Akceleracja NVIDIA GPU (PyTorch CUDA 12.4)",
+                "Skróty i opcjonalne klucze API (.env)",
+                "Skrót na pulpicie",
+                "Wpis w Menu Start",
+                "Uruchom po instalacji",
+                "Gemini Key:",
+                "DeepL Key:",
+                "Opcjonalnie: zostaw puste dla darmowych lub lokalnych usług.",
+                "Kreator gotowy — jedno kliknięcie instaluje wszystko automatycznie.",
+                "Pokaż szczegóły",
+                "Ukryj szczegóły",
+                "Otwórz folder",
+                "Anuluj",
+                "Zainstaluj teraz",
+                "Instalowanie…",
+                "Instalacja anulowana.",
+                "Błąd instalacji.",
+                "LinguoAI " + Program.AppVersion + " został pomyślnie zainstalowany!\n\nFolder: {0}",
+                "Wybierz prawidłowy folder instalacji."
+            );
+            dict["nl"] = Make(
+                "LinguoAI " + Program.AppVersion + " · Setup",
+                "Volautomatische Windows-installer (Python, FFmpeg, AI & snelkoppelingen)",
+                "Taal:",
+                "Automatische systeemcontrole (ontbrekende onderdelen worden geïnstalleerd)",
+                "Python: Controleren…",
+                "FFmpeg: Controleren…",
+                "Python: Gereed",
+                "Python: Wordt automatisch geïnstalleerd",
+                "FFmpeg: Gereed",
+                "FFmpeg: Wordt automatisch geïnstalleerd",
+                "Installatiemap",
+                "Bladeren…",
+                "Onderdelen & AI-modules",
+                "Basis Desktop + nasynchronisatie + studiehulp (PDF & grafiek)",
+                "Whisper (Offline spraakherkenning zonder ondertitels)",
+                "Parakeet (Snelle offline CPU-spraakherkenning)",
+                "Parakeet v3-taalmodel (~670 MB) vooraf downloaden",
+                "NLLB (Lokale offline-vertaling zonder internet)",
+                "NVIDIA GPU-versnelling (PyTorch CUDA 12.4)",
+                "Snelkoppelingen & optionele API-sleutels (.env)",
+                "Bureaubladsnelkoppeling",
+                "Startmenu-item",
+                "LinguoAI direct starten",
+                "Gemini Key:",
+                "DeepL Key:",
+                "Optioneel: leeg laten voor lokale of gratis diensten.",
+                "Setupwizard gereed — één klik installeert alles automatisch.",
+                "Details tonen",
+                "Details verbergen",
+                "Map openen",
+                "Annuleren",
+                "Nu installeren",
+                "Installeren…",
+                "Installatie geannuleerd.",
+                "Fout tijdens installatie.",
+                "LinguoAI " + Program.AppVersion + " is volledig geïnstalleerd!\n\nMap: {0}",
+                "Geef een geldige installatiemap op."
+            );
+            return dict;
+        }
+
+        private static Dictionary<string, string> Make(
+            string title, string subtitle, string langLbl, string sysGrp,
+            string pyChk, string ffChk, string pyOk, string pyAuto, string ffOk, string ffAuto,
+            string dirGrp, string browse, string modGrp, string mBase, string mWhisp,
+            string mPara, string mParaDl, string mNllb, string mCuda, string optGrp,
+            string dskLnk, string smLnk, string launchLnk, string gKey, string dKey,
+            string keyHint, string readyStatus, string showLog, string hideLog,
+            string openDir, string cancel, string installBtn, string installingBtn,
+            string canceledStatus, string errStatus, string successFmt, string invalidDir)
+        {
+            var d = new Dictionary<string, string>(StringComparer.Ordinal);
+            d["title"] = title;
+            d["subtitle"] = subtitle;
+            d["langLbl"] = langLbl;
+            d["sysGrp"] = sysGrp;
+            d["pyChk"] = pyChk;
+            d["ffChk"] = ffChk;
+            d["pyOk"] = pyOk;
+            d["pyAuto"] = pyAuto;
+            d["ffOk"] = ffOk;
+            d["ffAuto"] = ffAuto;
+            d["dirGrp"] = dirGrp;
+            d["browse"] = browse;
+            d["modGrp"] = modGrp;
+            d["mBase"] = mBase;
+            d["mWhisp"] = mWhisp;
+            d["mPara"] = mPara;
+            d["mParaDl"] = mParaDl;
+            d["mNllb"] = mNllb;
+            d["mCuda"] = mCuda;
+            d["optGrp"] = optGrp;
+            d["dskLnk"] = dskLnk;
+            d["smLnk"] = smLnk;
+            d["launchLnk"] = launchLnk;
+            d["gKey"] = gKey;
+            d["dKey"] = dKey;
+            d["keyHint"] = keyHint;
+            d["readyStatus"] = readyStatus;
+            d["showLog"] = showLog;
+            d["hideLog"] = hideLog;
+            d["openDir"] = openDir;
+            d["cancel"] = cancel;
+            d["installBtn"] = installBtn;
+            d["installingBtn"] = installingBtn;
+            d["canceledStatus"] = canceledStatus;
+            d["errStatus"] = errStatus;
+            d["successFmt"] = successFmt;
+            d["invalidDir"] = invalidDir;
+            return d;
+        }
+    }
+
     internal sealed class SetupForm : Form
     {
+        private string _uiLang;
+        private Label _hdrTitle;
+        private Label _hdrSubtitle;
+        private Label _langLabel;
+        private ComboBox _langCombo;
+        private GroupBox _sysGroup;
+        private GroupBox _dirGroup;
+        private GroupBox _profGroup;
+        private GroupBox _optGroup;
         private TextBox _dirBox;
         private Button _browseBtn;
         private Label _pythonStatus;
         private Label _ffmpegStatus;
+        private bool _hasPython;
+        private bool _hasFfmpeg;
+        private string _pythonFolder = "";
         private CheckBox _chkBase;
         private CheckBox _chkWhisper;
         private CheckBox _chkParakeet;
@@ -979,11 +1595,16 @@ namespace LinguoAISetupApp
         private CheckBox _chkDesktopLink;
         private CheckBox _chkStartMenuLink;
         private CheckBox _chkLaunchAfter;
+        private Label _gLbl;
+        private Label _dLbl;
+        private Label _hintLbl;
         private TextBox _geminiKeyBox;
         private TextBox _deeplKeyBox;
         private ProgressBar _progress;
         private Label _statusLabel;
         private TextBox _logBox;
+        private Button _toggleLogBtn;
+        private bool _logVisible;
         private Button _installBtn;
         private Button _cancelBtn;
         private Button _openDirBtn;
@@ -992,15 +1613,16 @@ namespace LinguoAISetupApp
 
         public SetupForm()
         {
-            Text = "LinguoAI " + Program.AppVersion + " · Profi-Setup";
+            _uiLang = SetupCatalog.DetectSystemLanguage();
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
-            ClientSize = new Size(700, 720);
+            ClientSize = new Size(700, 622);
             Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
             BackColor = Color.FromArgb(246, 247, 249);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             BuildUi();
+            ApplyTranslations();
             Shown += delegate { RunPreflightAsync(); };
             FormClosing += delegate(object s, FormClosingEventArgs e)
             {
@@ -1011,6 +1633,11 @@ namespace LinguoAISetupApp
             };
         }
 
+        private string T(string key)
+        {
+            return SetupCatalog.Get(_uiLang, key);
+        }
+
         private void BuildUi()
         {
             var header = new Panel();
@@ -1019,48 +1646,66 @@ namespace LinguoAISetupApp
             header.BackColor = Color.FromArgb(34, 86, 221);
             header.Padding = new Padding(22, 16, 22, 12);
 
-            var title = new Label();
-            title.Text = "LinguoAI " + Program.AppVersion + " · Profi-Setup";
-            title.ForeColor = Color.White;
-            title.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
-            title.AutoSize = true;
-            title.Location = new Point(20, 14);
+            _hdrTitle = new Label();
+            _hdrTitle.ForeColor = Color.White;
+            _hdrTitle.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
+            _hdrTitle.AutoSize = true;
+            _hdrTitle.Location = new Point(20, 14);
 
-            var subtitle = new Label();
-            subtitle.Text = "Vollautomatische Einrichtung: Python, FFmpeg, Video-Dubbing, Fakten-PDF & Verknüpfungen";
-            subtitle.ForeColor = Color.FromArgb(224, 234, 255);
-            subtitle.AutoSize = true;
-            subtitle.Location = new Point(22, 46);
-            header.Controls.Add(title);
-            header.Controls.Add(subtitle);
+            _hdrSubtitle = new Label();
+            _hdrSubtitle.ForeColor = Color.FromArgb(224, 234, 255);
+            _hdrSubtitle.AutoSize = true;
+            _hdrSubtitle.Location = new Point(22, 46);
+
+            _langLabel = new Label();
+            _langLabel.ForeColor = Color.FromArgb(224, 234, 255);
+            _langLabel.AutoSize = true;
+            _langLabel.Location = new Point(492, 18);
+
+            _langCombo = new ComboBox();
+            _langCombo.DropDownStyle = ComboBoxStyle.DropDownList;
+            _langCombo.Location = new Point(560, 14);
+            _langCombo.Size = new Size(122, 26);
+            foreach (string code in SetupCatalog.Codes)
+            {
+                _langCombo.Items.Add(code.ToUpperInvariant() + " · " + SetupCatalog.NativeNames[code]);
+            }
+            int initIdx = Array.IndexOf(SetupCatalog.Codes, _uiLang);
+            _langCombo.SelectedIndex = initIdx >= 0 ? initIdx : 1;
+            _langCombo.SelectedIndexChanged += delegate
+            {
+                int idx = _langCombo.SelectedIndex;
+                if (idx >= 0 && idx < SetupCatalog.Codes.Length)
+                {
+                    _uiLang = SetupCatalog.Codes[idx];
+                    ApplyTranslations();
+                }
+            };
+
+            header.Controls.AddRange(new Control[] { _hdrTitle, _hdrSubtitle, _langLabel, _langCombo });
             Controls.Add(header);
 
-            int y = 96;
+            int y = 94;
 
-            // System-Check Karte
-            var sysGroup = CreateGroup("Systemcheck (wird bei Bedarf automatisch nachinstalliert)", 18, y, 664, 62);
+            _sysGroup = CreateGroup("", 18, y, 664, 58);
             _pythonStatus = new Label();
-            _pythonStatus.Text = "Python: Prüfe …";
-            _pythonStatus.Location = new Point(14, 26);
+            _pythonStatus.Location = new Point(14, 24);
             _pythonStatus.Size = new Size(310, 22);
             _ffmpegStatus = new Label();
-            _ffmpegStatus.Text = "FFmpeg: Prüfe …";
-            _ffmpegStatus.Location = new Point(338, 26);
+            _ffmpegStatus.Location = new Point(338, 24);
             _ffmpegStatus.Size = new Size(310, 22);
-            sysGroup.Controls.Add(_pythonStatus);
-            sysGroup.Controls.Add(_ffmpegStatus);
-            Controls.Add(sysGroup);
-            y += 72;
+            _sysGroup.Controls.Add(_pythonStatus);
+            _sysGroup.Controls.Add(_ffmpegStatus);
+            Controls.Add(_sysGroup);
+            y += 66;
 
-            // Zielordner
-            var dirGroup = CreateGroup("Installationsordner", 18, y, 664, 62);
+            _dirGroup = CreateGroup("", 18, y, 664, 58);
             _dirBox = new TextBox();
             _dirBox.Text = SetupEngine.DefaultInstallDir();
-            _dirBox.Location = new Point(14, 24);
+            _dirBox.Location = new Point(14, 22);
             _dirBox.Size = new Size(534, 25);
             _browseBtn = new Button();
-            _browseBtn.Text = "Wählen …";
-            _browseBtn.Location = new Point(556, 23);
+            _browseBtn.Location = new Point(556, 21);
             _browseBtn.Size = new Size(94, 27);
             _browseBtn.Click += delegate
             {
@@ -1070,70 +1715,71 @@ namespace LinguoAISetupApp
                     if (dlg.ShowDialog(this) == DialogResult.OK) _dirBox.Text = dlg.SelectedPath;
                 }
             };
-            dirGroup.Controls.Add(_dirBox);
-            dirGroup.Controls.Add(_browseBtn);
-            Controls.Add(dirGroup);
-            y += 72;
+            _dirGroup.Controls.Add(_dirBox);
+            _dirGroup.Controls.Add(_browseBtn);
+            Controls.Add(_dirGroup);
+            y += 66;
 
-            // Profile
-            var profGroup = CreateGroup("Installationsprofile & KI-Funktionen", 18, y, 664, 178);
-            _chkBase = AddCheck(profGroup, "Basis-Desktop + Gemini + Lernzusammenfassung (PDF & Grafik/Animation)", 14, 24, true, false);
-            _chkWhisper = AddCheck(profGroup, "Whisper (Offline-Spracherkennung für Videos ohne Untertitel)", 14, 50, false, true);
-            _chkParakeet = AddCheck(profGroup, "Parakeet (Schnelle Offline-CPU-Spracherkennung)", 14, 76, false, true);
-            _chkParakeetModel = AddCheck(profGroup, "Parakeet v3 Sprachmodell (~670 MB) direkt vorladen", 36, 100, false, false);
+            _profGroup = CreateGroup("", 18, y, 664, 174);
+            _chkBase = AddCheck(_profGroup, "", 14, 22, true, false);
+            _chkWhisper = AddCheck(_profGroup, "", 14, 48, false, true);
+            _chkParakeet = AddCheck(_profGroup, "", 14, 74, false, true);
+            _chkParakeetModel = AddCheck(_profGroup, "", 36, 98, false, false);
             _chkParakeet.CheckedChanged += delegate
             {
                 _chkParakeetModel.Enabled = _chkParakeet.Checked && !_installing;
                 if (!_chkParakeet.Checked) _chkParakeetModel.Checked = false;
             };
-            _chkNllb = AddCheck(profGroup, "NLLB (Lokale Offline-Übersetzung ohne Cloud / Internet)", 14, 126, false, true);
-            _chkCuda = AddCheck(profGroup, "NVIDIA-GPU-Beschleunigung (PyTorch CUDA 12.4 für Whisper / NLLB)", 14, 150, false, true);
-            Controls.Add(profGroup);
-            y += 188;
+            _chkNllb = AddCheck(_profGroup, "", 14, 122, false, true);
+            _chkCuda = AddCheck(_profGroup, "", 14, 146, false, true);
+            Controls.Add(_profGroup);
+            y += 182;
 
-            // Optionale Keys + Verknüpfungen
-            var optGroup = CreateGroup("Optionale API-Schlüssel (.env) & Verknüpfungen", 18, y, 664, 118);
-            var gLbl = new Label();
-            gLbl.Text = "Gemini API-Key:";
-            gLbl.Location = new Point(14, 26);
-            gLbl.AutoSize = true;
+            _optGroup = CreateGroup("", 18, y, 664, 114);
+            _gLbl = new Label();
+            _gLbl.Location = new Point(14, 25);
+            _gLbl.AutoSize = true;
             _geminiKeyBox = new TextBox();
-            _geminiKeyBox.Location = new Point(130, 23);
-            _geminiKeyBox.Size = new Size(192, 24);
+            _geminiKeyBox.Location = new Point(116, 22);
+            _geminiKeyBox.Size = new Size(204, 24);
             _geminiKeyBox.UseSystemPasswordChar = true;
 
-            var dLbl = new Label();
-            dLbl.Text = "DeepL API-Key:";
-            dLbl.Location = new Point(340, 26);
-            dLbl.AutoSize = true;
+            _dLbl = new Label();
+            _dLbl.Location = new Point(338, 25);
+            _dLbl.AutoSize = true;
             _deeplKeyBox = new TextBox();
-            _deeplKeyBox.Location = new Point(448, 23);
-            _deeplKeyBox.Size = new Size(202, 24);
+            _deeplKeyBox.Location = new Point(432, 22);
+            _deeplKeyBox.Size = new Size(218, 24);
             _deeplKeyBox.UseSystemPasswordChar = true;
 
-            _chkDesktopLink = AddCheck(optGroup, "Desktop-Verknüpfung", 14, 58, true, true);
-            _chkDesktopLink.Width = 190;
-            _chkStartMenuLink = AddCheck(optGroup, "Startmenü-Eintrag", 214, 58, true, true);
-            _chkStartMenuLink.Width = 180;
-            _chkLaunchAfter = AddCheck(optGroup, "LinguoAI danach direkt starten", 404, 58, true, true);
-            _chkLaunchAfter.Width = 248;
-            var hint = new Label();
-            hint.Text = "Hinweis: Leer lassen, falls bereits vorhanden oder du nur lokale/kostenlose Dienste nutzt.";
-            hint.ForeColor = Color.FromArgb(87, 102, 114);
-            hint.Location = new Point(14, 88);
-            hint.AutoSize = true;
-            optGroup.Controls.AddRange(new Control[] { gLbl, _geminiKeyBox, dLbl, _deeplKeyBox, hint });
-            Controls.Add(optGroup);
-            y += 128;
+            _chkDesktopLink = AddCheck(_optGroup, "", 14, 56, true, true);
+            _chkDesktopLink.Width = 195;
+            _chkStartMenuLink = AddCheck(_optGroup, "", 216, 56, true, true);
+            _chkStartMenuLink.Width = 185;
+            _chkLaunchAfter = AddCheck(_optGroup, "", 408, 56, true, true);
+            _chkLaunchAfter.Width = 246;
 
-            // Fortschritt & Log
+            _hintLbl = new Label();
+            _hintLbl.ForeColor = Color.FromArgb(87, 102, 114);
+            _hintLbl.Location = new Point(14, 86);
+            _hintLbl.AutoSize = true;
+            _optGroup.Controls.AddRange(new Control[] { _gLbl, _geminiKeyBox, _dLbl, _deeplKeyBox, _hintLbl });
+            Controls.Add(_optGroup);
+            y += 124;
+
             _statusLabel = new Label();
-            _statusLabel.Text = "Bereit für die automatische Einrichtung.";
             _statusLabel.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             _statusLabel.Location = new Point(18, y);
-            _statusLabel.Size = new Size(664, 22);
+            _statusLabel.Size = new Size(510, 22);
+
+            _toggleLogBtn = new Button();
+            _toggleLogBtn.FlatStyle = FlatStyle.Flat;
+            _toggleLogBtn.Location = new Point(536, y - 3);
+            _toggleLogBtn.Size = new Size(146, 26);
+            _toggleLogBtn.Click += delegate { ToggleLog(!_logVisible); };
             Controls.Add(_statusLabel);
-            y += 24;
+            Controls.Add(_toggleLogBtn);
+            y += 26;
 
             _progress = new ProgressBar();
             _progress.Location = new Point(18, y);
@@ -1142,22 +1788,9 @@ namespace LinguoAISetupApp
             Controls.Add(_progress);
             y += 28;
 
-            _logBox = new TextBox();
-            _logBox.Multiline = true;
-            _logBox.ReadOnly = true;
-            _logBox.ScrollBars = ScrollBars.Vertical;
-            _logBox.BackColor = Color.White;
-            _logBox.Font = new Font("Consolas", 8.5F);
-            _logBox.Location = new Point(18, y);
-            _logBox.Size = new Size(664, 84);
-            Controls.Add(_logBox);
-            y += 94;
-
-            // Buttons unten
             _openDirBtn = new Button();
-            _openDirBtn.Text = "Ordner öffnen";
             _openDirBtn.Location = new Point(18, y);
-            _openDirBtn.Size = new Size(135, 34);
+            _openDirBtn.Size = new Size(140, 34);
             _openDirBtn.Enabled = false;
             _openDirBtn.Click += delegate
             {
@@ -1165,9 +1798,8 @@ namespace LinguoAISetupApp
             };
 
             _cancelBtn = new Button();
-            _cancelBtn.Text = "Abbrechen";
-            _cancelBtn.Location = new Point(358, y);
-            _cancelBtn.Size = new Size(110, 34);
+            _cancelBtn.Location = new Point(342, y);
+            _cancelBtn.Size = new Size(118, 34);
             _cancelBtn.Enabled = false;
             _cancelBtn.Click += delegate
             {
@@ -1175,16 +1807,103 @@ namespace LinguoAISetupApp
             };
 
             _installBtn = new Button();
-            _installBtn.Text = "Vollautomatisch installieren";
             _installBtn.BackColor = Color.FromArgb(34, 86, 221);
             _installBtn.ForeColor = Color.White;
             _installBtn.FlatStyle = FlatStyle.Flat;
             _installBtn.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            _installBtn.Location = new Point(476, y);
-            _installBtn.Size = new Size(206, 34);
+            _installBtn.Location = new Point(468, y);
+            _installBtn.Size = new Size(214, 34);
             _installBtn.Click += delegate { StartInstall(); };
-
             Controls.AddRange(new Control[] { _openDirBtn, _cancelBtn, _installBtn });
+            y += 44;
+
+            _logBox = new TextBox();
+            _logBox.Multiline = true;
+            _logBox.ReadOnly = true;
+            _logBox.ScrollBars = ScrollBars.Vertical;
+            _logBox.BackColor = Color.White;
+            _logBox.Font = new Font("Consolas", 8.5F);
+            _logBox.Location = new Point(18, y);
+            _logBox.Size = new Size(664, 108);
+            _logBox.Visible = false;
+            Controls.Add(_logBox);
+        }
+
+        private void ToggleLog(bool show)
+        {
+            _logVisible = show;
+            _logBox.Visible = show;
+            ClientSize = new Size(700, show ? 746 : 622);
+            _toggleLogBtn.Text = T(show ? "hideLog" : "showLog");
+        }
+
+        private void ApplyTranslations()
+        {
+            Text = T("title");
+            _hdrTitle.Text = T("title");
+            _hdrSubtitle.Text = T("subtitle");
+            _langLabel.Text = T("langLbl");
+            _sysGroup.Text = T("sysGrp");
+            _dirGroup.Text = T("dirGrp");
+            _browseBtn.Text = T("browse");
+            _profGroup.Text = T("modGrp");
+            _chkBase.Text = T("mBase");
+            _chkWhisper.Text = T("mWhisp");
+            _chkParakeet.Text = T("mPara");
+            _chkParakeetModel.Text = T("mParaDl");
+            _chkNllb.Text = T("mNllb");
+            _chkCuda.Text = T("mCuda");
+            _optGroup.Text = T("optGrp");
+            _chkDesktopLink.Text = T("dskLnk");
+            _chkStartMenuLink.Text = T("smLnk");
+            _chkLaunchAfter.Text = T("launchLnk");
+            _gLbl.Text = T("gKey");
+            _dLbl.Text = T("dKey");
+            _hintLbl.Text = T("keyHint");
+            _openDirBtn.Text = T("openDir");
+            _cancelBtn.Text = T("cancel");
+            _installBtn.Text = _installing ? T("installingBtn") : T("installBtn");
+            _toggleLogBtn.Text = T(_logVisible ? "hideLog" : "showLog");
+            if (!_installing && _progress.Value == 0)
+            {
+                _statusLabel.Text = T("readyStatus");
+            }
+            UpdatePreflightLabels();
+        }
+
+        private void UpdatePreflightLabels()
+        {
+            if (_hasPython)
+            {
+                _pythonStatus.Text = string.IsNullOrEmpty(_pythonFolder) ? T("pyOk") : T("pyOk") + " (" + _pythonFolder + ")";
+                _pythonStatus.ForeColor = Color.FromArgb(9, 108, 81);
+            }
+            else if (string.Equals(_pythonFolder, "__checked__", StringComparison.Ordinal))
+            {
+                _pythonStatus.Text = T("pyAuto");
+                _pythonStatus.ForeColor = Color.FromArgb(34, 86, 221);
+            }
+            else
+            {
+                _pythonStatus.Text = T("pyChk");
+                _pythonStatus.ForeColor = Color.FromArgb(87, 102, 114);
+            }
+
+            if (_hasFfmpeg)
+            {
+                _ffmpegStatus.Text = T("ffOk");
+                _ffmpegStatus.ForeColor = Color.FromArgb(9, 108, 81);
+            }
+            else if (string.Equals(_pythonFolder, "__checked__", StringComparison.Ordinal) || _hasPython)
+            {
+                _ffmpegStatus.Text = T("ffAuto");
+                _ffmpegStatus.ForeColor = Color.FromArgb(34, 86, 221);
+            }
+            else
+            {
+                _ffmpegStatus.Text = T("ffChk");
+                _ffmpegStatus.ForeColor = Color.FromArgb(87, 102, 114);
+            }
         }
 
         private static GroupBox CreateGroup(string text, int x, int y, int w, int h)
@@ -1216,27 +1935,10 @@ namespace LinguoAISetupApp
                 string ff = SetupEngine.FindFfmpegDirectory();
                 BeginInvoke((Action)delegate
                 {
-                    if (!string.IsNullOrEmpty(py))
-                    {
-                        _pythonStatus.Text = "Python: Bereit (" + Path.GetFileName(Path.GetDirectoryName(py)) + ")";
-                        _pythonStatus.ForeColor = Color.FromArgb(9, 108, 81);
-                    }
-                    else
-                    {
-                        _pythonStatus.Text = "Python: Fehlt -> wird automatisch geladen";
-                        _pythonStatus.ForeColor = Color.FromArgb(34, 86, 221);
-                    }
-
-                    if (!string.IsNullOrEmpty(ff))
-                    {
-                        _ffmpegStatus.Text = "FFmpeg: Bereit";
-                        _ffmpegStatus.ForeColor = Color.FromArgb(9, 108, 81);
-                    }
-                    else
-                    {
-                        _ffmpegStatus.Text = "FFmpeg: Fehlt -> wird automatisch geladen";
-                        _ffmpegStatus.ForeColor = Color.FromArgb(34, 86, 221);
-                    }
+                    _hasPython = !string.IsNullOrEmpty(py);
+                    _pythonFolder = _hasPython ? Path.GetFileName(Path.GetDirectoryName(py)) : "__checked__";
+                    _hasFfmpeg = !string.IsNullOrEmpty(ff);
+                    UpdatePreflightLabels();
                 });
             });
         }
@@ -1244,6 +1946,7 @@ namespace LinguoAISetupApp
         private void SetControlsBusy(bool busy)
         {
             _installing = busy;
+            _langCombo.Enabled = !busy;
             _dirBox.Enabled = !busy;
             _browseBtn.Enabled = !busy;
             _chkWhisper.Enabled = !busy;
@@ -1257,6 +1960,7 @@ namespace LinguoAISetupApp
             _geminiKeyBox.Enabled = !busy;
             _deeplKeyBox.Enabled = !busy;
             _installBtn.Enabled = !busy;
+            _installBtn.Text = busy ? T("installingBtn") : T("installBtn");
             _cancelBtn.Enabled = busy;
         }
 
@@ -1265,7 +1969,7 @@ namespace LinguoAISetupApp
             if (_installing) return;
             if (string.IsNullOrWhiteSpace(_dirBox.Text))
             {
-                MessageBox.Show(this, "Bitte einen gültigen Zielordner angeben.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, T("invalidDir"), T("title"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             var cfg = new InstallConfig();
@@ -1278,6 +1982,7 @@ namespace LinguoAISetupApp
             cfg.CreateDesktopShortcut = _chkDesktopLink.Checked;
             cfg.CreateStartMenuShortcut = _chkStartMenuLink.Checked;
             cfg.LaunchAfterInstall = _chkLaunchAfter.Checked;
+            cfg.UiLanguage = _uiLang;
             cfg.GeminiApiKey = _geminiKeyBox.Text;
             cfg.DeepLApiKey = _deeplKeyBox.Text;
 
@@ -1327,8 +2032,8 @@ namespace LinguoAISetupApp
                         {
                             MessageBox.Show(
                                 this,
-                                "LinguoAI " + Program.AppVersion + " wurde vollständig eingerichtet!\n\nOrdner: " + cfg.InstallDir,
-                                Text,
+                                string.Format(CultureInfo.InvariantCulture, T("successFmt"), cfg.InstallDir),
+                                T("title"),
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Information
                             );
@@ -1340,8 +2045,8 @@ namespace LinguoAISetupApp
                     BeginInvoke((Action)delegate
                     {
                         SetControlsBusy(false);
-                        _statusLabel.Text = "Installation abgebrochen.";
-                        _logBox.AppendText("Vorgang durch Benutzer abgebrochen." + Environment.NewLine);
+                        _statusLabel.Text = T("canceledStatus");
+                        _logBox.AppendText(T("canceledStatus") + Environment.NewLine);
                     });
                 }
                 catch (Exception ex)
@@ -1349,9 +2054,10 @@ namespace LinguoAISetupApp
                     BeginInvoke((Action)delegate
                     {
                         SetControlsBusy(false);
-                        _statusLabel.Text = "Fehler bei der Einrichtung.";
-                        _logBox.AppendText("FEHLER: " + ex.Message + Environment.NewLine);
-                        MessageBox.Show(this, ex.Message, Text + " · Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        ToggleLog(true);
+                        _statusLabel.Text = T("errStatus");
+                        _logBox.AppendText("ERROR: " + ex.Message + Environment.NewLine);
+                        MessageBox.Show(this, ex.Message, T("title"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                     });
                 }
             });

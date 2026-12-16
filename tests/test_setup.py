@@ -67,18 +67,27 @@ class SetupTests(unittest.TestCase):
                 text=True,
                 check=True,
             )
-            flags = ("--silent", "--dir", "--extras", "--cuda", "--no-shortcuts", "--no-register")
+            flags = (
+                "--silent",
+                "--dir",
+                "--extras",
+                "--lang",
+                "--cuda",
+                "--no-shortcuts",
+                "--no-register",
+            )
             for flag in flags:
                 self.assertIn(flag, hlp.stdout)
 
             chk = subprocess.run(
-                [str(out_exe), "--check-only"],
+                [str(out_exe), "--check-only", "--lang", "fr"],
                 capture_output=True,
                 text=True,
                 check=True,
             )
             data = json.loads(chk.stdout)
             self.assertEqual(data["version"], __version__)
+            self.assertEqual(data["lang"], "fr")
             self.assertIn("LinguoAI", data["default_dir"])
             self.assertIn("python", data)
             self.assertIn("ffmpeg_dir", data)
