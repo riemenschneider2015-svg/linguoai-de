@@ -78,8 +78,10 @@ jobs:
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${assets[@]}" --clobber
+            gh release edit "$TAG" --draft=false --latest --title "LinguoAI ${VERSION}" --notes-file "$NOTES_FILE"
           else
             gh release create "$TAG" "${assets[@]}" \
               --title "LinguoAI ${VERSION}" \
-              --notes-file "$NOTES_FILE"
+              --notes-file "$NOTES_FILE" \
+              --latest
           fi
