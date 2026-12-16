@@ -158,3 +158,8 @@
   .editorial .colab-start-guide{padding-block:1rem}
   .editorial .colab-start-details{grid-template-columns:1fr;gap:1.5rem;padding-block:1.5rem}
 }
+.editorial .setup-profi-box{margin:1.25rem 0 1.75rem;padding:1.25rem 1.4rem;border:1px solid var(--brand);border-left:4px solid var(--brand);border-radius:10px;background:var(--surface)}
+.editorial .setup-profi-box h3{margin:.35rem 0 .5rem;font-size:1.15rem}
+.editorial .setup-profi-box p{max-width:74ch;margin:.55rem 0;line-height:1.7;color:var(--muted)}
+.editorial .setup-profi-box p:last-child{margin-top:.9rem;margin-bottom:0}
+.editorial .guide-subhead{margin:1.5rem 0 .65rem;font-size:1.05rem;font-weight:700;color:var(--ink)}

@@ -125,6 +125,7 @@ class WebsiteTests(unittest.TestCase):
             "assets/logo-mark.svg",
             "downloads/LinguoAI_Colab.ipynb",
             f"downloads/LinguoAI-{__version__}-source.zip",
+            f"downloads/LinguoAI-Setup-{__version__}.exe",
             f"downloads/linguoai-{__version__}-py3-none-any.whl",
             f"downloads/SHA256SUMS-{__version__}.txt",
         ]
@@ -319,7 +320,7 @@ class WebsiteTests(unittest.TestCase):
         self.assertIn('PROJECT_SOURCE = "download_zip"', source)
         self.assertIn(
             'SOURCE_ZIP_URL = "https://raw.githubusercontent.com/'
-            'riemenschneider2015-svg/linguoai-de/main/downloads/'
+            "riemenschneider2015-svg/linguoai-de/main/downloads/"
             f'LinguoAI-{__version__}-source.zip"',
             source,
         )
@@ -361,10 +362,13 @@ class WebsiteTests(unittest.TestCase):
     def test_download_checksums_match_artifacts(self) -> None:
         downloads = WEBSITE / "downloads"
         manifest = (downloads / f"SHA256SUMS-{__version__}.txt").read_text("utf-8")
-        self.assertEqual(len(manifest.splitlines()), 3)
+        self.assertEqual(len(manifest.splitlines()), 4)
+        names = []
         for line in manifest.splitlines():
             checksum, name = line.split("  ", 1)
+            names.append(name)
             self.assertEqual(hashlib.sha256((downloads / name).read_bytes()).hexdigest(), checksum)
+        self.assertIn(f"LinguoAI-Setup-{__version__}.exe", names)
 
     def test_notebook_has_one_cell_and_matches_bootstrap(self) -> None:
         notebook = json.loads((ROOT / "notebooks" / "LinguoAI_Colab.ipynb").read_text("utf-8"))

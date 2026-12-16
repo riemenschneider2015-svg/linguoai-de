@@ -22,7 +22,7 @@ Repository unter seiner konfigurierten Domain `linguoai.de`.
 - `web.html`: Video Studio mit Anmeldung, Upload, Auftragsstatus und Ergebnisdownloads
 - `assets/web-app.css` und `assets/web-app.js`: responsives Studio und `chunks-v1`-Uploads
 - `REMOTE_WORKER.md`: Betriebsübersicht für Upload, Remote-Verarbeitung und private Drive-Ablage
-- `downloads/`: direkt angebotene Projektdateien
+- `downloads/`: direkt angebotene Projektdateien inklusive `LinguoAI-Setup-2.5.0.exe` (Windows Profi-Setup)
 - `downloads/SHA256SUMS-2.5.0.txt`: Prüfsummen der aktuellen Release-Dateien
 - `impressum.html` und `datenschutz.html`: noch auszufüllende Entwürfe
 - `404.html`, `robots.txt`, `sitemap.xml`, `site.webmanifest`: Veröffentlichungsdateien

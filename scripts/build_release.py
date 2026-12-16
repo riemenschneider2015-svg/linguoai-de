@@ -29,7 +29,7 @@ ROOT_FILES = (
     "start.bat",
     "linguoai.ico",
 )
-SOURCE_DIRECTORIES = ("linguoai", "notebooks", "scripts", "tests", "deploy")
+SOURCE_DIRECTORIES = ("linguoai", "notebooks", "scripts", "tests", "deploy", "installer")
 IGNORED_PARTS = {
     ".git",
     ".pytest_cache",
@@ -158,31 +158,52 @@ def main() -> None:
     source_zip = DOWNLOADS / f"LinguoAI-{version}-source.zip"
     wheel = DOWNLOADS / f"linguoai-{version}-py3-none-any.whl"
 
+    setup_exe = DOWNLOADS / f"LinguoAI-Setup-{version}.exe"
+
     # Verify everything before replacing any public download. Same-volume staging
     # makes each replacement atomic; an unsuccessful build leaves the release intact.
     with tempfile.TemporaryDirectory(prefix=".release-", dir=DOWNLOADS) as temporary:
         staged_zip = Path(temporary) / source_zip.name
         staged_wheel = Path(temporary) / wheel.name
         staged_notebook = Path(temporary) / NOTEBOOK.name
+        staged_setup = Path(temporary) / setup_exe.name
         shutil.copy2(NOTEBOOK, staged_notebook)
         build_source_zip(staged_zip)
         build_wheel(staged_wheel, version, staged_zip)
         verify_artifacts(staged_zip, staged_wheel)
+        if sys.platform == "win32":
+            try:
+                from scripts import build_setup as setup_builder
+            except ImportError:
+                import build_setup as setup_builder
+
+            setup_builder.build_setup(staged_setup)
+        elif setup_exe.is_file():
+            shutil.copy2(setup_exe, staged_setup)
+        else:
+            raise RuntimeError(
+                f"Setup-EXE fehlt ({setup_exe}) und kann außerhalb von Windows "
+                "nicht kompiliert werden."
+            )
+        if not staged_setup.read_bytes().startswith(b"MZ"):
+            raise RuntimeError(f"Ungültige Windows-Setup-Datei: {staged_setup.name}")
+
         checksum_file = Path(temporary) / f"SHA256SUMS-{version}.txt"
         checksum_file.write_text(
             "".join(
                 f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
-                for path in (staged_zip, staged_wheel, staged_notebook)
+                for path in (staged_zip, staged_wheel, staged_notebook, staged_setup)
             ),
             encoding="utf-8",
             newline="\n",
         )
-        for path in (staged_zip, staged_wheel, staged_notebook, checksum_file):
+        for path in (staged_zip, staged_wheel, staged_notebook, staged_setup, checksum_file):
             path.replace(DOWNLOADS / path.name)
 
     print(f"Notebook: {website_notebook.relative_to(ROOT)}")
     print(f"Source ZIP: {source_zip.relative_to(ROOT)}")
     print(f"Wheel: {wheel.relative_to(ROOT)}")
+    print(f"Setup EXE: {setup_exe.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

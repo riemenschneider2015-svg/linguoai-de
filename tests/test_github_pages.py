@@ -153,6 +153,12 @@ class GitHubPagesTests(unittest.TestCase):
                 self.assertIn("venv .venv", setup)
                 self.assertIn('pip install -e ".[gemini]"', setup)
                 self.assertIn("start.bat", setup)
+                setup_exe_home = home.select_one('a[href$=".exe"]')["href"]
+                setup_exe_guide = guide.select_one('.setup-profi-box a[href$=".exe"]')["href"]
+                self.assertEqual(
+                    urljoin(DEFAULT_BASE_URL, setup_exe_guide),
+                    urljoin(DEFAULT_BASE_URL, setup_exe_home),
+                )
                 update_help = guide.select_one("#installationshilfe details#updates")
                 self.assertIn("start.bat", update_help.get_text())
                 self.assertIn("GitHub", update_help.get_text())

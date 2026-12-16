@@ -9,6 +9,7 @@ Repository: [riemenschneider2015-svg/linguoai-de](https://github.com/riemenschne
 Direkte Einstiege:
 
 - [Projektwebsite mit Download und Anleitung](https://linguoai.de/)
+- [Windows Profi-Setup 2.5.0 (.exe, vollautomatisch)](https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe)
 - [Google-Colab-Anleitung öffnen](https://linguoai.de/colab.html)
 - [Quellcode-ZIP 2.5.0 herunterladen](https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip)
 - [Änderungen in Version 2.5.0](CHANGELOG.md)

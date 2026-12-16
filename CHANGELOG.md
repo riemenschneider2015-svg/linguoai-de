@@ -6,6 +6,7 @@
 - Zwei wählbare Modi über `--study-summary-mode`: **Mit Grafiken & Animation** (`graphics`, erzeugt `<name>.summary.pdf` samt Ablaufdiagramm und Schrittkarten plus interaktive Offline-Animation `<name>.summary.html` mit Karteikarten und Quiz) sowie **Nur Text-Zusammenfassung** (`text`, reines Fakten-PDF).
 - Strenger Fakten-Prompt für Gemini (`FACT_SUMMARY_SYSTEM_PROMPT` / `build_fact_summary_prompt`) mit automatischem, deterministischem Offline-Fallback ohne API-Key oder bei Verbindungsfehlern.
 - Auf dem Desktop merkt sich die App den gewählten Lernhilfe-Modus und bietet direkte Ergebnis-Buttons (**Lernhilfe (PDF)** und **Grafik & Animation**).
+- Neues **Windows Profi-Setup (`LinguoAI-Setup-2.5.0.exe`)**: grafischer Setup-Assistent (plus `--silent`-Modus), der Python 3.11, FFmpeg, LinguoAI samt SHA-256-Prüfung, wählbare KI-Module (Whisper, Parakeet, NLLB, NVIDIA CUDA), optionale `.env`-Schlüssel sowie Verknüpfungen und Deinstallation vollautomatisch einrichtet.
 
 ## 2.4.0
 

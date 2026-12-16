@@ -59,6 +59,7 @@ PUBLIC_ASSETS = (
 )
 DOWNLOAD_NAME = re.compile(
     r"(?:LinguoAI-\d+\.\d+\.\d+-source\.zip|"
+    r"LinguoAI-Setup-\d+\.\d+\.\d+\.exe|"
     r"linguoai-\d+\.\d+\.\d+-py3-none-any\.whl|"
     r"SHA256SUMS-\d+\.\d+\.\d+\.txt|LinguoAI_Colab\.ipynb)\Z"
 )

@@ -72,6 +72,7 @@ jobs:
           assets=(
             "downloads/linguoai-${VERSION}-py3-none-any.whl"
             "downloads/LinguoAI-${VERSION}-source.zip"
+            "downloads/LinguoAI-Setup-${VERSION}.exe"
             "downloads/LinguoAI_Colab.ipynb"
             "downloads/SHA256SUMS-${VERSION}.txt"
           )
