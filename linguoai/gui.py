@@ -175,6 +175,7 @@ STAGE_DISPLAY = {
     Stage.SYNTHESIZING: "Stimme erzeugen",
     Stage.SYNCHRONIZING: "Tonspur synchronisieren",
     Stage.MUXING: "Video fertigstellen",
+    Stage.SUMMARIZING: "Lernzusammenfassung erstellen",
     Stage.COMPLETED: "Abgeschlossen",
 }
 
@@ -285,6 +286,13 @@ class LinguoAIApp:
         self.request_timeout = tk.DoubleVar(value=60.0)
         self.request_retries = tk.IntVar(value=4)
         self.optimize = tk.BooleanVar(value=False)
+        self.study_summary = tk.BooleanVar(value=bool(stored_settings.get("study_summary", False)))
+        stored_summary_mode = (
+            str(stored_settings.get("study_summary_mode") or "graphics").strip().lower()
+        )
+        if stored_summary_mode not in {"graphics", "text"}:
+            stored_summary_mode = "graphics"
+        self.study_summary_mode = tk.StringVar(value=stored_summary_mode)
         self.use_existing_subtitles = tk.BooleanVar(value=True)
         self.overwrite = tk.BooleanVar(value=False)
         self.show_keys = tk.BooleanVar(value=False)
@@ -328,6 +336,8 @@ class LinguoAIApp:
         self._output_is_automatic = True
         self._setting_output_programmatically = False
         self._last_video_path: Path | None = None
+        self._last_summary_pdf_path: Path | None = None
+        self._last_summary_html_path: Path | None = None
         self._last_result_folder: Path | None = None
         self._interactive_widgets: list[tuple[tk.Widget, str]] = []
         self._provider_widgets: dict[str, list[tuple[tk.Widget, str]]] = {
@@ -353,6 +363,7 @@ class LinguoAIApp:
         self._bind_events()
         self._update_provider_controls()
         self._update_tts_controls()
+        self._update_study_summary_controls()
         self._refresh_summary()
         self._style_log()
         self._apply_language()
@@ -699,12 +710,39 @@ class LinguoAIApp:
             bootstyle="round-toggle",
         )
         existing_srt.grid(row=4, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        study_summary_check = ttk.Checkbutton(
+            card,
+            text="Fakten-Lernzusammenfassung als PDF erstellen",
+            variable=self.study_summary,
+            bootstyle="round-toggle",
+        )
+        study_summary_check.grid(row=5, column=0, columnspan=2, sticky="w", pady=(6, 0))
+
+        summary_mode_frame = ttk.Frame(card)
+        summary_mode_frame.grid(
+            row=6, column=0, columnspan=2, sticky="w", padx=(24, 0), pady=(4, 0)
+        )
+        self.study_mode_graphics_radio = ttk.Radiobutton(
+            summary_mode_frame,
+            text="Mit Grafiken & Animation",
+            value="graphics",
+            variable=self.study_summary_mode,
+        )
+        self.study_mode_graphics_radio.pack(side=tk.LEFT, padx=(0, 14))
+        self.study_mode_text_radio = ttk.Radiobutton(
+            summary_mode_frame,
+            text="Nur Text-Zusammenfassung",
+            value="text",
+            variable=self.study_summary_mode,
+        )
+        self.study_mode_text_radio.pack(side=tk.LEFT)
 
         for widget, state in (
             (model_combo, "normal"),
             (engine_combo, "readonly"),
             (optimize, "normal"),
             (existing_srt, "normal"),
+            (study_summary_check, "normal"),
             (overwrite, "normal"),
         ):
             self._register(widget, state)
@@ -822,6 +860,22 @@ class LinguoAIApp:
             bootstyle="primary-outline",
         )
         self.open_folder_button.grid(row=0, column=1, sticky="ew", padx=(4, 0))
+        self.open_summary_pdf_button = ttk.Button(
+            result_actions,
+            text="Lernhilfe (PDF)",
+            command=self._open_last_summary_pdf,
+            state=tk.DISABLED,
+            bootstyle="info-outline",
+        )
+        self.open_summary_pdf_button.grid(row=1, column=0, sticky="ew", padx=(0, 4), pady=(6, 0))
+        self.open_summary_html_button = ttk.Button(
+            result_actions,
+            text="Grafik & Animation",
+            command=self._open_last_summary_html,
+            state=tk.DISABLED,
+            bootstyle="info-outline",
+        )
+        self.open_summary_html_button.grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(6, 0))
 
     def _build_advanced_tab(self, tab: ttk.Frame) -> None:
         tab.columnconfigure(0, weight=1, uniform="advanced")
@@ -1547,6 +1601,8 @@ class LinguoAIApp:
         self.chatterbox_exaggeration.trace_add("write", self._tts_setting_changed)
         self.chatterbox_cfg_weight.trace_add("write", self._tts_setting_changed)
         self.optimize.trace_add("write", self._provider_changed)
+        self.study_summary.trace_add("write", self._study_summary_changed)
+        self.study_summary_mode.trace_add("write", self._hardware_changed)
 
     def _selection_changed(self, *_args: object) -> None:
         if (
@@ -1558,12 +1614,19 @@ class LinguoAIApp:
                 self.parakeet_model_directory.set(str(def_dir))
         self._update_provider_controls()
         self._update_tts_controls()
+        self._update_study_summary_controls()
         self._refresh_summary()
         self._check_environment()
         if self._output_is_automatic and self.source_path.get().strip():
             self._set_suggested_output()
 
     def _provider_changed(self, *_args: object) -> None:
+        self._update_provider_controls()
+        self._refresh_summary()
+        self._check_environment()
+
+    def _study_summary_changed(self, *_args: object) -> None:
+        self._update_study_summary_controls()
         self._update_provider_controls()
         self._refresh_summary()
         self._check_environment()
@@ -1842,6 +1905,8 @@ class LinguoAIApp:
         self._closing = False
         self._cancel_requested.clear()
         self._last_video_path = None
+        self._last_summary_pdf_path = None
+        self._last_summary_html_path = None
         self._last_result_folder = None
         self._update_result_buttons()
         self.progress.set(0)
@@ -2008,6 +2073,8 @@ class LinguoAIApp:
             chatterbox_cfg_weight=self.chatterbox_cfg_weight.get(),
             max_tts_speed=self.max_tts_speed.get(),
             optimize_transcript=self.optimize.get(),
+            study_summary=self.study_summary.get(),
+            study_summary_mode=self.study_summary_mode.get(),
             use_existing_subtitles=self.use_existing_subtitles.get(),
             gemini_model=self.gemini_model.get(),
             gemini_fallback_models=tuple(
@@ -2162,6 +2229,10 @@ class LinguoAIApp:
             self._append_log(f"ERSTELLT: {item.output_path}", "success")
             self._append_log(f"UNTERTITEL: {item.original_subtitles}")
             self._append_log(f"UNTERTITEL: {item.translated_subtitles}")
+            if item.summary_pdf is not None:
+                self._append_log(f"LERNHILFE PDF: {item.summary_pdf}", "info")
+            if item.summary_html is not None:
+                self._append_log(f"LERNHILFE GRAFIK: {item.summary_html}", "info")
             for warning in item.warnings:
                 self._append_log(f"WARNUNG: {warning}", "warning")
         for failure in result.failed:
@@ -2169,6 +2240,8 @@ class LinguoAIApp:
 
         if result.completed:
             self._last_video_path = result.completed[0].output_path
+            self._last_summary_pdf_path = result.completed[0].summary_pdf
+            self._last_summary_html_path = result.completed[0].summary_html
             self._last_result_folder = result.completed[0].output_path.parent
         self._update_result_buttons()
 
@@ -2236,7 +2309,16 @@ class LinguoAIApp:
             self._update_subtitle_controls()
             self._update_provider_controls()
         self._update_tts_controls()
+        self._update_study_summary_controls()
         self._update_result_buttons()
+
+    def _update_study_summary_controls(self) -> None:
+        if not hasattr(self, "study_mode_graphics_radio"):
+            return
+        state = tk.NORMAL if (not self._running and self.study_summary.get()) else tk.DISABLED
+        with suppress(tk.TclError):
+            self.study_mode_graphics_radio.configure(state=state)
+            self.study_mode_text_radio.configure(state=state)
 
     def _update_provider_controls(self) -> None:
         if not hasattr(self, "provider_badge"):
@@ -2244,7 +2326,7 @@ class LinguoAIApp:
         service_code = SERVICE_DISPLAY.get(self.service.get(), "google")
         for provider, widgets in self._provider_widgets.items():
             enabled = provider == service_code
-            if provider == "gemini" and self.optimize.get():
+            if provider == "gemini" and (self.optimize.get() or self.study_summary.get()):
                 enabled = True
             for widget, idle_state in widgets:
                 with suppress(tk.TclError):
@@ -2352,9 +2434,17 @@ class LinguoAIApp:
                 self.chatterbox_model.get(), self.chatterbox_model.get()
             ).upper()
             tts_summary = f"Chatterbox {generation} · {reference_name} · {self.tts_device.get()}"
+        summary_text = ""
+        if self.study_summary.get():
+            summary_mode_label = (
+                "PDF + Grafik/Animation"
+                if self.study_summary_mode.get() == "graphics"
+                else "Nur Text-PDF"
+            )
+            summary_text = f"\nLernhilfe: {summary_mode_label}"
         self.job_summary.set(
             f"{source_name}\n{source_name_display}  →  {target_name}\n"
-            f"{asr_summary}\nStimme: {tts_summary}"
+            f"{asr_summary}\nStimme: {tts_summary}{summary_text}"
         )
 
     def _check_environment(self) -> None:
@@ -2543,6 +2633,8 @@ class LinguoAIApp:
             return
         video_ready = bool(self._last_video_path and self._last_video_path.exists())
         folder_ready = bool(self._last_result_folder and self._last_result_folder.exists())
+        pdf_ready = bool(self._last_summary_pdf_path and self._last_summary_pdf_path.exists())
+        html_ready = bool(self._last_summary_html_path and self._last_summary_html_path.exists())
         enabled = not self._running
         self.open_video_button.configure(
             state=tk.NORMAL if enabled and video_ready else tk.DISABLED
@@ -2550,10 +2642,26 @@ class LinguoAIApp:
         self.open_folder_button.configure(
             state=tk.NORMAL if enabled and folder_ready else tk.DISABLED
         )
+        if hasattr(self, "open_summary_pdf_button"):
+            self.open_summary_pdf_button.configure(
+                state=tk.NORMAL if enabled and pdf_ready else tk.DISABLED
+            )
+        if hasattr(self, "open_summary_html_button"):
+            self.open_summary_html_button.configure(
+                state=tk.NORMAL if enabled and html_ready else tk.DISABLED
+            )
 
     def _open_last_video(self) -> None:
         if self._last_video_path:
             self._open_path(self._last_video_path)
+
+    def _open_last_summary_pdf(self) -> None:
+        if self._last_summary_pdf_path:
+            self._open_path(self._last_summary_pdf_path)
+
+    def _open_last_summary_html(self) -> None:
+        if self._last_summary_html_path:
+            self._open_path(self._last_summary_html_path)
 
     def _open_result_folder(self) -> None:
         if self._last_result_folder:
@@ -2674,6 +2782,8 @@ class LinguoAIApp:
                 "source_language": self._source_code(),
                 "translation_service": SERVICE_DISPLAY.get(self.service.get(), "gemini"),
                 "asr_engine": ASR_ENGINE_DISPLAY.get(self.asr_engine.get(), "whisper"),
+                "study_summary": bool(self.study_summary.get()),
+                "study_summary_mode": self.study_summary_mode.get(),
                 "parakeet_model_directory": self.parakeet_model_directory.get().strip(),
                 "parakeet_profile": PARAKEET_PROFILE_DISPLAY.get(
                     self.parakeet_profile.get(), "multilingual-v3"

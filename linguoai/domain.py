@@ -64,6 +64,8 @@ class JobResult:
     source_language: str | None
     segment_count: int
     warnings: tuple[str, ...] = ()
+    summary_pdf: Path | None = None
+    summary_html: Path | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,6 +92,7 @@ class Stage(str, Enum):
     TRANSLATING = "translating"
     SYNTHESIZING = "synthesizing"
     SYNCHRONIZING = "synchronizing"
+    SUMMARIZING = "summarizing"
     MUXING = "muxing"
     COMPLETED = "completed"
 

@@ -129,7 +129,7 @@
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
 <h3>Завантажте й розпакуйте LinguoAI</h3>
-<p><a class="button" download="" href="/downloads/LinguoAI-2.4.0-source.zip">Завантажити LinguoAI 2.4.0 ↓</a></p>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.5.0-source.zip">Завантажити LinguoAI 2.5.0 ↓</a></p>
 <p>Завантажте ZIP-файл. У папці завантажень натисніть на нього правою кнопкою миші й виберіть «Видобути все». Потім відкрийте розпаковану папку.</p>
 <p class="step-result">Ви в потрібній папці, якщо бачите файл <code>pyproject.toml</code> і папку <code>linguoai</code> .</p>
 </div></li>
@@ -154,8 +154,9 @@
 <li>Перевірте назву знайденого файлу SRT. Щоб вибрати інший файл, натисніть <span data-i18n-ignore="">„SRT …“</span>.</li>
 <li>Виберіть мову субтитрів і мову перекладу.</li>
 <li>Для першої спроби виберіть «Google Translate · online» і «Edge TTS · online».</li>
+<li>За потреби позначте «Fakten-Lernzusammenfassung als PDF erstellen» і виберіть «Mit Grafiken &amp; Animation» або «Nur Text-Zusammenfassung».</li>
 <li>Натисніть «Verarbeitung starten».</li>
-<li>Коли з’явиться напис «FERTIG», натисніть «Video öffnen». Кнопка «Ordner öffnen» відкриє папку з відео й обома файлами SRT.</li>
+<li>Коли з’явиться напис «FERTIG», можна натиснути «Video öffnen», а також відкрити «Lernhilfe (PDF)» чи «Grafik &amp; Animation». Кнопка «Ordner öffnen» покаже всі створені файли.</li>
 </ol>
 <aside class="guide-note"><strong>Варто знати</strong><p>У цьому простому тесті Google і Microsoft отримують текст для перекладу й озвучення. Новий голос замінить увесь початковий звук, зокрема музику. Початковий файл залишиться без змін.</p></aside>
 </section>
@@ -168,6 +169,11 @@
 <p>Починаючи з версії 2.4.0, програма для комп’ютера під час запуску перевіряє, чи є на GitHub нова стабільна версія. Якщо ви запускаєте LinguoAI через start.bat, виберіть «Так», щоб завантажити оновлення. Програма перевірить його й активує під час наступного запуску. «Ні» пропускає лише цю версію.</p>
 <p>У розділі «Start» → «Systemcheck» виберіть «Nach Updates suchen», щоб будь-коли перевірити наявність оновлень. Щоб вимкнути автоматичну перевірку, зніміть позначку «Beim Start prüfen».</p>
 <p>У вас версія, що передує 2.4.0? Один раз завантажте найновіший ZIP-архів і налаштуйте LinguoAI в новій папці.</p>
+</div></details>
+<details class="guide-detail" id="lernhilfe"><summary>Як створити PDF-конспект ключових фактів?</summary><div>
+<p>Увімкніть прапорець створення конспекту в PDF у настільній програмі, Google Colab або Video Studio. У режимі «Mit Grafiken &amp; Animation» разом із відео та файлами SRT створюється структурований PDF зі схемою й картками кроків, а також інтерактивна офлайн-HTML-графіка з картками та вікториною. У режимі «Nur Text-Zusammenfassung» формується компактний текстовий PDF лише з фактами.</p>
+<p>Коли налаштовано ключ Gemini, суворий фактологічний промпт виділяє лише ключові твердження, визначення, цифри й правила; без API-ключа автоматично спрацьовує локальний офлайн-екстрактор.</p>
+<pre><code>.\.venv\Scripts\python.exe -m linguoai --input film.mp4 --srt original.srt --source-language en --language de --study-summary --study-summary-mode graphics --output film.de.mp4</code></pre>
 </div></details>
 <details class="guide-detail"><summary>«winget» не знайдено</summary><div><p>Установіть або оновіть програму «Інсталятор програм» від Microsoft у Microsoft Store. Потім знову відкрийте PowerShell і повторіть крок 2.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Відкрити інструкцію Microsoft ↗</a></div></details>
 <details class="guide-detail"><summary>Python або FFmpeg не знайдено</summary><div>
@@ -270,8 +276,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <summary>Python-Wheel</summary>
 <div>
 <p>Готовий пакет для існуючого середовища Python; FFmpeg все ще потрібен.</p>
-<p><a class="text-link" download="" href="/downloads/linguoai-2.4.0-py3-none-any.whl">Навантаження Wheel ↓</a></p>
-<pre><code>python -m pip install ".\linguoai-2.4.0-py3-none-any.whl[desktop]"
+<p><a class="text-link" download="" href="/downloads/linguoai-2.5.0-py3-none-any.whl">Навантаження Wheel ↓</a></p>
+<pre><code>python -m pip install ".\linguoai-2.5.0-py3-none-any.whl[desktop]"
 python -m linguoai</code></pre>
 </div>
 </details>

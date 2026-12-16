@@ -15,7 +15,10 @@ from .errors import ConfigurationError
 from .subtitles import parse_srt
 
 TERMINAL_STATES = ("completed", "failed", "cancelled")
-ARTIFACT_NAMES = frozenset({"video", "original_srt", "translated_srt"})
+BASE_ARTIFACT_NAMES = frozenset({"video", "original_srt", "translated_srt"})
+ARTIFACT_NAMES = frozenset(
+    {"video", "original_srt", "translated_srt", "summary_pdf", "summary_html"}
+)
 MAX_SUBTITLE_BYTES = 512 * 1024
 # JSON escape sequences may take up to six bytes per character.
 MAX_JOB_REQUEST_BYTES = 6 * MAX_SUBTITLE_BYTES + 65536
@@ -271,6 +274,8 @@ class JobStore:
     @staticmethod
     def capable(options, capabilities):
         capabilities = capabilities or {}
+        if options.get("study_summary") and not capabilities.get("study_summary", False):
+            return False
         for option, capability, default in (
             ("translation_service", "translation_services", "google"),
             ("tts_engine", "tts_engines", "edge"),
@@ -397,8 +402,14 @@ class JobStore:
             if row["cancel_requested"]:
                 self._finish(connection, job_id, "cancelled", now)
             else:
-                if set(json.loads(row["artifacts"])) != ARTIFACT_NAMES:
-                    raise JobConflict("All three result artifacts are required")
+                options = json.loads(row["options"])
+                required = set(BASE_ARTIFACT_NAMES)
+                if options.get("study_summary"):
+                    required.add("summary_pdf")
+                    if options.get("study_summary_mode", "graphics") == "graphics":
+                        required.add("summary_html")
+                if set(json.loads(row["artifacts"])) != required:
+                    raise JobConflict("All required result artifacts are required")
                 self._finish(connection, job_id, "completed", now)
                 connection.execute(
                     "UPDATE web_jobs SET progress=100,stage='completed' WHERE id=?", (job_id,)

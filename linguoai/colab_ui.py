@@ -201,6 +201,8 @@ def process_colab_job(
     request_retries: int = 4,
     request_retry_base_seconds: float = 2.0,
     gemini_request_pause_seconds: float = 6.0,
+    study_summary: bool = False,
+    study_summary_mode: str = "graphics",
     progress_callback: Callable[[float, str], None] | None = None,
     pipeline_ready: Callable[[VideoDubbingPipeline | None], None] | None = None,
     cancel_event: threading.Event | None = None,
@@ -354,6 +356,8 @@ def process_colab_job(
             chatterbox_exaggeration=float(chatterbox_exaggeration),
             chatterbox_cfg_weight=float(chatterbox_cfg_weight),
             optimize_transcript=optimize_transcript,
+            study_summary=bool(study_summary),
+            study_summary_mode=study_summary_mode,
             deepl_api_key=deepl_api_key or os.environ.get("DEEPL_API_KEY", ""),
             gemini_api_key=(gemini_api_key or "").strip() or gemini_api_key_from_env(os.environ),
             nllb_model=nllb_model,
@@ -381,6 +385,10 @@ def process_colab_job(
             completed.original_subtitles,
             completed.translated_subtitles,
         ]
+        if completed.summary_pdf is not None:
+            artifacts.append(completed.summary_pdf)
+        if completed.summary_html is not None:
+            artifacts.append(completed.summary_html)
         drive_message = ""
         if save_to_drive:
             staging: Path | None = None
@@ -525,6 +533,8 @@ def process_colab_batch(
     request_retry_base_seconds: float = 2.0,
     gemini_request_pause_seconds: float = 6.0,
     continue_after_error: bool = True,
+    study_summary: bool = False,
+    study_summary_mode: str = "graphics",
     progress_callback: Callable[[float, str], None] | None = None,
     pipeline_ready: Callable[[VideoDubbingPipeline | None], None] | None = None,
     cancel_event: threading.Event | None = None,
@@ -602,6 +612,8 @@ def process_colab_batch(
                 request_retries=request_retries,
                 request_retry_base_seconds=request_retry_base_seconds,
                 gemini_request_pause_seconds=gemini_request_pause_seconds,
+                study_summary=study_summary,
+                study_summary_mode=study_summary_mode,
                 progress_callback=report,
                 pipeline_ready=pipeline_ready,
                 cancel_event=active_cancel,
@@ -918,6 +930,19 @@ def build_demo(
                 label="Batch nach einem fehlerhaften Video fortsetzen",
             )
         with gr.Row():
+            study_summary = gr.Checkbox(
+                value=False,
+                label="Fakten-Lernzusammenfassung als PDF erstellen",
+            )
+            study_summary_mode = gr.Radio(
+                [
+                    ("Mit Grafiken & Animation", "graphics"),
+                    ("Nur Text-Zusammenfassung", "text"),
+                ],
+                value="graphics",
+                label="Darstellung der Lernzusammenfassung",
+            )
+        with gr.Row():
             save_to_drive = gr.Checkbox(value=False, label="Ergebnisse in MyDrive kopieren")
             drive_output_folder = gr.Textbox(
                 value="LinguoAI Outputs",
@@ -973,6 +998,8 @@ def build_demo(
             parakeet_model_directory,
             parakeet_profile,
             parakeet_threads,
+            study_summary,
+            study_summary_mode,
         ]
 
         progress_tracker = gr.Progress()
@@ -1027,6 +1054,8 @@ def build_demo(
             parakeet_model_directory_value: str,
             parakeet_profile_value: str,
             parakeet_threads_value: int,
+            study_summary_value: bool,
+            study_summary_mode_value: str,
             progress: Any = progress_tracker,
         ) -> tuple[str, list[str]]:
             ui_cancel_event.clear()
@@ -1074,6 +1103,8 @@ def build_demo(
                 request_retry_base_seconds=request_retry_base_seconds_value,
                 gemini_request_pause_seconds=gemini_request_pause_seconds_value,
                 continue_after_error=continue_after_error_value,
+                study_summary=bool(study_summary_value),
+                study_summary_mode=study_summary_mode_value,
                 progress_callback=lambda value, message: progress(value, desc=message),
                 pipeline_ready=set_active_pipeline,
                 cancel_event=ui_cancel_event,

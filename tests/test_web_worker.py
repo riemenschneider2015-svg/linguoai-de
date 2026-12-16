@@ -939,3 +939,75 @@ def test_chunk_finalization_ready_state_waits_for_durable_server_retry():
     assert server.finalizations == 1
     assert server.deleted == 0
     assert server.artifacts == ["video", "original_srt", "translated_srt"]
+
+
+def test_build_job_config_accepts_study_summary_bool_and_rejects_invalid(tmp_path):
+    cfg = build_job_config(
+        {
+            "target_language": "de",
+            "study_summary": True,
+            "study_summary_mode": "text",
+        },
+        environment={},
+        temp_directory=tmp_path,
+    )
+    assert cfg.study_summary is True
+    assert cfg.study_summary_mode == "text"
+    with pytest.raises(ConfigurationError):
+        build_job_config({"target_language": "de", "study_summary": "yes"}, environment={})
+
+
+def test_worker_uploads_study_summary_pdf_and_html_artifacts(tmp_path):
+    job = {
+        **claim(),
+        "options": {
+            "target_language": "de",
+            "asr_engine": "whisper",
+            "study_summary": True,
+            "study_summary_mode": "graphics",
+        },
+    }
+    server = FakeServer(job)
+
+    class SummaryPipeline:
+        def __init__(self, config, *, event_sink=None, cancel_event=None):
+            self.config = config
+            self.event_sink = event_sink
+
+        def run_path(self, source, output):
+            assert self.config.study_summary is True
+            assert self.config.study_summary_mode == "graphics"
+            output.write_bytes(b"video-bytes")
+            orig = output.with_suffix(".original.srt")
+            trans = output.with_suffix(".translated.srt")
+            pdf = output.with_suffix(".summary.pdf")
+            html = output.with_suffix(".summary.html")
+            orig.write_text("1", encoding="utf-8")
+            trans.write_text("2", encoding="utf-8")
+            pdf.write_bytes(b"%PDF-1.4\n%%EOF\n")
+            html.write_text("<!doctype html>", encoding="utf-8")
+            return BatchResult(
+                completed=(
+                    JobResult(
+                        source,
+                        output,
+                        orig,
+                        trans,
+                        "en",
+                        1,
+                        summary_pdf=pdf,
+                        summary_html=html,
+                    ),
+                ),
+                failed=(),
+            )
+
+    with worker(server, factory=SummaryPipeline, temp_directory=tmp_path) as remote:
+        assert remote.run_once() is True
+    assert server.artifacts == [
+        "video",
+        "original_srt",
+        "translated_srt",
+        "summary_pdf",
+        "summary_html",
+    ]

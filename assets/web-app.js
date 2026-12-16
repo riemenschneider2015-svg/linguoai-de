@@ -23,7 +23,8 @@
     extracting: "Tonspur wird vorbereitet", transcribing: "Sprache wird erkannt",
     optimizing: "Text wird aufbereitet", translating: "Text wird übersetzt",
     synthesizing: "Neue Sprachspur wird erstellt", synchronizing: "Sprachspur wird angepasst",
-    muxing: "Video wird fertiggestellt", uploading: "Ergebnisse werden gespeichert",
+    muxing: "Video wird fertiggestellt", summarizing: "Lernzusammenfassung wird erstellt",
+    uploading: "Ergebnisse werden gespeichert",
     completed: "Bereit zum Download", failed: "Verarbeitung fehlgeschlagen",
     cancelled: "Verarbeitung abgebrochen", expired: "Downloadfrist abgelaufen",
   };
@@ -804,6 +805,13 @@
   byId("parakeet-profile").addEventListener("change", updateSourceLanguages);
   byId("translation-service").addEventListener("change", () => { updateServiceNote(); updateSourceLanguages(); });
   byId("tts-engine").addEventListener("change", updateServiceNote);
+  function updateStudySummaryFields() {
+    const check = byId("study-summary");
+    const modeField = byId("study-summary-mode-field");
+    if (check && modeField) modeField.hidden = !Boolean(check.checked);
+  }
+  byId("study-summary").addEventListener("change", updateStudySummaryFields);
+  updateStudySummaryFields();
 
   byId("upload-form").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -820,6 +828,8 @@
       translation_service: byId("translation-service").value,
       tts_engine: byId("tts-engine").value,
       tts_voice: byId("tts-engine").value === "edge" ? (byId("tts-voice").value.trim() || null) : null,
+      study_summary: Boolean(byId("study-summary").checked),
+      study_summary_mode: byId("study-summary-mode").value || "graphics",
     };
     const subtitle = byId("subtitle-file").files[0];
     if (subtitle) {

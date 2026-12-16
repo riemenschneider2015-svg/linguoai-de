@@ -460,3 +460,13 @@ class WebApiTests(unittest.TestCase):
             self.assertEqual(
                 jobs.get(uploaded.json()["id"], "alice")["input_ref"], "drive:new-file"
             )
+
+    def test_study_summary_options_validation_and_capabilities(self):
+        self.login()
+        valid = self.upload(study_summary=True, study_summary_mode="graphics")
+        self.assertEqual(valid.status_code, 201, valid.text)
+        opts = valid.json()["options"]
+        self.assertIs(opts["study_summary"], True)
+        self.assertEqual(opts["study_summary_mode"], "graphics")
+        invalid = self.upload(study_summary=True, study_summary_mode="powerpoint")
+        self.assertEqual(invalid.status_code, 422)

@@ -976,6 +976,14 @@ _UKRAINIAN: dict[str, str] = {
     "Transkript optional mit Gemini korrigieren": (
         "За бажанням виправляти транскрипт через Gemini"
     ),
+    "Lernzusammenfassung erstellen": "Створити навчальний конспект",
+    "Fakten-Lernzusammenfassung als PDF erstellen": (
+        "Створити конспект фактів у PDF"
+    ),
+    "Mit Grafiken & Animation": "Із графікою та анімацією",
+    "Nur Text-Zusammenfassung": "Лише текстовий конспект",
+    "Lernhilfe (PDF)": "Конспект (PDF)",
+    "Grafik & Animation": "Графіка та анімація",
     "Strg+O: Datei · Strg+Enter: Start · Esc: Abbrechen": (
         "Ctrl+O: файл · Ctrl+Enter: старт · Esc: скасувати"
     ),

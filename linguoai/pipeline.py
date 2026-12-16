@@ -35,6 +35,13 @@ from .errors import (
 from .media import MediaTools
 from .runtime import check_cancelled, redact_secrets
 from .speech import create_synthesizer
+from .study_summary import (
+    LocalStudySummarizer,
+    StudySummary,
+    create_study_summarizer,
+    render_study_summary_html,
+    render_study_summary_pdf,
+)
 from .subtitles import find_sidecar, read_srt, render_srt, speech_segments
 from .text import coalesce_segments, deduplicate_overlapping_segments, sanitize_segments
 from .timing import (
@@ -73,6 +80,7 @@ class VideoDubbingPipeline:
         optimizer: Any | None = None,
         timing_optimizer: Any | None = None,
         synthesizer: Any | None = None,
+        summarizer: Any | None = None,
         cancel_event: threading.Event | None = None,
     ) -> None:
         # Eine gleichnamige SRT kann auch im Ordnerbetrieb pro Video gefunden werden.
@@ -100,6 +108,10 @@ class VideoDubbingPipeline:
         ):
             self.timing_optimizer = GeminiTimingOptimizer(self.config, logger=self._log)
         self.synthesizer = synthesizer or create_synthesizer(self.config, logger=self._log)
+        self._custom_summarizer = summarizer is not None
+        self.summarizer = summarizer
+        if self.config.study_summary and self.summarizer is None:
+            self.summarizer = create_study_summarizer(self.config, logger=self._log)
 
     def cancel(self) -> None:
         self.cancel_event.set()
@@ -243,6 +255,21 @@ class VideoDubbingPipeline:
         original_srt, translated_srt = self._subtitle_paths(output)
         partial_original_srt = original_srt.with_name(f".{original_srt.name}.{token}.partial")
         partial_translated_srt = translated_srt.with_name(f".{translated_srt.name}.{token}.partial")
+        include_graphics = self.config.study_summary_mode == "graphics"
+        summary_pdf: Path | None = None
+        summary_html: Path | None = None
+        partial_summary_pdf: Path | None = None
+        partial_summary_html: Path | None = None
+        if self.config.study_summary:
+            summary_pdf, summary_html = self._summary_paths(
+                output,
+                include_graphics=include_graphics,
+            )
+            partial_summary_pdf = summary_pdf.with_name(f".{summary_pdf.name}.{token}.partial")
+            if summary_html is not None:
+                partial_summary_html = summary_html.with_name(
+                    f".{summary_html.name}.{token}.partial"
+                )
 
         safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "-", source.stem)[:40] or "video"
         temp_root = str(self.config.temp_directory) if self.config.temp_directory else None
@@ -336,6 +363,8 @@ class VideoDubbingPipeline:
                         file_count,
                     ),
                 )
+                # Ungekürzte Fakten vor der zeitlichen TTS-Anpassung für die Lernhilfe bewahren.
+                summary_segments = list(translated_segments)
 
                 if self.config.tts_engine == "chatterbox":
                     self._release_upstream_models_for_tts()
@@ -432,15 +461,40 @@ class VideoDubbingPipeline:
                 partial_translated_srt.write_text(
                     render_srt(translated_segments), encoding="utf-8", newline="\n"
                 )
-                check_cancelled(self.cancel_event)
-                self._publish_artifacts(
-                    (
-                        (partial_original_srt, original_srt),
-                        (partial_translated_srt, translated_srt),
-                        # Das Video ist der Abschluss-Marker und wird zuletzt sichtbar.
-                        (partial_video, output),
+                artifacts: list[tuple[Path, Path]] = [
+                    (partial_original_srt, original_srt),
+                    (partial_translated_srt, translated_srt),
+                ]
+                published_summary_pdf: Path | None = None
+                published_summary_html: Path | None = None
+                if self.config.study_summary and summary_pdf is not None:
+                    summary_doc = self._build_study_summary(
+                        summary_segments,
+                        source_name=source.name,
+                        media_duration=media_duration,
+                        source=source,
+                        file_index=file_index,
+                        file_count=file_count,
+                        warnings=warnings,
                     )
+                    if partial_summary_pdf is not None:
+                        partial_summary_pdf.write_bytes(render_study_summary_pdf(summary_doc))
+                        artifacts.append((partial_summary_pdf, summary_pdf))
+                        published_summary_pdf = summary_pdf
+                    if summary_html is not None and partial_summary_html is not None:
+                        partial_summary_html.write_text(
+                            render_study_summary_html(summary_doc),
+                            encoding="utf-8",
+                            newline="\n",
+                        )
+                        artifacts.append((partial_summary_html, summary_html))
+                        published_summary_html = summary_html
+                artifacts.append(
+                    # Das Video ist der Abschluss-Marker und wird zuletzt sichtbar.
+                    (partial_video, output),
                 )
+                check_cancelled(self.cancel_event)
+                self._publish_artifacts(tuple(artifacts))
 
                 self._emit_for_file(
                     100,
@@ -458,13 +512,23 @@ class VideoDubbingPipeline:
                     source_language=source_language,
                     segment_count=len(translated_segments),
                     warnings=tuple(warnings.items),
+                    summary_pdf=published_summary_pdf,
+                    summary_html=published_summary_html,
                 )
         except OSError as exc:
             raise FileOperationError(
                 f"Dateizugriff für {output.name} fehlgeschlagen: {exc}"
             ) from exc
         finally:
-            for partial in (partial_video, partial_original_srt, partial_translated_srt):
+            for partial in (
+                partial_video,
+                partial_original_srt,
+                partial_translated_srt,
+                partial_summary_pdf,
+                partial_summary_html,
+            ):
+                if partial is None:
+                    continue
                 try:
                     partial.unlink(missing_ok=True)
                 except OSError as exc:
@@ -529,7 +593,19 @@ class VideoDubbingPipeline:
         if source.resolve() == output.resolve():
             raise ConfigurationError("Quelldatei und Zieldatei dürfen nicht identisch sein.")
         original_srt, translated_srt = self._subtitle_paths(output)
-        targets = (output, original_srt, translated_srt)
+        summary_targets = (
+            tuple(
+                path
+                for path in self._summary_paths(
+                    output,
+                    include_graphics=(self.config.study_summary_mode == "graphics"),
+                )
+                if path is not None
+            )
+            if self.config.study_summary
+            else ()
+        )
+        targets = (output, original_srt, translated_srt, *summary_targets)
         self._enforce_windows_path_limit(targets)
         if subtitle_path is not None:
             self.config.validate_subtitle_input(subtitle_path)
@@ -774,6 +850,92 @@ class VideoDubbingPipeline:
             Path(f"{base}.translated.srt"),
         )
 
+    @staticmethod
+    def _summary_paths(
+        output: Path,
+        *,
+        include_graphics: bool,
+    ) -> tuple[Path, Path | None]:
+        base = output.with_suffix("")
+        return (
+            Path(f"{base}.summary.pdf"),
+            Path(f"{base}.summary.html") if include_graphics else None,
+        )
+
+    def _build_study_summary(
+        self,
+        segments: Sequence[Segment],
+        *,
+        source_name: str,
+        media_duration: float,
+        source: Path,
+        file_index: int,
+        file_count: int,
+        warnings: MutableWarnings,
+    ) -> StudySummary:
+        include_graphics = self.config.study_summary_mode == "graphics"
+        mode_note = (
+            "Erstelle Fakten-Lernzusammenfassung (PDF + Grafik/Animation) …"
+            if include_graphics
+            else "Erstelle kompakte Fakten-Lernzusammenfassung (Nur Text-PDF) …"
+        )
+        self._emit_for_file(
+            94,
+            Stage.SUMMARIZING,
+            mode_note,
+            source,
+            file_index,
+            file_count,
+        )
+        summarizer = self.summarizer
+        if summarizer is None:
+            summarizer = create_study_summarizer(self.config, logger=self._log)
+            self.summarizer = summarizer
+        if not self.config.gemini_api_key.strip() and isinstance(summarizer, LocalStudySummarizer):
+            self._log(
+                "Kein Gemini API-Key hinterlegt; Lernzusammenfassung wird lokal aus den "
+                "übersetzten Fakten erstellt."
+            )
+        try:
+            summary = summarizer.summarize(
+                segments,
+                source_name=source_name,
+                media_duration=media_duration,
+                cancel_event=self.cancel_event,
+            )
+        except CancelledError:
+            raise
+        except Exception as exc:
+            safe_error = redact_secrets(
+                exc,
+                self.config.deepl_api_key,
+                self.config.gemini_api_key,
+                os.environ.get("HF_TOKEN", ""),
+                os.environ.get("HUGGING_FACE_HUB_TOKEN", ""),
+            )
+            warnings.add(
+                f"KI-Lernzusammenfassung fehlgeschlagen ({safe_error[:180]}). "
+                "Es wurde eine lokale Fakten-Zusammenfassung erstellt."
+            )
+            self._log(
+                "KI-Lernzusammenfassung fehlgeschlagen; wechsle auf lokale Fakten-Zusammenfassung."
+            )
+            summary = LocalStudySummarizer(self.config).summarize(
+                segments,
+                source_name=source_name,
+                media_duration=media_duration,
+                cancel_event=self.cancel_event,
+            )
+        self._emit_for_file(
+            98,
+            Stage.SUMMARIZING,
+            "Lernzusammenfassung erstellt",
+            source,
+            file_index,
+            file_count,
+        )
+        return summary
+
     def _emit_for_file(
         self,
         local_percent: float,
@@ -983,6 +1145,7 @@ class VideoDubbingPipeline:
             self.translator,
             self.optimizer,
             self.timing_optimizer,
+            self.summarizer,
             self.synthesizer,
         ):
             self._close_service(service)
@@ -1021,3 +1184,23 @@ class VideoDubbingPipeline:
             preflight = getattr(service, "preflight", None)
             if preflight:
                 preflight()
+        if self.summarizer is not None:
+            preflight = getattr(self.summarizer, "preflight", None)
+            if preflight:
+                try:
+                    preflight()
+                except Exception as exc:
+                    if self._custom_summarizer:
+                        raise
+                    safe_error = redact_secrets(
+                        exc,
+                        self.config.deepl_api_key,
+                        self.config.gemini_api_key,
+                        os.environ.get("HF_TOKEN", ""),
+                        os.environ.get("HUGGING_FACE_HUB_TOKEN", ""),
+                    )
+                    self._log(
+                        "Hinweis: Gemini-Lernzusammenfassung vorab nicht bereit "
+                        f"({safe_error[:180]}); nutze lokalen Fallback."
+                    )
+                    self.summarizer = LocalStudySummarizer(self.config)

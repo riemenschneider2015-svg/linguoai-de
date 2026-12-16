@@ -402,3 +402,41 @@ def test_successful_compensation_forgets_orphan_without_claim(store):
     store.register_orphan("unattached", delay_seconds=0)
     store.delete_orphan("unattached")
     assert store.orphan_cleanup_records() == []
+
+
+def test_study_summary_capabilities_and_completion_requirements(store):
+    graphics_job = store.create(
+        "alice",
+        "lecture.mp4",
+        {"target_language": "de", "study_summary": True, "study_summary_mode": "graphics"},
+    )
+    store.queue(graphics_job["id"], "alice", "ref-g", 10)
+    assert store.claim("legacy-worker", {"translation_services": ["google"]}) is None
+    lease = store.claim("summary-worker", {"study_summary": True})
+    assert lease["id"] == graphics_job["id"]
+
+    for name in ("video", "original_srt", "translated_srt", "summary_pdf"):
+        store.add_artifact(
+            lease["id"], "summary-worker", lease["lease_token"], name, f"r-{name}", 4
+        )
+    with pytest.raises(JobConflict):
+        store.complete(lease["id"], "summary-worker", lease["lease_token"])
+    store.add_artifact(
+        lease["id"], "summary-worker", lease["lease_token"], "summary_html", "r-h", 4
+    )
+    done = store.complete(lease["id"], "summary-worker", lease["lease_token"])
+    assert done["status"] == "completed"
+
+    text_job = store.create(
+        "alice",
+        "notes.mp4",
+        {"target_language": "de", "study_summary": True, "study_summary_mode": "text"},
+    )
+    store.queue(text_job["id"], "alice", "ref-t", 10)
+    lease_t = store.claim("summary-worker", {"study_summary": True})
+    for name in ("video", "original_srt", "translated_srt", "summary_pdf"):
+        store.add_artifact(
+            lease_t["id"], "summary-worker", lease_t["lease_token"], name, f"t-{name}", 4
+        )
+    done_t = store.complete(lease_t["id"], "summary-worker", lease_t["lease_token"])
+    assert done_t["status"] == "completed"

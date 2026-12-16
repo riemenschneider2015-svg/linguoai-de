@@ -129,7 +129,7 @@
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
 <h3>Download en pak LinguoAI uit</h3>
-<p><a class="button" download="" href="/downloads/LinguoAI-2.4.0-source.zip">Download LinguoAI 2.4.0 ↓</a></p>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.5.0-source.zip">Download LinguoAI 2.5.0 ↓</a></p>
 <p>Download het ZIP-bestand. Klik er met de rechtermuisknop op in de downloadmap en selecteer 'Alles uitpakken'. Open vervolgens de uitgepakte map.</p>
 <p class="step-result">Je hebt gelijk als je het bestand hebt <code>pyproject.toml</code> en de map <code>linguoai</code> zie.</p>
 </div></li>
@@ -154,8 +154,9 @@
 <li>Controleer de naam van het gevonden SRT-bestand. Klik voor een ander bestand op <span data-i18n-ignore="">„SRT …“</span>.</li>
 <li>Kies de taal van de ondertitels en de gewenste doeltaal.</li>
 <li>Voor deze eerste test selecteert u “Google Translate · online” en “Edge TTS · online”.</li>
+<li>Vink indien gewenst ‘Fakten-Lernzusammenfassung als PDF erstellen’ aan en kies tussen ‘Mit Grafiken &amp; Animation’ of ‘Nur Text-Zusammenfassung’.</li>
 <li>Klik op ‘Verarbeitung starten’.</li>
-<li>Zodra ‘FERTIG’ verschijnt, klikt u op ‘Video öffnen’. Klik op ‘Ordner öffnen’ om de video en beide SRT-bestanden te vinden.</li>
+<li>Zodra ‘FERTIG’ verschijnt, klikt u op ‘Video öffnen’ of opent u ‘Lernhilfe (PDF)’ of ‘Grafik &amp; Animation’. ‘Ordner öffnen’ toont alle gemaakte bestanden.</li>
 </ol>
 <aside class="guide-note"><strong>Goed om te weten</strong><p>In deze eenvoudige test ontvangen Google en Microsoft tekst voor vertaling en spraak. De nieuwe stem vervangt al het voorgaande geluid, inclusief muziek. Uw originele bestand blijft intact.</p></aside>
 </section>
@@ -168,6 +169,11 @@
 <p>Vanaf versie 2.4.0 controleert de desktopapp bij het opstarten of er op GitHub een nieuwe stabiele versie is. Open je LinguoAI via start.bat, kies dan ‘Ja’ om de update te downloaden. De app controleert de update en activeert deze de volgende keer dat je de app opent. Met ‘Nee’ sla je alleen deze versie over.</p>
 <p>Onder ‘Start’ → ‘Systemcheck’ kun je met ‘Nach Updates suchen’ op elk moment zelf op updates controleren. Schakel ‘Beim Start prüfen’ uit als je alleen handmatig wilt controleren.</p>
 <p>Gebruik je een versie van vóór 2.4.0? Download eenmalig het nieuwste ZIP-bestand en stel LinguoAI in een nieuwe map in.</p>
+</div></details>
+<details class="guide-detail" id="lernhilfe"><summary>Hoe maak ik een feitelijke studiesamenvatting als PDF?</summary><div>
+<p>Vink het selectievakje voor de studiesamenvatting als PDF aan in de desktop-app, Google Colab of Video Studio. In de modus ‘Mit Grafiken &amp; Animation’ ontstaan naast de video en SRT-bestanden een gestructureerde PDF met stroomdiagram en stappenkaarten én een interactieve offline HTML-animatie met flashcards en quiz. In de modus ‘Nur Text-Zusammenfassung’ wordt een compacte tekstuele PDF met kernfeiten gemaakt.</p>
+<p>Met een ingestelde Gemini-sleutel haalt een strikte feitenprompt uitsluitend kernfeiten, definities, getallen en regels naar boven; zonder API-sleutel neemt een lokale offline extractor het automatisch over.</p>
+<pre><code>.\.venv\Scripts\python.exe -m linguoai --input film.mp4 --srt original.srt --source-language en --language de --study-summary --study-summary-mode graphics --output film.de.mp4</code></pre>
 </div></details>
 <details class="guide-detail"><summary>“vleugelet” wordt niet gevonden</summary><div><p>Installeer App Installer van Microsoft via de Microsoft Store of werk de app daar bij. Open daarna PowerShell opnieuw en herhaal stap 2.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Open Microsoft-instructies ↗</a></div></details>
 <details class="guide-detail"><summary>Python of FFmpeg is niet gevonden</summary><div>
@@ -270,8 +276,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <summary>Python-Wheel</summary>
 <div>
 <p>Het kant-en-klare pakket voor een bestaande Python-omgeving; FFmpeg is nog steeds vereist.</p>
-<p><a class="text-link" download="" href="/downloads/linguoai-2.4.0-py3-none-any.whl">Laad Wheel ↓</a></p>
-<pre><code>python -m pip install ".\linguoai-2.4.0-py3-none-any.whl[desktop]"
+<p><a class="text-link" download="" href="/downloads/linguoai-2.5.0-py3-none-any.whl">Laad Wheel ↓</a></p>
+<pre><code>python -m pip install ".\linguoai-2.5.0-py3-none-any.whl[desktop]"
 python -m linguoai</code></pre>
 </div>
 </details>

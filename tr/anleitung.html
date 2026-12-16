@@ -129,7 +129,7 @@
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
 <h3>LinguoAI’ı indir ve dosyalarını ayıkla</h3>
-<p><a class="button" download="" href="/downloads/LinguoAI-2.4.0-source.zip">LinguoAI 2.4.0 indir ↓</a></p>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.5.0-source.zip">LinguoAI 2.5.0 indir ↓</a></p>
 <p>ZIP dosyasını indir. İndirilenler klasöründe dosyaya sağ tıkla ve «Tümünü ayıkla» seçeneğini seç. Ardından ayıklanan klasörü aç.</p>
 <p class="step-result">Doğru klasördeysen <code>pyproject.toml</code> dosyasını ve <code>linguoai</code> klasörünü görürsün.</p>
 </div></li>
@@ -154,8 +154,9 @@
 <li>Bulunan SRT dosyasının adını kontrol et. Başka bir dosya seçmek için şu düğmeyi kullan: <span data-i18n-ignore="">„SRT …“</span>.</li>
 <li>Altyazının dilini ve hedef dili seç.</li>
 <li>İlk deneme için “Google Translate · online” ve “Edge TTS · online” seçeneklerini seçin.</li>
+<li>İsterseniz “Fakten-Lernzusammenfassung als PDF erstellen” kutucuğunu işaretleyin ve “Mit Grafiken &amp; Animation” veya “Nur Text-Zusammenfassung” seçeneğini seçin.</li>
 <li>“Verarbeitung starten” düğmesine tıkla.</li>
-<li>“FERTIG” yazısını gördüğünde “Video öffnen” düğmesine tıkla. Videoyu ve iki SRT dosyasını içeren klasörü açmak için “Ordner öffnen” düğmesine tıkla.</li>
+<li>“FERTIG” yazısını gördüğünde “Video öffnen” düğmesine tıklayabilir, oluşturulan “Lernhilfe (PDF)” veya “Grafik &amp; Animation” dosyasını açabilirsin. “Ordner öffnen” tüm çıktı dosyalarını gösterir.</li>
 </ol>
 <aside class="guide-note"><strong>Bilmenizde fayda var</strong><p>Bu basit denemede çeviri ve ses oluşturma için Google ve Microsoft’a metin gönderilir. Yeni ses, müzik dahil önceki sesin tamamının yerini alır. Orijinal dosyan korunur.</p></aside>
 </section>
@@ -168,6 +169,11 @@
 <p>2.4.0 sürümünden itibaren masaüstü uygulaması açılışta GitHub’da yeni bir kararlı sürüm olup olmadığını kontrol eder. LinguoAI’ı start.bat ile açıyorsan güncellemeyi indirmek için “Evet”i seç. Uygulama güncellemeyi doğrular ve bir sonraki açılışta etkinleştirir. “Hayır” yalnızca bu sürümü atlar.</p>
 <p>“Start” → “Systemcheck” bölümünde “Nach Updates suchen” ile istediğin zaman güncellemeleri kontrol edebilirsin. Otomatik kontrolü kapatmak için “Beim Start prüfen” işaretini kaldır.</p>
 <p>2.4.0’dan önceki bir sürümü mü kullanıyorsun? En güncel ZIP dosyasını bir kez indir ve LinguoAI’ı yeni bir klasöre kur.</p>
+</div></details>
+<details class="guide-detail" id="lernhilfe"><summary>Temel gerçekleri içeren PDF öğrenme özetini nasıl oluştururum?</summary><div>
+<p>Masaüstü uygulamasında, Google Colab veya Video Studio’da PDF öğrenme özeti onay kutusunu işaretleyin. “Mit Grafiken &amp; Animation” modunda video ve SRT dosyalarının yanında akış diyagramı ve adım kartları içeren yapılandırılmış bir PDF ile bilgi kartları ve test barındıran etkileşimli çevrimdışı bir HTML grafiği oluşturulur. “Nur Text-Zusammenfassung” modunda ise yalnızca temel gerçeklerden oluşan yoğun bir metin PDF’i üretilir.</p>
+<p>Bir Gemini anahtarı tanımlandığında katı bir gerçek odaklı istem yalnızca temel ifadeleri, tanımları, sayıları ve kuralları ayıklar; API anahtarı yoksa otomatik olarak yerel çevrimdışı çıkarıcı çalışır.</p>
+<pre><code>.\.venv\Scripts\python.exe -m linguoai --input film.mp4 --srt original.srt --source-language en --language de --study-summary --study-summary-mode graphics --output film.de.mp4</code></pre>
 </div></details>
 <details class="guide-detail"><summary>«winget» bulunamıyor</summary><div><p>Microsoft Store’dan Microsoft’un Uygulama Yükleyicisi’ni yükle veya güncelle. Ardından PowerShell’i yeniden aç ve 2. adımı tekrarla.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Microsoft rehberini aç ↗</a></div></details>
 <details class="guide-detail"><summary>Python veya FFmpeg bulunamıyor</summary><div>
@@ -270,8 +276,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <summary>Python-Wheel</summary>
 <div>
 <p>Mevcut bir Python ortamı için tamamlanmış paket; FFmpeg hala gereklidir.</p>
-<p><a class="text-link" download="" href="/downloads/linguoai-2.4.0-py3-none-any.whl">Yük Wheel ↓</a></p>
-<pre><code>python -m pip install ".\linguoai-2.4.0-py3-none-any.whl[desktop]"
+<p><a class="text-link" download="" href="/downloads/linguoai-2.5.0-py3-none-any.whl">Yük Wheel ↓</a></p>
+<pre><code>python -m pip install ".\linguoai-2.5.0-py3-none-any.whl[desktop]"
 python -m linguoai</code></pre>
 </div>
 </details>

@@ -239,6 +239,26 @@ class CliTests(unittest.TestCase):
         self.assertEqual(FakePipeline.last_config.chatterbox_exaggeration, 0.7)
         self.assertEqual(FakePipeline.last_config.chatterbox_cfg_weight, 0.35)
 
+    def test_study_summary_flags_reach_shared_config(self) -> None:
+        with mock.patch("linguoai.cli.VideoDubbingPipeline", FakePipeline):
+            exit_code = main(
+                [
+                    "-i",
+                    "input.mp4",
+                    "-o",
+                    "output.mp4",
+                    "-s",
+                    "google",
+                    "--study-summary",
+                    "--study-summary-mode",
+                    "text",
+                    "--quiet",
+                ]
+            )
+        self.assertEqual(exit_code, 0)
+        self.assertTrue(FakePipeline.last_config.study_summary)
+        self.assertEqual(FakePipeline.last_config.study_summary_mode, "text")
+
 
 if __name__ == "__main__":
     unittest.main()

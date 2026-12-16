@@ -51,6 +51,8 @@ ARTIFACT_NAMES = {
     "video": ".mp4",
     "original_srt": ".original.srt",
     "translated_srt": ".translated.srt",
+    "summary_pdf": ".summary.pdf",
+    "summary_html": ".summary.html",
 }
 
 
@@ -67,6 +69,8 @@ class JobOptions(BaseModel):
     translation_service: str = "google"
     tts_engine: str = "edge"
     tts_voice: str | None = Field(default=None, max_length=100)
+    study_summary: bool = False
+    study_summary_mode: Literal["graphics", "text"] = "graphics"
 
     def checked(self) -> dict[str, Any]:
         data = self.model_dump(exclude={"subtitle_text"})
@@ -425,6 +429,8 @@ def create_app(
                             "video": "Video",
                             "original_srt": "Original-Untertitel",
                             "translated_srt": "Übersetzte Untertitel",
+                            "summary_pdf": "Lernzusammenfassung (PDF)",
+                            "summary_html": "Erklär-Grafik & Animation (HTML)",
                         }[name],
                         "download_url": (
                             f"{settings.public_path}/api/jobs/{row['id']}/artifacts/{name}"
@@ -534,6 +540,7 @@ def create_app(
             "upload_protocol": "chunks-v1",
             "storage": settings.storage_backend,
             "worker_online": bool(recent),
+            "study_summary": not recent or any(bool(caps.get("study_summary")) for caps in recent),
             "languages": LANGUAGES,
             "retention_hours": settings.retention_seconds / 3600,
             "translation_services": [

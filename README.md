@@ -10,8 +10,8 @@ Direkte Einstiege:
 
 - [Projektwebsite mit Download und Anleitung](https://linguoai.de/)
 - [Google-Colab-Anleitung öffnen](https://linguoai.de/colab.html)
-- [Quellcode-ZIP 2.4.0 herunterladen](https://linguoai.de/downloads/LinguoAI-2.4.0-source.zip)
-- [Änderungen in Version 2.4.0](CHANGELOG.md)
+- [Quellcode-ZIP 2.5.0 herunterladen](https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip)
+- [Änderungen in Version 2.5.0](CHANGELOG.md)
 
 ## Desktop aktualisieren
 
@@ -37,7 +37,7 @@ Kommandozeile, Studio und Colab werden durch Desktop-Updates nicht verändert.
 
 ## Video mit vorhandenen Untertiteln übersetzen
 
-LinguoAI 2.4.0 übernimmt Text und Zeitmarken aus einer SRT-Datei. Für diesen Weg brauchst du
+LinguoAI 2.5.0 übernimmt Text und Zeitmarken aus einer SRT-Datei. Für diesen Weg brauchst du
 Python, FFmpeg und den gewählten Übersetzungs- und Stimmdienst. Whisper und Parakeet sind optional.
 
 ```powershell
@@ -79,9 +79,32 @@ Video
 ```
 
 Das Quellvideo wird nicht verändert. Neben dem neu vertonten Video entstehen eine
-Original-Untertiteldatei (`*.original.srt`) und eine übersetzte Untertiteldatei
-(`*.translated.srt`). Bei einem Fehler werden unvollständige Ergebnisgruppen nicht als
+Original-Untertiteldatei (`*.original.srt`), eine übersetzte Untertiteldatei
+(`*.translated.srt`) sowie – falls der Haken für die Lernhilfe gesetzt ist – eine
+kompakte Fakten-Lernzusammenfassung als PDF (`*.summary.pdf`) und im Modus
+`graphics` zusätzlich eine interaktive Grafik- und Animationsseite (`*.summary.html`).
+Bei einem Fehler werden unvollständige Ergebnisgruppen nicht als
 fertige Ausgabe stehen gelassen.
+
+## Optionale Fakten-Lernzusammenfassung (PDF & Grafik/Animation)
+
+Per Haken auf Desktop, in Google Colab, im Video Studio oder per CLI (`--study-summary`)
+erstellt LinguoAI zusätzlich eine destillierte Lernhilfe ausschließlich aus den
+wichtigsten Fakten, Zahlen, Definitionen und Kernregeln des Videos (`linguoai/study_summary.py`):
+
+- `--study-summary-mode graphics` (Standard): erzeugt `<name>.summary.pdf` samt
+  Ablaufdiagramm und visuellen Schrittkarten sowie `<name>.summary.html` mit
+  animiertem SVG-Schaubild, Abhakliste und Lernkarten.
+- `--study-summary-mode text`: erzeugt `<name>.summary.pdf` als kompakte, reine
+  Fakten-Zusammenfassung ohne Grafikteil.
+
+Ist ein `GEMINI_API_KEY` konfiguriert, nutzt LinguoAI den strengen Fakten-Prompt
+(`FACT_SUMMARY_SYSTEM_PROMPT` / `build_fact_summary_prompt`). Ohne API-Schlüssel oder
+bei einem KI-Ausfall springt automatisch ein deterministischer Offline-Extraktor ein.
+
+```powershell
+python -m linguoai --input "C:\Videos\quelle.mp4" --srt "original.srt" --source-language en --language de --study-summary --study-summary-mode graphics --output "C:\Videos\quelle.de.mp4"
+```
 
 ## Optionale CPU-Spracherkennung mit Parakeet
 
@@ -584,7 +607,7 @@ Das Notebook liegt außerdem unter
    eintragen, den Auftrag starten und die Ergebnisdateien herunterladen oder nach Drive kopieren.
 
 Alternativ kann in der Startzelle `PROJECT_SOURCE = "upload_zip"` gewählt und das
-[Quellcode-ZIP](https://linguoai.de/downloads/LinguoAI-2.4.0-source.zip) ungeöffnet
+[Quellcode-ZIP](https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip) ungeöffnet
 hochgeladen werden. Eine eigene installierbare Git-Quelle kann über `PROJECT_SOURCE = "git"`
 und `GIT_URL` verwendet werden. Beide Wege sind für eigene oder zuvor geänderte Projektfassungen
 nützlich.

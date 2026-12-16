@@ -788,6 +788,58 @@ class ColabTests(unittest.TestCase):
                 _copy_file_cancellable(source, destination, cancel_event)
             self.assertFalse(destination.exists())
 
+    def test_colab_job_returns_study_summary_artifacts_when_enabled(self) -> None:
+        from functools import partial
+
+        from linguoai.pipeline import VideoDubbingPipeline
+        from tests.test_pipeline import FakeMedia, FakeSynthesizer, FakeTranslator
+
+        cue = "1\n00:00:00,250 --> 00:00:01,750\nWichtiger Lernfakt eins.\n"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            video = root / "video.mp4"
+            video.write_bytes(b"video")
+            caption = root / "caption.srt"
+            caption.write_text(cue, encoding="utf-8")
+            media = FakeMedia()
+            media.probe_duration = mock.Mock(return_value=2.0)
+            media.extract_audio_chunks = mock.Mock(side_effect=AssertionError)
+            with (
+                mock.patch("linguoai.colab_ui.COLAB_ROOT", root),
+                mock.patch("linguoai.colab_ui.JOB_ROOT", root / "jobs"),
+                mock.patch("linguoai.colab_ui.OUTPUT_ROOT", root / "outputs"),
+                mock.patch("linguoai.colab_ui._schedule_output_cleanup"),
+                mock.patch(
+                    "linguoai.colab_ui.shutil.disk_usage",
+                    return_value=SimpleNamespace(free=10 * 1024**3),
+                ),
+                mock.patch(
+                    "linguoai.colab_ui.VideoDubbingPipeline",
+                    partial(
+                        VideoDubbingPipeline,
+                        media=media,
+                        translator=FakeTranslator(),
+                        synthesizer=FakeSynthesizer(),
+                    ),
+                ),
+            ):
+                options = self.batch_options()
+                options.pop("uploaded_videos")
+                options.pop("drive_paths")
+                status, downloads = process_colab_job(
+                    str(video),
+                    "",
+                    uploaded_subtitle=str(caption),
+                    study_summary=True,
+                    study_summary_mode="graphics",
+                    **options,
+                )
+            self.assertIn("Fertig", status)
+            self.assertEqual(len(downloads), 5)
+            self.assertTrue(downloads[3].endswith(".summary.pdf"))
+            self.assertTrue(downloads[4].endswith(".summary.html"))
+            self.assertTrue(Path(downloads[3]).read_bytes().startswith(b"%PDF-"))
+
 
 if __name__ == "__main__":
     unittest.main()

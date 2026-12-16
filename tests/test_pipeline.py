@@ -563,6 +563,116 @@ class PipelineTests(unittest.TestCase):
                 {"demo-mkv.translated-en.mp4", "demo-mp4.translated-en.mp4"},
             )
 
+    def test_study_summary_generates_pdf_and_graphics_artifacts(self) -> None:
+        from linguoai.study_summary import StudyFact, StudySection, StudySummary
+
+        class FakeSummarizer:
+            def __init__(self) -> None:
+                self.preflighted = False
+                self.closed = False
+                self.seen_texts: list[str] = []
+
+            def preflight(self) -> None:
+                self.preflighted = True
+
+            def close(self) -> None:
+                self.closed = True
+
+            def summarize(self, segments, **kwargs):
+                self.seen_texts = [seg.text for seg in segments]
+                return StudySummary(
+                    title="Fakten-Lernhilfe",
+                    tldr="Kurze Übersicht wichtiger Fakten.",
+                    language="de",
+                    duration_label="00:02",
+                    key_facts=(StudyFact("Kernfakt eins", "Details.", "00:00"),),
+                    sections=(StudySection("Grundlagen", ("Regel 1 beachten",)),),
+                    key_terms=(),
+                    review_questions=(),
+                )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "input.mp4"
+            source.write_bytes(b"video")
+            output = root / "out" / "lesson.mp4"
+            summarizer = FakeSummarizer()
+            stages: list[str] = []
+            pipeline = VideoDubbingPipeline(
+                AppConfig(
+                    target_language="de",
+                    adaptive_timing=False,
+                    study_summary=True,
+                    study_summary_mode="graphics",
+                ),
+                media=FakeMedia(),
+                transcriber=FakeTranscriber(),
+                translator=FakeTranslator(),
+                synthesizer=FakeSynthesizer(),
+                summarizer=summarizer,
+                event_sink=lambda update: stages.append(update.stage.value),
+            )
+            result = pipeline.run_path(source, output)
+            self.assertEqual(len(result.completed), 1)
+            item = result.completed[0]
+            self.assertIsNotNone(item.summary_pdf)
+            self.assertIsNotNone(item.summary_html)
+            assert item.summary_pdf is not None and item.summary_html is not None
+            self.assertTrue(item.summary_pdf.read_bytes().startswith(b"%PDF-"))
+            self.assertIn("<!doctype html>", item.summary_html.read_text(encoding="utf-8"))
+            self.assertTrue(summarizer.preflighted)
+            self.assertTrue(summarizer.closed)
+            self.assertIn("summarizing", stages)
+
+    def test_study_summary_text_mode_and_fallback_when_summarizer_fails(self) -> None:
+        class FailingSummarizer:
+            def summarize(self, segments, **kwargs):
+                raise RuntimeError("quota unavailable")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "input.mp4"
+            source.write_bytes(b"video")
+            output = root / "lesson.mp4"
+            pipeline = VideoDubbingPipeline(
+                AppConfig(
+                    target_language="de",
+                    adaptive_timing=False,
+                    study_summary=True,
+                    study_summary_mode="text",
+                ),
+                media=FakeMedia(),
+                transcriber=FakeTranscriber(),
+                translator=FakeTranslator(),
+                synthesizer=FakeSynthesizer(),
+                summarizer=FailingSummarizer(),
+            )
+            result = pipeline.run_path(source, output)
+            self.assertEqual(len(result.completed), 1)
+            item = result.completed[0]
+            self.assertIsNotNone(item.summary_pdf)
+            self.assertIsNone(item.summary_html)
+            assert item.summary_pdf is not None
+            self.assertTrue(item.summary_pdf.read_bytes().startswith(b"%PDF-"))
+            self.assertFalse(output.with_name("lesson.summary.html").exists())
+            self.assertTrue(any("Offline" in w or "lokale" in w for w in item.warnings))
+
+            # Ein zweiter Lauf ohne --overwrite erkennt bestehende Summary-Dateien.
+            with self.assertRaises(ConfigurationError):
+                VideoDubbingPipeline(
+                    AppConfig(
+                        target_language="de",
+                        adaptive_timing=False,
+                        study_summary=True,
+                        study_summary_mode="text",
+                        overwrite=False,
+                    ),
+                    media=FakeMedia(),
+                    transcriber=FakeTranscriber(),
+                    translator=FakeTranslator(),
+                    synthesizer=FakeSynthesizer(),
+                ).run_path(source, output)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -14,6 +14,7 @@ from . import __version__
 from .config import (
     ASR_ENGINES,
     PARAKEET_PROFILES,
+    STUDY_SUMMARY_MODES,
     TRANSLATION_SERVICES,
     TTS_DEVICES,
     TTS_ENGINES,
@@ -169,6 +170,17 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="ASR-Text cue-stabil mit Gemini korrigieren",
     )
+    parser.add_argument(
+        "--study-summary",
+        action="store_true",
+        help="Kompakte Fakten-Lernzusammenfassung als PDF erzeugen",
+    )
+    parser.add_argument(
+        "--study-summary-mode",
+        choices=STUDY_SUMMARY_MODES,
+        default="graphics",
+        help="Darstellung der Lernzusammenfassung: graphics (PDF+Grafik/HTML) oder text (nur PDF)",
+    )
     parser.add_argument("--gemini-model", default=gemini_model_from_env())
     parser.add_argument(
         "--gemini-fallback-model",
@@ -267,6 +279,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         context_aware_translation=args.context_aware_translation,
         translation_context_characters=args.translation_context_characters,
         optimize_transcript=args.optimize,
+        study_summary=args.study_summary,
+        study_summary_mode=args.study_summary_mode,
         gemini_model=args.gemini_model,
         gemini_fallback_models=(
             tuple(args.gemini_fallback_model)
@@ -322,6 +336,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Erstellt: {result.output_path}")
         print(f"Untertitel: {result.original_subtitles}")
         print(f"Untertitel: {result.translated_subtitles}")
+        if result.summary_pdf is not None:
+            print(f"Lernzusammenfassung (PDF): {result.summary_pdf}")
+        if result.summary_html is not None:
+            print(f"Lernzusammenfassung (Grafik/HTML): {result.summary_html}")
         for warning in result.warnings:
             print(f"Warnung: {warning}", file=sys.stderr)
     for failure in outcome.failed:

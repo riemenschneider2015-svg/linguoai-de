@@ -130,7 +130,7 @@
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
 <h3>LinguoAI herunterladen und auspacken</h3>
-<p><a class="button" download="" href="/downloads/LinguoAI-2.4.0-source.zip">LinguoAI 2.4.0 herunterladen ↓</a></p>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.5.0-source.zip">LinguoAI 2.5.0 herunterladen ↓</a></p>
 <p>Lade die ZIP-Datei herunter. Klicke sie im Downloadordner mit der rechten Maustaste an und wähle „Alle extrahieren“. Öffne danach den entpackten Ordner.</p>
 <p class="step-result">Du bist richtig, wenn du die Datei <code>pyproject.toml</code> und den Ordner <code>linguoai</code> siehst.</p>
 </div></li>
@@ -155,8 +155,9 @@
 <li>Prüfe den Namen der erkannten SRT-Datei. Eine andere Datei wählst du über <span data-i18n-ignore="">„SRT …“</span>.</li>
 <li>Wähle die Sprache der Untertitel und die gewünschte Zielsprache.</li>
 <li>Für diesen ersten Test „Google Translate · online“ und „Edge TTS · online“ wählen.</li>
+<li>Aktiviere bei Bedarf den Haken „Fakten-Lernzusammenfassung als PDF erstellen“ und wähle zwischen „Mit Grafiken &amp; Animation“ oder „Nur Text-Zusammenfassung“.</li>
 <li>Klicke auf „Verarbeitung starten“.</li>
-<li>Wenn „FERTIG“ erscheint, kannst du „Video öffnen“ wählen. „Ordner öffnen“ zeigt dir das Video und beide SRT-Dateien.</li>
+<li>Wenn „FERTIG“ erscheint, kannst du „Video öffnen“ sowie eine erzeugte „Lernhilfe (PDF)“ oder „Grafik &amp; Animation“ öffnen. „Ordner öffnen“ zeigt alle erzeugten Dateien.</li>
 </ol>
 <aside class="guide-note"><strong>Gut zu wissen</strong><p>Bei diesem einfachen Test erhalten Google und Microsoft Text für Übersetzung und Stimme. Die neue Stimme ersetzt den gesamten bisherigen Ton, auch Musik. Deine Originaldatei bleibt erhalten.</p></aside>
 </section>
@@ -169,6 +170,11 @@
 <p>Ab 2.4.0 prüft die Desktop-App beim Start auf GitHub, ob eine neue stabile Version verfügbar ist. Wenn du LinguoAI über start.bat öffnest, klicke auf „Ja“, um das Update herunterzuladen. Die App prüft es und aktiviert es beim nächsten Öffnen. „Nein“ überspringt nur diese Version.</p>
 <p>Unter „Start“ → „Systemcheck“ kannst du mit „Nach Updates suchen“ jederzeit selbst prüfen. Für rein manuelle Updates entferne das Häkchen bei „Beim Start prüfen“.</p>
 <p>Du nutzt eine Version vor 2.4.0? Lade einmal das aktuelle ZIP herunter und richte LinguoAI in einem neuen Ordner ein.</p>
+</div></details>
+<details class="guide-detail" id="lernhilfe"><summary>Wie erstelle ich eine Fakten-Lernzusammenfassung als PDF?</summary><div>
+<p>Hake in der Desktop-App, in Google Colab oder im Video Studio die Option „Fakten-Lernzusammenfassung als PDF erstellen“ an. Im Modus „Mit Grafiken &amp; Animation“ entstehen neben Video und SRT-Dateien ein strukturiertes PDF mit Ablaufdiagramm und Schrittkarten sowie eine interaktive Offline-HTML-Grafik mit Karteikarten und Quiz. Im Modus „Nur Text-Zusammenfassung“ wird ein reines, dichtes Fakten-PDF erstellt.</p>
+<p>Mit einem hinterlegten Gemini-Schlüssel destilliert ein strenger Fakten-Prompt ausschließlich Kernaussagen, Definitionen, Zahlen und Regeln; ohne API-Schlüssel greift automatisch ein lokaler Offline-Extraktor.</p>
+<pre><code>.\.venv\Scripts\python.exe -m linguoai --input film.mp4 --srt original.srt --source-language en --language de --study-summary --study-summary-mode graphics --output film.de.mp4</code></pre>
 </div></details>
 <details class="guide-detail"><summary>„winget“ wird nicht gefunden</summary><div><p>Installiere oder aktualisiere „App-Installer“ von Microsoft im Microsoft Store. Öffne danach PowerShell neu und wiederhole Schritt 2.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" target="_blank" rel="noopener noreferrer">Microsoft-Anleitung öffnen ↗</a></div></details>
 <details class="guide-detail"><summary>Python oder FFmpeg wird nicht gefunden</summary><div>
@@ -271,8 +277,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <summary>Python-Wheel</summary>
 <div>
 <p>Das fertige Paket für eine vorhandene Python-Umgebung; FFmpeg wird weiterhin benötigt.</p>
-<p><a class="text-link" download="" href="/downloads/linguoai-2.4.0-py3-none-any.whl">Wheel laden ↓</a></p>
-<pre><code>python -m pip install ".\linguoai-2.4.0-py3-none-any.whl[desktop]"
+<p><a class="text-link" download="" href="/downloads/linguoai-2.5.0-py3-none-any.whl">Wheel laden ↓</a></p>
+<pre><code>python -m pip install ".\linguoai-2.5.0-py3-none-any.whl[desktop]"
 python -m linguoai</code></pre>
 </div>
 </details>

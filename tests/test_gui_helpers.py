@@ -255,6 +255,19 @@ class GuiHelperTests(unittest.TestCase):
         LinguoAIApp._check_environment(fake_app)
         self.assertTrue(any("Parakeet-Modell herunterladen" in s for s in status_value))
 
+    def test_study_summary_settings_persist_through_settings_store(self) -> None:
+        from linguoai.settings import load_settings, save_settings
+
+        with tempfile.TemporaryDirectory() as temporary:
+            settings_file = Path(temporary) / "settings.json"
+            save_settings(
+                {"study_summary": True, "study_summary_mode": "text"},
+                path=settings_file,
+            )
+            loaded = load_settings(path=settings_file)
+            self.assertEqual(loaded["study_summary"], True)
+            self.assertEqual(loaded["study_summary_mode"], "text")
+
 
 if __name__ == "__main__":
     unittest.main()

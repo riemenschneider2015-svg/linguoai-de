@@ -1,0 +1,3 @@
+0c7c951549365d1b0b46ce5e6e28239533318fa1dddca7a93ecc8d8e29abaa4f  LinguoAI-2.5.0-source.zip
+480395126b77c0ff6ae2bc6574377262aadac77aba7172f79fc936a3cf07442a  linguoai-2.5.0-py3-none-any.whl
+22347121ba5103fb67531983b6219c8b7a4b774946dd1ec5797b8cc0ae96dc41  LinguoAI_Colab.ipynb

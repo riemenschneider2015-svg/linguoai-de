@@ -136,6 +136,20 @@
 <p class="web-field-hint">Für die neue Sprachspur und deine Untertitel.</p>
 </div>
 </div>
+<div class="web-summary-box">
+<label class="web-check-row" for="study-summary">
+<input id="study-summary" name="study_summary" type="checkbox"/>
+<span>Fakten-Lernzusammenfassung als PDF erstellen</span>
+</label>
+<p class="web-field-hint">Destilliert nur die wichtigsten Fakten, Zahlen, Definitionen und Kernregeln des Videos in ein kompaktes PDF.</p>
+<div class="web-field" hidden="" id="study-summary-mode-field">
+<label for="study-summary-mode">Darstellung der Lernzusammenfassung</label>
+<select id="study-summary-mode" name="study_summary_mode">
+<option value="graphics">Mit Grafiken &amp; Animation (PDF + HTML)</option>
+<option value="text">Nur Text-Zusammenfassung (kompaktes PDF)</option>
+</select>
+</div>
+</div>
 <details class="web-settings">
 <summary>Erkennung &amp; Stimme <span class="web-settings-summary-note">Optional</span><span aria-hidden="true">⌄</span></summary>
 <div class="web-settings-grid">
@@ -189,6 +203,7 @@
 <li><span aria-hidden="true" class="web-output-icon"><svg aria-hidden="true" class="web-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"></path><path d="M14 3v6h6"></path><path d="m10 12 5 3-5 3Z"></path></svg></span><div><strong>Dein Video</strong><span>Mit neuer Sprachspur · MP4</span></div></li>
 <li><span aria-hidden="true" class="web-output-icon"><svg aria-hidden="true" class="web-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="M6 11h5m3 0h4M6 15h3m3 0h6"></path></svg></span><div><strong>Original-Untertitel</strong><span>Der erkannte Text · SRT</span></div></li>
 <li><span aria-hidden="true" class="web-output-icon"><svg aria-hidden="true" class="web-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="M6 11h5m3 0h4M6 15h3m3 0h6"></path></svg></span><div><strong>Übersetzte Untertitel</strong><span>In deiner Zielsprache · SRT</span></div></li>
+<li><span aria-hidden="true" class="web-output-icon"><svg aria-hidden="true" class="web-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><path d="M14 2v6h6"></path><path d="M8 13h8M8 17h5"></path></svg></span><div><strong>Fakten-Lernzusammenfassung <span class="web-optional">(optional)</span></strong><span>Wichtigste Fakten als PDF + optional Grafik/Animation</span></div></li>
 </ul>
 <div class="web-protection-note"><span aria-hidden="true"><svg aria-hidden="true" class="web-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="11" rx="2" width="14" x="5" y="10"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"></path></svg></span><p>Die Downloads sind deinem Zugang zugeordnet. Wie lange sie verfügbar sind, siehst du beim Ergebnis.</p></div>
 </aside>

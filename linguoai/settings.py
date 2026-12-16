@@ -17,6 +17,8 @@ _STORED_FIELDS = {
     "parakeet_model_directory",
     "parakeet_profile",
     "source_language",
+    "study_summary",
+    "study_summary_mode",
     "target_language",
     "translation_service",
     "ui_language",

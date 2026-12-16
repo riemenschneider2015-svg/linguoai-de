@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## 2.5.0
+
+- Optionale **Fakten-Lernzusammenfassung als PDF**: Desktop-App, CLI (`--study-summary`), Google Colab und Video Studio bieten einen eigenen Haken zum Erzeugen einer kompakten Lernhilfe aus den wichtigsten Fakten, Zahlen, Definitionen und Kernregeln des Videos.
+- Zwei wählbare Modi über `--study-summary-mode`: **Mit Grafiken & Animation** (`graphics`, erzeugt `<name>.summary.pdf` samt Ablaufdiagramm und Schrittkarten plus interaktive Offline-Animation `<name>.summary.html` mit Karteikarten und Quiz) sowie **Nur Text-Zusammenfassung** (`text`, reines Fakten-PDF).
+- Strenger Fakten-Prompt für Gemini (`FACT_SUMMARY_SYSTEM_PROMPT` / `build_fact_summary_prompt`) mit automatischem, deterministischem Offline-Fallback ohne API-Key oder bei Verbindungsfehlern.
+- Auf dem Desktop merkt sich die App den gewählten Lernhilfe-Modus und bietet direkte Ergebnis-Buttons (**Lernhilfe (PDF)** und **Grafik & Animation**).
+
 ## 2.4.0
 
 - Die Desktop-App sucht beim Start im Hintergrund nach einer neuen stabilen GitHub-Version. Unter **Start → Systemcheck** kannst du die Prüfung abschalten oder jederzeit selbst anstoßen.

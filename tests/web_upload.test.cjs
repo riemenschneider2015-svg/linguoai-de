@@ -377,3 +377,28 @@ test("signing out cancels staging before clearing the authenticated session", as
   assert.ok(deleteIndex >= 0 && logoutIndex > deleteIndex);
   assert.equal(f.calls.filter((call) => call.method === "DELETE").length, 1);
 });
+
+test("study summary checkbox and mode are forwarded in upload options", async () => {
+  const f = fixture({
+    size: 12,
+    fetchOverride: () => ({
+      ok: false,
+      status: 422,
+      json: async () => ({ detail: "Test response" }),
+    }),
+  });
+  f.client.state.uploading = false;
+  f.client.state.capabilities = { subtitle_inputs: ["srt"], max_subtitle_bytes: 524288 };
+  f.element("video-file").files = [f.file];
+  f.element("asr-engine").value = "whisper";
+  f.element("study-summary").checked = true;
+  f.element("study-summary-mode").value = "text";
+  f.element("study-summary").listeners.change[0]();
+  assert.equal(f.element("study-summary-mode-field").hidden, false);
+  await f.element("upload-form").listeners.submit[0]({ preventDefault() {} });
+  const request = f.calls.find((entry) => entry.path.endsWith("/uploads"));
+  assert.ok(request);
+  const options = JSON.parse(request.body).options;
+  assert.equal(options.study_summary, true);
+  assert.equal(options.study_summary_mode, "text");
+});

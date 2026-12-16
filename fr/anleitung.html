@@ -129,7 +129,7 @@
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
 <h3>Téléchargez et décompressez LinguoAI</h3>
-<p><a class="button" download="" href="/downloads/LinguoAI-2.4.0-source.zip">Télécharger LinguoAI 2.4.0 ↓</a></p>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.5.0-source.zip">Télécharger LinguoAI 2.5.0 ↓</a></p>
 <p>Téléchargez le fichier ZIP. Faites un clic droit dessus dans le dossier des téléchargements et sélectionnez « Extraire tout ». Ouvrez ensuite le dossier décompressé.</p>
 <p class="step-result">tu as raison si tu as le fichier <code>pyproject.toml</code> et le dossier <code>linguoai</code> voir.</p>
 </div></li>
@@ -154,8 +154,9 @@
 <li>Vérifiez le nom du fichier SRT détecté. Pour en choisir un autre, cliquez sur <span data-i18n-ignore="">„SRT …“</span>.</li>
 <li>Choisissez la langue des sous-titres et la langue cible.</li>
 <li>Pour ce premier test, sélectionnez « Google Translate · en ligne » et « Edge TTS · en ligne ».</li>
+<li>Si vous le souhaitez, cochez « Fakten-Lernzusammenfassung als PDF erstellen » et choisissez « Mit Grafiken &amp; Animation » ou « Nur Text-Zusammenfassung ».</li>
 <li>Cliquez sur « Verarbeitung starten ».</li>
-<li>Quand « FERTIG » s’affiche, cliquez sur « Video öffnen ». Cliquez sur « Ordner öffnen » pour accéder à la vidéo et aux deux fichiers SRT.</li>
+<li>Quand « FERTIG » s’affiche, cliquez sur « Video öffnen », ou ouvrez « Lernhilfe (PDF) » et « Grafik &amp; Animation ». « Ordner öffnen » affiche tous les fichiers produits.</li>
 </ol>
 <aside class="guide-note"><strong>Bon à savoir</strong><p>Dans ce test simple, Google et Microsoft reçoivent du texte à traduire et à traduire. La nouvelle voix remplace tous les sons précédents, y compris la musique. Votre fichier original reste intact.</p></aside>
 </section>
@@ -168,6 +169,11 @@
 <p>À partir de la version 2.4.0, l’application de bureau vérifie au démarrage si une nouvelle version stable est disponible sur GitHub. Si tu ouvres LinguoAI avec start.bat, clique sur « Oui » pour télécharger la mise à jour. L’application la vérifie et l’active à la prochaine ouverture. « Non » ignore uniquement cette version.</p>
 <p>Dans « Start » → « Systemcheck », clique sur « Nach Updates suchen » pour lancer une recherche à tout moment. Pour désactiver la recherche automatique, décoche « Beim Start prüfen ».</p>
 <p>Tu utilises une version antérieure à la 2.4.0 ? Télécharge une fois le dernier fichier ZIP et configure LinguoAI dans un nouveau dossier.</p>
+</div></details>
+<details class="guide-detail" id="lernhilfe"><summary>Comment créer une fiche de révision PDF axée sur les faits ?</summary><div>
+<p>Cochez la case de fiche de révision PDF dans l’application de bureau, Google Colab ou Video Studio. En mode « Mit Grafiken &amp; Animation », en plus de la vidéo et des fichiers SRT, un PDF structuré avec diagramme de flux et cartes d’étapes ainsi qu’un graphique HTML interactif hors ligne avec cartes mémoire et quiz sont générés. En mode « Nur Text-Zusammenfassung », seul un PDF factuel dense est créé.</p>
+<p>Lorsqu’une clé Gemini est configurée, un prompt strict axé sur les faits n’extrait que les idées clés, définitions, chiffres et règles ; sans clé API, un extracteur local hors ligne prend automatiquement le relais.</p>
+<pre><code>.\.venv\Scripts\python.exe -m linguoai --input film.mp4 --srt original.srt --source-language en --language de --study-summary --study-summary-mode graphics --output film.de.mp4</code></pre>
 </div></details>
 <details class="guide-detail"><summary>"winget" n'est pas trouvé</summary><div><p>Installez ou mettez à jour l’application App Installer de Microsoft dans le Microsoft Store. Rouvrez ensuite PowerShell et répétez l’étape 2.</p><a class="text-link" href="https://learn.microsoft.com/de-de/windows/package-manager/winget/" rel="noopener noreferrer" target="_blank">Ouvrir les instructions Microsoft ↗</a></div></details>
 <details class="guide-detail"><summary>Python ou FFmpeg est introuvable</summary><div>
@@ -270,8 +276,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <summary>Python-Wheel</summary>
 <div>
 <p>Le package fini pour un environnement Python existant ; FFmpeg est toujours requis.</p>
-<p><a class="text-link" download="" href="/downloads/linguoai-2.4.0-py3-none-any.whl">Charge Wheel ↓</a></p>
-<pre><code>python -m pip install ".\linguoai-2.4.0-py3-none-any.whl[desktop]"
+<p><a class="text-link" download="" href="/downloads/linguoai-2.5.0-py3-none-any.whl">Charge Wheel ↓</a></p>
+<pre><code>python -m pip install ".\linguoai-2.5.0-py3-none-any.whl[desktop]"
 python -m linguoai</code></pre>
 </div>
 </details>

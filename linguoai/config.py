@@ -19,6 +19,7 @@ DEFAULT_GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 TTS_ENGINES = ("edge", "gtts", "piper", "chatterbox")
 TTS_DEVICES = ("auto", "cpu", "cuda")
 ASR_ENGINES = ("whisper", "parakeet")
+STUDY_SUMMARY_MODES = ("graphics", "text")
 PARAKEET_PROFILES = ("multilingual-v3", "german-primeline")
 PARAKEET_V3_LANGUAGES = frozenset(
     [
@@ -202,6 +203,8 @@ class AppConfig:
     context_aware_translation: bool = True
     translation_context_characters: int = 100_000
     optimize_transcript: bool = False
+    study_summary: bool = False
+    study_summary_mode: str = "graphics"
     gemini_model: str = field(default_factory=gemini_model_from_env)
     gemini_fallback_models: tuple[str, ...] = field(default_factory=gemini_fallback_models_from_env)
     gemini_api_key: str = field(default="", repr=False)
@@ -247,6 +250,7 @@ class AppConfig:
         object.__setattr__(self, "compute_type", self.compute_type.strip().lower())
         object.__setattr__(self, "tts_engine", self.tts_engine.strip().lower())
         object.__setattr__(self, "tts_device", self.tts_device.strip().lower())
+        object.__setattr__(self, "study_summary_mode", self.study_summary_mode.strip().lower())
         object.__setattr__(self, "gemini_model", self.gemini_model.strip())
         fallback_models = (model.strip() for model in self.gemini_fallback_models)
         object.__setattr__(
@@ -317,10 +321,15 @@ class AppConfig:
                 "Textoptimierung benötigt einen Schlüssel (GEMINI_API_KEY oder GOOGLE_API_KEY)."
             )
         needs_optional_gemini = self.optimize_transcript or (
-            self.automatic_translation_shortening and bool(self.gemini_api_key.strip())
+            (self.automatic_translation_shortening or self.study_summary)
+            and bool(self.gemini_api_key.strip())
         )
         if ("gemini" in required_services or needs_optional_gemini) and not self.gemini_model:
             raise ConfigurationError("Gemini-Modell darf nicht leer sein.")
+        if self.study_summary_mode not in STUDY_SUMMARY_MODES:
+            raise ConfigurationError(
+                f"Ungültiger Modus für die Lernzusammenfassung: {self.study_summary_mode!r}"
+            )
         if "nllb" in required_services and not self.nllb_model:
             raise ConfigurationError("NLLB-Modell oder lokaler Modellpfad darf nicht leer sein.")
         flores_pattern = re.compile(r"^[a-z]{3}_[A-Z][a-z]{3}$")

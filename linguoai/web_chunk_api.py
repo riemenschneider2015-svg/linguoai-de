@@ -28,7 +28,7 @@ from .web_uploads import (
 )
 
 LOG = logging.getLogger(__name__)
-RESULT_NAMES = {"video", "original_srt", "translated_srt"}
+RESULT_NAMES = {"video", "original_srt", "translated_srt", "summary_pdf", "summary_html"}
 PUBLIC_UPLOAD_FIELDS = (
     "id",
     "job_id",

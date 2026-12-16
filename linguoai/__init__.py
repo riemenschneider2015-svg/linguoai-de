@@ -35,4 +35,4 @@ def _load_project_environment(project: Path | None = None) -> None:
 _load_project_environment()
 
 __all__ = ["AppConfig", "BatchResult", "JobResult", "Segment"]
-__version__ = "2.4.0"
+__version__ = "2.5.0"

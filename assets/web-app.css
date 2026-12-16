@@ -66,6 +66,10 @@
 .web-field-hint, .web-service-note, .web-submit-row > p { margin-top: .5rem; color: var(--muted); font-size: .78rem; line-height: 1.6; overflow-wrap: anywhere; }
 .web-optional { color: var(--muted); font-weight: 400; }
 .web-full-row { grid-column: 1 / -1; }
+.web-summary-box { margin-top: 1.35rem; padding: .95rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.web-summary-box .web-field { margin-top: .85rem; }
+.web-check-row { display: flex; align-items: center; gap: .65rem; font-weight: 650; font-size: .9rem; color: var(--ink); cursor: pointer; }
+.web-check-row input[type="checkbox"] { width: 1.1rem; height: 1.1rem; min-height: 0; margin: 0; accent-color: var(--brand); cursor: pointer; flex: 0 0 auto; }
 .web-settings { margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .web-settings summary { display: flex; align-items: center; gap: .6rem; min-height: 44px; color: var(--ink); font-size: .88rem; font-weight: 650; cursor: pointer; list-style: none; }
 .web-settings summary::-webkit-details-marker { display: none; }

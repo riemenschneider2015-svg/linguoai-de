@@ -48,9 +48,11 @@ JOB_OPTIONS = frozenset(
         "translation_service",
         "tts_engine",
         "tts_voice",
+        "study_summary",
+        "study_summary_mode",
     }
 )
-ARTIFACT_NAMES = ("video", "original_srt", "translated_srt")
+ARTIFACT_NAMES = ("video", "original_srt", "translated_srt", "summary_pdf", "summary_html")
 UPLOAD_CHUNK_BYTES = 8 * 1024**2
 UPLOAD_MAX_RETRIES = 3
 
@@ -131,6 +133,7 @@ def worker_capabilities(environment: Mapping[str, str] | None = None) -> dict[st
         "parakeet_profiles": profiles,
         "translation_services": translations,
         "tts_engines": voices,
+        "study_summary": True,
     }
 
 
@@ -145,14 +148,18 @@ def build_job_config(
         raise ConfigurationError("The job contains unsupported worker options.")
     settings = dict(options)
     subtitle_text = settings.pop("subtitle_text", None)
+    study_summary = settings.pop("study_summary", False)
+    if not isinstance(study_summary, bool):
+        raise ConfigurationError("Job option 'study_summary' must be a boolean.")
     if any(
         value is not None and (not isinstance(value, str) or len(value) > 200)
         for value in settings.values()
     ):
         raise ConfigurationError("Job options must be short strings.")
-    required_strings = set(options) - {"source_language", "tts_voice"}
-    if any(options[key] is None for key in required_strings):
+    required_strings = set(settings) - {"source_language", "tts_voice"}
+    if any(settings[key] is None for key in required_strings):
         raise ConfigurationError("A required job option is missing.")
+    settings["study_summary"] = study_summary
     if subtitle_text is not None:
         validate_subtitle_text(subtitle_text)
         if temp_directory is None:
@@ -652,13 +659,16 @@ class RemoteWorker:
             if not result.succeeded or len(result.completed) != 1:
                 raise LinguoAIError("The pipeline did not produce one complete result.")
             completed = result.completed[0]
-            paths = (
-                completed.output_path,
-                completed.original_subtitles,
-                completed.translated_subtitles,
-            )
-            for path in paths:
-                path = Path(path)
+            upload_artifacts: list[tuple[str, Path]] = [
+                ("video", Path(completed.output_path)),
+                ("original_srt", Path(completed.original_subtitles)),
+                ("translated_srt", Path(completed.translated_subtitles)),
+            ]
+            if completed.summary_pdf is not None:
+                upload_artifacts.append(("summary_pdf", Path(completed.summary_pdf)))
+            if completed.summary_html is not None:
+                upload_artifacts.append(("summary_html", Path(completed.summary_html)))
+            for _name, path in upload_artifacts:
                 if (
                     path.is_symlink()
                     or path.resolve().parent != directory.resolve()
@@ -669,10 +679,11 @@ class RemoteWorker:
                         "The pipeline output is incomplete or outside the job directory."
                     )
             lease.update(90, "uploading")
-            for index, (name, path) in enumerate(zip(ARTIFACT_NAMES, paths, strict=True)):
+            total_uploads = len(upload_artifacts)
+            for index, (name, path) in enumerate(upload_artifacts):
                 lease.check()
-                self._upload_artifact(job, name, Path(path), lease)
-                lease.update(93 + index * 2, "uploading")
+                self._upload_artifact(job, name, path, lease)
+                lease.update(min(99, 92 + ((index + 1) * 7) // total_uploads), "uploading")
             lease.stop()
             lease.pulse()
             lease.check()
