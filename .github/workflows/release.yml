@@ -1,0 +1,84 @@
+name: Publish GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing Git tag (e.g. v2.5.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine tag and version
+        id: meta
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag="${INPUT_TAG:-$REF_NAME}"
+          if [[ ! "$tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Expected stable tag vX.Y.Z, got: $tag" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+
+      - name: Verify version, checksums, and release notes
+        shell: bash
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          NOTES_FILE: ${{ runner.temp }}/release-notes.md
+        run: |
+          python3 -c '
+          import os, re
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          pyproject = Path("pyproject.toml").read_text(encoding="utf-8")
+          if f"version = \"{version}\"" not in pyproject:
+              raise SystemExit(f"pyproject.toml does not match release version {version}")
+
+          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          pattern = rf"^## {re.escape(version)}\s*\n(.*?)(?=^## |\Z)"
+          match = re.search(pattern, changelog, flags=re.MULTILINE | re.DOTALL)
+          notes = match.group(1).strip() if match else f"LinguoAI {version}"
+          Path(os.environ["NOTES_FILE"]).write_text(notes + "\n", encoding="utf-8")
+          '
+          cd downloads
+          sha256sum -c "SHA256SUMS-${VERSION}.txt"
+
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          NOTES_FILE: ${{ runner.temp }}/release-notes.md
+        run: |
+          assets=(
+            "downloads/linguoai-${VERSION}-py3-none-any.whl"
+            "downloads/LinguoAI-${VERSION}-source.zip"
+            "downloads/LinguoAI_Colab.ipynb"
+            "downloads/SHA256SUMS-${VERSION}.txt"
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$TAG" "${assets[@]}" \
+              --title "LinguoAI ${VERSION}" \
+              --notes-file "$NOTES_FILE"
+          fi
