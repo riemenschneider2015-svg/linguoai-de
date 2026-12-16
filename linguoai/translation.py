@@ -130,6 +130,35 @@ _GEMINI_RETRY_IN = re.compile(
 _GEMINI_DAILY_QUOTA = re.compile(r"per\s*day|per_day|perday|daily", re.IGNORECASE)
 # "limit: 0" bedeutet: Modell ist im aktuellen Tarif gar nicht verfügbar.
 _GEMINI_UNAVAILABLE = re.compile(r"limit:\s*0\b")
+_GEMINI_INVALID_KEY_MARKERS = (
+    "api_key_invalid",
+    "api key not valid",
+    "invalid api key",
+    "api key expired",
+    "missing api key",
+)
+
+
+def _gemini_model_unavailable(error: BaseException, *, api_key: str = "") -> str | None:
+    """Erkennt modellspezifische Sperren oder fehlende Modelle (403/404) ohne API-Key-Fehler."""
+    status = getattr(error, "code", None) or getattr(error, "status_code", None)
+    text = redact_secrets(error, api_key)
+    lowered = text.casefold()
+    if any(marker in lowered for marker in _GEMINI_INVALID_KEY_MARKERS):
+        return None
+    if status == 404 or ("not_found" in lowered and "model" in lowered):
+        return "Modell nicht gefunden oder deaktiviert"
+    if (
+        status == 403
+        and "api key" not in lowered
+        and "api_key" not in lowered
+        and any(
+            marker in lowered
+            for marker in ("model", "tier", "billing", "not enabled", "not available")
+        )
+    ):
+        return "Modell im aktuellen Tarif nicht freigeschaltet"
+    return None
 
 
 class GeminiRateLimitError(TranslationError):
@@ -518,15 +547,19 @@ class GeminiStructuredClient:
         minimum_interval_seconds: float = 0.0,
         fallback_models: Sequence[str] = (),
         logger: Callable[[str], None] | None = None,
+        exhausted_models: set[str] | None = None,
     ) -> None:
         self.api_key = api_key
         self.model = model
         self.request_timeout = request_timeout
         self.minimum_interval_seconds = max(0.0, float(minimum_interval_seconds))
-        # Bei erschöpftem Tageskontingent wird der Reihe nach auf diese Modelle gewechselt.
-        self._fallback_models = [
-            candidate for candidate in fallback_models if candidate and candidate != model
-        ]
+        self._exhausted_models = exhausted_models if exhausted_models is not None else set()
+        # Bei erschöpftem Kontingent oder gesperrtem Modell wird der Reihe nach gewechselt.
+        self._fallback_models = list(
+            dict.fromkeys(
+                candidate for candidate in fallback_models if candidate and candidate != model
+            )
+        )
         self._log = logger or (lambda _message: None)
         self._client: Any | None = None
         self._types: Any | None = None
@@ -553,6 +586,7 @@ class GeminiStructuredClient:
         )
         with self._request_lock:
             while True:
+                self._advance_past_exhausted()
                 self._wait_for_request_slot(cancel_event)
                 try:
                     response = self._client.models.generate_content(
@@ -562,10 +596,13 @@ class GeminiStructuredClient:
                     )
                     break
                 except Exception as exc:
+                    unavailable = _gemini_model_unavailable(exc, api_key=self.api_key)
+                    if unavailable is not None and self._switch_model(reason=unavailable):
+                        continue
                     rate_limit = _gemini_rate_limit(exc, api_key=self.api_key)
                     if rate_limit is None:
                         raise
-                    if rate_limit.daily and self._switch_model():
+                    if rate_limit.daily and self._switch_model(reason="Tageskontingent erschöpft"):
                         continue
                     if not rate_limit.daily:
                         self._slow_down()
@@ -642,13 +679,38 @@ class GeminiStructuredClient:
             raise TranslationError(f"Gemini-ID-Abweichung; fehlend={missing}, zusätzlich={extra}")
         return [by_id[segment_id] for segment_id in expected_ids]
 
-    def _switch_model(self) -> bool:
-        """Wechselt bei erschöpftem Tageskontingent auf das nächste Gemini-Modell."""
-        if not self._fallback_models:
+    def _next_available_fallback_locked(self) -> str:
+        while self._fallback_models:
+            candidate = self._fallback_models.pop(0)
+            if candidate and candidate != self.model and candidate not in self._exhausted_models:
+                return candidate
+        return ""
+
+    def _advance_past_exhausted(self) -> None:
+        skipped: list[str] = []
+        with _gemini_pacing_lock:
+            while self.model in self._exhausted_models:
+                next_model = self._next_available_fallback_locked()
+                if not next_model:
+                    break
+                skipped.append(self.model)
+                self.model = next_model
+        if skipped:
+            self._log(
+                f"Gemini-Modell {skipped[0]} in diesem Lauf bereits erschöpft, "
+                f"starte direkt mit {self.model}."
+            )
+
+    def _switch_model(self, *, reason: str = "Tageskontingent erschöpft") -> bool:
+        """Wechselt bei erschöpftem Kontingent oder gesperrtem Modell auf den nächsten Fallback."""
+        with _gemini_pacing_lock:
+            self._exhausted_models.add(self.model)
+            next_model = self._next_available_fallback_locked()
+        if not next_model:
             return False
         exhausted = self.model
-        self.model = self._fallback_models.pop(0)
-        self._log(f"Gemini-Tageskontingent für {exhausted} erschöpft, wechsle auf {self.model}.")
+        self.model = next_model
+        self._log(f"Gemini ({reason}) für {exhausted}, wechsle auf {self.model}.")
         return True
 
     def _slow_down(self) -> None:
@@ -736,6 +798,7 @@ class GeminiTranslationAdapter:
         minimum_interval_seconds: float = 0.0,
         fallback_models: Sequence[str] = (),
         logger: Callable[[str], None] | None = None,
+        exhausted_models: set[str] | None = None,
     ) -> None:
         self.client = GeminiStructuredClient(
             api_key=api_key,
@@ -744,6 +807,7 @@ class GeminiTranslationAdapter:
             minimum_interval_seconds=minimum_interval_seconds,
             fallback_models=fallback_models,
             logger=logger,
+            exhausted_models=exhausted_models,
         )
 
     def preflight(self) -> None:
@@ -793,10 +857,12 @@ class TranslationManager:
         logger: Callable[[str], None] | None = None,
         adapters: dict[str, TranslationAdapter] | None = None,
         cache: TranslationCache | None = None,
+        exhausted_models: set[str] | None = None,
     ) -> None:
         self.config = config
         self.logger = logger or (lambda _message: None)
         self.cache = cache if cache is not None else TranslationCache()
+        self._exhausted_models = exhausted_models if exhausted_models is not None else set()
         self.services = (config.translation_service, *config.fallback_services)
         self.adapters = adapters or {
             service: self._create_adapter(service) for service in self.services
@@ -1015,6 +1081,7 @@ class TranslationManager:
                 minimum_interval_seconds=self.config.gemini_request_pause_seconds,
                 fallback_models=self.config.gemini_fallback_models,
                 logger=self.logger,
+                exhausted_models=self._exhausted_models,
             )
         if service == "nllb":
             from .local_translation import NllbTranslationAdapter
@@ -1079,6 +1146,7 @@ class GeminiTranscriptOptimizer:
         *,
         logger: Callable[[str], None] | None = None,
         client: GeminiStructuredClient | None = None,
+        exhausted_models: set[str] | None = None,
     ) -> None:
         self.config = config
         self.logger = logger or (lambda _message: None)
@@ -1089,6 +1157,7 @@ class GeminiTranscriptOptimizer:
             minimum_interval_seconds=config.gemini_request_pause_seconds,
             fallback_models=config.gemini_fallback_models,
             logger=self.logger,
+            exhausted_models=exhausted_models,
         )
 
     def preflight(self) -> None:
@@ -1184,6 +1253,7 @@ class GeminiTimingOptimizer:
         *,
         logger: Callable[[str], None] | None = None,
         client: GeminiStructuredClient | None = None,
+        exhausted_models: set[str] | None = None,
     ) -> None:
         self.config = config
         self.logger = logger or (lambda _message: None)
@@ -1194,6 +1264,7 @@ class GeminiTimingOptimizer:
             minimum_interval_seconds=config.gemini_request_pause_seconds,
             fallback_models=config.gemini_fallback_models,
             logger=self.logger,
+            exhausted_models=exhausted_models,
         )
 
     def preflight(self) -> None:

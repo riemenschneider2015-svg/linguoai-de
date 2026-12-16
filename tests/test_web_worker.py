@@ -629,8 +629,12 @@ def test_worker_gemini_configuration_uses_its_own_environment(monkeypatch):
     environment = {"GOOGLE_API_KEY": "  ", "GEMINI_API_KEY": " operator-key "}
     config = build_job_config(options, environment=environment)
     assert config.gemini_api_key == "operator-key"
-    assert config.gemini_model == "gemini-3.5-flash"
-    assert config.gemini_fallback_models == ("gemini-3.5-flash-lite",)
+    assert config.gemini_model == "gemini-4-hydrogen"
+    assert config.gemini_fallback_models == (
+        "gemini-3.8-flash",
+        "gemini-3.6-flash",
+        "gemini-3.5-flash-lite",
+    )
     config = build_job_config(
         options,
         environment={

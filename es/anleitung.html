@@ -382,7 +382,7 @@ python -m linguoai</code></pre>
 <div>
 <ul>
 <li>NLLB-200 local, Google Translate sin llave, DeepL-SDK o Gemini.</li>
-<li>Gemini empieza con gemini-3.5-flash. Cuando se agota la cuota diaria, LinguoAI continúa la traducción con gemini-3.5-flash-lite.</li>
+<li>Gemini empieza con gemini-4-hydrogen y, si se agota la cuota diaria o un modelo está restringido, cambia secuencialmente a gemini-3.8-flash, gemini-3.6-flash y gemini-3.5-flash-lite.</li>
 <li>Reserva opcional solo después de una selección explícita; de lo contrario, solo se contactará a un proveedor.</li>
 <li>URL, direcciones de correo electrónico, monedas, unidades y porcentajes están protegidos durante la traducción.</li>
 <li>Tiempos de espera, repeticiones limitadas y caché para secciones de texto idénticas.</li>

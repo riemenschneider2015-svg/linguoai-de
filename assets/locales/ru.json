@@ -166,7 +166,7 @@
     "Geht Upload und Download direkt im Browser?": "Можно ли загружать и скачивать прямо в браузере?",
     "Gemini & DeepL": "Gemini и DeepL",
     "Gemini meldet Fehler 504": "Gemini сообщает об ошибке 504",
-    "Gemini startet mit gemini-3.5-flash. Ist das Tageskontingent erschöpft, setzt LinguoAI die Übersetzung mit gemini-3.5-flash-lite fort.": "Сначала Gemini использует gemini-3.5-flash. Когда дневная квота исчерпана, LinguoAI продолжает перевод с помощью gemini-3.5-flash-lite.",
+    "Gemini startet mit gemini-4-hydrogen und wechselt bei erschöpftem Tageskontingent oder Modellsperre der Reihe nach weiter auf gemini-3.8-flash, gemini-3.6-flash und gemini-3.5-flash-lite.": "Gemini запускается на gemini-4-hydrogen и при исчерпании дневной квоты или недоступности модели последовательно переключается на gemini-3.8-flash, gemini-3.6-flash и gemini-3.5-flash-lite.",
     "Geschützte Gradio-Weboberfläche mit zufälligem Passwort pro Sitzung.": "Защищенный веб-интерфейс Gradio со случайным паролем для каждого сеанса.",
     "GitHub": "GitHub",
     "Google Colab": "Google Colab",

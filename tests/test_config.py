@@ -24,10 +24,13 @@ class AppConfigTests(unittest.TestCase):
         config = AppConfig()
         self.assertIs(config.validated(), config)
 
-    def test_defaults_use_flash_with_lite_fallback(self) -> None:
+    def test_defaults_use_hydrogen_with_tiered_flash_fallbacks(self) -> None:
         config = AppConfig()
-        self.assertEqual(config.gemini_model, "gemini-3.5-flash")
-        self.assertEqual(config.gemini_fallback_models, ("gemini-3.5-flash-lite",))
+        self.assertEqual(config.gemini_model, "gemini-4-hydrogen")
+        self.assertEqual(
+            config.gemini_fallback_models,
+            ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"),
+        )
         self.assertEqual(config.gemini_request_pause_seconds, 6.0)
 
     def test_fallback_models_are_normalised(self) -> None:

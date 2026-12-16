@@ -90,15 +90,23 @@ class VideoDubbingPipeline:
         self._state_lock = threading.RLock()
         self._running = False
         self._last_update = ProgressUpdate(0, Stage.PREPARING, "Bereit")
+        self._gemini_exhausted_models: set[str] = set()
 
         self.media = media or MediaTools(logger=self._log)
         self.transcriber = transcriber
         self.translator = translator or TranslationManager(
-            self.config, logger=self._log, cache=translation_cache
+            self.config,
+            logger=self._log,
+            cache=translation_cache,
+            exhausted_models=self._gemini_exhausted_models,
         )
         self.optimizer = optimizer
         if self.config.optimize_transcript and self.optimizer is None:
-            self.optimizer = GeminiTranscriptOptimizer(self.config, logger=self._log)
+            self.optimizer = GeminiTranscriptOptimizer(
+                self.config,
+                logger=self._log,
+                exhausted_models=self._gemini_exhausted_models,
+            )
         self.timing_optimizer = timing_optimizer
         if (
             self.config.adaptive_timing
@@ -106,12 +114,20 @@ class VideoDubbingPipeline:
             and self.config.gemini_api_key
             and self.timing_optimizer is None
         ):
-            self.timing_optimizer = GeminiTimingOptimizer(self.config, logger=self._log)
+            self.timing_optimizer = GeminiTimingOptimizer(
+                self.config,
+                logger=self._log,
+                exhausted_models=self._gemini_exhausted_models,
+            )
         self.synthesizer = synthesizer or create_synthesizer(self.config, logger=self._log)
         self._custom_summarizer = summarizer is not None
         self.summarizer = summarizer
         if self.config.study_summary and self.summarizer is None:
-            self.summarizer = create_study_summarizer(self.config, logger=self._log)
+            self.summarizer = create_study_summarizer(
+                self.config,
+                logger=self._log,
+                exhausted_models=self._gemini_exhausted_models,
+            )
 
     def cancel(self) -> None:
         self.cancel_event.set()
@@ -889,7 +905,11 @@ class VideoDubbingPipeline:
         )
         summarizer = self.summarizer
         if summarizer is None:
-            summarizer = create_study_summarizer(self.config, logger=self._log)
+            summarizer = create_study_summarizer(
+                self.config,
+                logger=self._log,
+                exhausted_models=self._gemini_exhausted_models,
+            )
             self.summarizer = summarizer
         if not self.config.gemini_api_key.strip() and isinstance(summarizer, LocalStudySummarizer):
             self._log(

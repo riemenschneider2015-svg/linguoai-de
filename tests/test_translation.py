@@ -204,6 +204,93 @@ class GeminiModelFallbackTests(unittest.TestCase):
         self.assertTrue(raised.exception.daily)
         self.assertEqual(client.model, "gemini-3.5-flash-lite")
 
+    def test_tiered_free_chain_switches_through_all_four_models(self) -> None:
+        calls: list[str] = []
+
+        class FakeModels:
+            def generate_content(self, **kwargs):
+                model = kwargs["model"]
+                calls.append(model)
+                if model != "gemini-3.5-flash-lite":
+                    raise FakeGeminiClientError(
+                        429,
+                        f"requests per day limit exceeded on Free Tier for {model}",
+                    )
+                return SimpleNamespace(
+                    text='{"segments": [{"id": "segment-00000", "text": "Hallo"}]}'
+                )
+
+        shared_exhausted: set[str] = set()
+        first_client = GeminiStructuredClient(
+            api_key="key",
+            model="gemini-4-hydrogen",
+            fallback_models=("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"),
+            exhausted_models=shared_exhausted,
+        )
+        first_client._types = SimpleNamespace(GenerateContentConfig=lambda **config: None)
+        first_client._client = SimpleNamespace(models=FakeModels())
+        result = first_client.rewrite(["Hallo"], system_instruction="system", task="task")
+        self.assertEqual(result, ["Hallo"])
+        self.assertEqual(
+            calls,
+            ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"],
+        )
+
+        # Ein nachfolgender Schritt im selben Lauf überspringt erschöpfte Modelle direkt.
+        calls.clear()
+        second_client = GeminiStructuredClient(
+            api_key="key",
+            model="gemini-4-hydrogen",
+            fallback_models=("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"),
+            exhausted_models=shared_exhausted,
+        )
+        second_client._types = SimpleNamespace(GenerateContentConfig=lambda **config: None)
+        second_client._client = SimpleNamespace(models=FakeModels())
+        second_result = second_client.rewrite(["Hallo"], system_instruction="system", task="task")
+        self.assertEqual(second_result, ["Hallo"])
+        self.assertEqual(calls, ["gemini-3.5-flash-lite"])
+
+    def test_unavailable_model_falls_back_but_invalid_api_key_stops(self) -> None:
+        calls: list[str] = []
+
+        class UnavailableThenOkModels:
+            def generate_content(self, **kwargs):
+                calls.append(kwargs["model"])
+                if kwargs["model"] == "gemini-4-hydrogen":
+                    raise FakeGeminiClientError(404, "models/gemini-4-hydrogen is not found")
+                return SimpleNamespace(text='{"segments": [{"id": "segment-00000", "text": "OK"}]}')
+
+        client = GeminiStructuredClient(
+            api_key="key",
+            model="gemini-4-hydrogen",
+            fallback_models=("gemini-3.8-flash",),
+        )
+        client._types = SimpleNamespace(GenerateContentConfig=lambda **config: None)
+        client._client = SimpleNamespace(models=UnavailableThenOkModels())
+        self.assertEqual(
+            client.rewrite(["OK"], system_instruction="system", task="task"),
+            ["OK"],
+        )
+        self.assertEqual(calls, ["gemini-4-hydrogen", "gemini-3.8-flash"])
+
+        invalid_calls: list[str] = []
+
+        class InvalidKeyModels:
+            def generate_content(self, **kwargs):
+                invalid_calls.append(kwargs["model"])
+                raise FakeGeminiClientError(403, "API key not valid. Please pass a valid API key.")
+
+        bad_client = GeminiStructuredClient(
+            api_key="bad-key",
+            model="gemini-4-hydrogen",
+            fallback_models=("gemini-3.8-flash",),
+        )
+        bad_client._types = SimpleNamespace(GenerateContentConfig=lambda **config: None)
+        bad_client._client = SimpleNamespace(models=InvalidKeyModels())
+        with self.assertRaises(FakeGeminiClientError):
+            bad_client.rewrite(["OK"], system_instruction="system", task="task")
+        self.assertEqual(invalid_calls, ["gemini-4-hydrogen"])
+
 
 class TranslationTests(unittest.TestCase):
     def test_only_selected_provider_is_called(self) -> None:

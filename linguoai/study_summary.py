@@ -723,6 +723,7 @@ class GeminiStudySummarizer:
         *,
         logger: Callable[[str], None] | None = None,
         client: GeminiStructuredClient | None = None,
+        exhausted_models: set[str] | None = None,
     ) -> None:
         self.config = config
         self.logger = logger or (lambda _message: None)
@@ -733,6 +734,7 @@ class GeminiStudySummarizer:
             minimum_interval_seconds=config.gemini_request_pause_seconds,
             fallback_models=config.gemini_fallback_models,
             logger=self.logger,
+            exhausted_models=exhausted_models,
         )
 
     def preflight(self) -> None:
@@ -1061,9 +1063,10 @@ def create_study_summarizer(
     config: AppConfig,
     *,
     logger: Callable[[str], None] | None = None,
+    exhausted_models: set[str] | None = None,
 ) -> GeminiStudySummarizer | LocalStudySummarizer:
     if config.gemini_api_key.strip():
-        return GeminiStudySummarizer(config, logger=logger)
+        return GeminiStudySummarizer(config, logger=logger, exhausted_models=exhausted_models)
     return LocalStudySummarizer(config)
 
 

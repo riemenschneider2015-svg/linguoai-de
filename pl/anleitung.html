@@ -382,7 +382,7 @@ python -m linguoai</code></pre>
 <div>
 <ul>
 <li>NLLB-200 lokalny, Google Translate bez klucza, DeepL-SDK lub Gemini.</li>
-<li>Gemini zaczyna od modelu gemini-3.5-flash. Po wyczerpaniu dziennego limitu LinguoAI kontynuuje tłumaczenie przy użyciu gemini-3.5-flash-lite.</li>
+<li>Gemini uruchamia się na gemini-4-hydrogen, a po wyczerpaniu dziennego limitu lub blokadzie modelu kolejno przełącza się na gemini-3.8-flash, gemini-3.6-flash i gemini-3.5-flash-lite.</li>
 <li>Opcjonalne rozwiązanie awaryjne tylko po wyraźnym wyborze — w przeciwnym razie skontaktujemy się tylko z jednym dostawcą.</li>
 <li>URL, adresy e-mail, waluty, jednostki i procenty są chronione podczas tłumaczenia.</li>
 <li>Limity czasu, ograniczone powtórzenia i pamięć podręczna dla identycznych sekcji tekstu.</li>
