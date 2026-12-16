@@ -89,6 +89,12 @@ class GitHubPagesTests(unittest.TestCase):
                     card.get("id") for card in document.select(".version-grid > .version-card")
                 ]
                 self.assertEqual(cards, ["version-desktop", "version-colab", "version-studio"])
+                showcase_images = [
+                    img.get("src", "") for img in document.select("[data-showcase-slider] img")
+                ]
+                self.assertEqual(len(showcase_images), 3)
+                for src in showcase_images:
+                    self.assert_local_url_exists(src, page_url)
             destinations = {
                 ".simple-actions": urljoin(page_url, "anleitung.html#desktop"),
                 "#version-desktop": urljoin(page_url, "anleitung.html#desktop"),

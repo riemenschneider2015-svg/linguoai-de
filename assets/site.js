@@ -45,6 +45,8 @@
       select: "Bitte markieren",
       copiedToast: "In die Zwischenablage kopiert.",
       copyFailed: "Kopieren war nicht möglich.",
+      pauseSlider: "Animation pausieren",
+      playSlider: "Animation fortsetzen",
     },
     en: {
       menuOpen: "Open navigation",
@@ -53,6 +55,8 @@
       select: "Please select manually",
       copiedToast: "Copied to the clipboard.",
       copyFailed: "Could not copy the text.",
+      pauseSlider: "Pause animation",
+      playSlider: "Resume animation",
     },
     ru: {
       menuOpen: "Открыть навигацию",
@@ -61,6 +65,8 @@
       select: "Выделите вручную",
       copiedToast: "Скопировано в буфер обмена.",
       copyFailed: "Не удалось скопировать текст.",
+      pauseSlider: "Пауза анимации",
+      playSlider: "Продолжить анимацию",
     },
     uk: {
       menuOpen: "Відкрити навігацію",
@@ -69,6 +75,8 @@
       select: "Виділіть вручну",
       copiedToast: "Скопійовано в буфер обміну.",
       copyFailed: "Не вдалося скопіювати текст.",
+      pauseSlider: "Призупинити анімацію",
+      playSlider: "Продовжити анімацію",
     },
     tr: {
       menuOpen: "Navigasyonu aç",
@@ -77,6 +85,8 @@
       select: "Lütfen elle seçin",
       copiedToast: "Panoya kopyalandı.",
       copyFailed: "Metin kopyalanamadı.",
+      pauseSlider: "Animasyonu duraklat",
+      playSlider: "Animasyonu sürdür",
     },
     es: {
       menuOpen: "Abrir navegación",
@@ -85,6 +95,8 @@
       select: "Selecciona el texto manualmente",
       copiedToast: "Copiado al portapapeles.",
       copyFailed: "No se pudo copiar el texto.",
+      pauseSlider: "Pausar animación",
+      playSlider: "Reanudar animación",
     },
     it: {
       menuOpen: "Apri navigazione",
@@ -93,6 +105,8 @@
       select: "Seleziona il testo manualmente",
       copiedToast: "Copiato negli appunti.",
       copyFailed: "Impossibile copiare il testo.",
+      pauseSlider: "Metti in pausa animazione",
+      playSlider: "Riprendi animazione",
     },
     fr: {
       menuOpen: "Ouvrir le menu",
@@ -101,6 +115,8 @@
       select: "Sélectionnez le texte manuellement",
       copiedToast: "Copié dans le presse-papiers.",
       copyFailed: "Impossible de copier le texte.",
+      pauseSlider: "Mettre l’animation en pause",
+      playSlider: "Reprendre l’animation",
     },
     pt: {
       menuOpen: "Abrir o menu",
@@ -109,6 +125,8 @@
       select: "Selecione o texto manualmente",
       copiedToast: "Copiado para a área de transferência.",
       copyFailed: "Não foi possível copiar o texto.",
+      pauseSlider: "Pausar animação",
+      playSlider: "Retomar animação",
     },
     pl: {
       menuOpen: "Otwórz menu",
@@ -117,6 +135,8 @@
       select: "Zaznacz tekst ręcznie",
       copiedToast: "Skopiowano do schowka.",
       copyFailed: "Nie udało się skopiować tekstu.",
+      pauseSlider: "Wstrzymaj animację",
+      playSlider: "Wznów animację",
     },
     nl: {
       menuOpen: "Menu openen",
@@ -125,6 +145,8 @@
       select: "Selecteer de tekst handmatig",
       copiedToast: "Gekopieerd naar het klembord.",
       copyFailed: "De tekst kon niet worden gekopieerd.",
+      pauseSlider: "Animatie pauzeren",
+      playSlider: "Animatie hervatten",
     },
   }[locale] ?? {
     menuOpen: "Open navigation",
@@ -133,6 +155,8 @@
     select: "Please select manually",
     copiedToast: "Copied to the clipboard.",
     copyFailed: "Could not copy the text.",
+    pauseSlider: "Pause animation",
+    playSlider: "Resume animation",
   };
 
   const header = document.querySelector("[data-header]");
@@ -341,5 +365,88 @@
     });
     window.addEventListener('pageshow', () => updateSample(controls.querySelector('input:checked').value, false));
     controls.hidden = false;
+  }
+
+  // Interactive 3-slide homepage showcase slider.
+  const slider = document.querySelector("[data-showcase-slider]");
+  if (slider) {
+    const slides = [...slider.querySelectorAll("[data-slide]")];
+    const tabs = [...slider.querySelectorAll("[data-slide-tab]")];
+    const prevBtn = slider.querySelector("[data-slide-prev]");
+    const nextBtn = slider.querySelector("[data-slide-next]");
+    const toggleBtn = slider.querySelector("[data-slide-toggle]");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let activeIndex = 0;
+    let manualPaused = reducedMotion.matches;
+    let hovering = false;
+    let timer = 0;
+    let startX = null;
+
+    const restartProgress = () => {
+      tabs.forEach((tab, index) => {
+        const bar = tab.querySelector(".showcase-tab-progress");
+        if (!bar) return;
+        bar.style.animation = "none";
+        if (index === activeIndex && !manualPaused && !hovering && !reducedMotion.matches) {
+          void bar.offsetWidth;
+          bar.style.animation = "";
+        }
+      });
+    };
+
+    const showSlide = (nextIndex) => {
+      activeIndex = (nextIndex + slides.length) % slides.length;
+      slides.forEach((slide, index) => {
+        const active = index === activeIndex;
+        slide.hidden = !active;
+        slide.classList.toggle("is-active", active);
+      });
+      tabs.forEach((tab, index) => {
+        const active = index === activeIndex;
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.tabIndex = active ? 0 : -1;
+      });
+      restartProgress();
+    };
+
+    const syncTimer = () => {
+      window.clearInterval(timer);
+      const paused = manualPaused || hovering || reducedMotion.matches;
+      slider.classList.toggle("is-paused", paused);
+      if (toggleBtn) {
+        toggleBtn.setAttribute("aria-pressed", manualPaused ? "true" : "false");
+        toggleBtn.setAttribute("aria-label", manualPaused ? uiText.playSlider : uiText.pauseSlider);
+      }
+      restartProgress();
+      if (!paused && slides.length > 1) {
+        timer = window.setInterval(() => showSlide(activeIndex + 1), 5500);
+      }
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => { showSlide(index); syncTimer(); });
+      tab.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight") { event.preventDefault(); showSlide(activeIndex + 1); tabs[activeIndex]?.focus(); syncTimer(); }
+        if (event.key === "ArrowLeft") { event.preventDefault(); showSlide(activeIndex - 1); tabs[activeIndex]?.focus(); syncTimer(); }
+      });
+    });
+    prevBtn?.addEventListener("click", () => { showSlide(activeIndex - 1); syncTimer(); });
+    nextBtn?.addEventListener("click", () => { showSlide(activeIndex + 1); syncTimer(); });
+    toggleBtn?.addEventListener("click", () => { manualPaused = !manualPaused; syncTimer(); });
+    slider.addEventListener("mouseenter", () => { hovering = true; syncTimer(); });
+    slider.addEventListener("mouseleave", () => { hovering = false; syncTimer(); });
+    slider.addEventListener("pointerdown", (event) => { startX = event.clientX; });
+    slider.addEventListener("pointerup", (event) => {
+      if (startX === null) return;
+      const delta = event.clientX - startX;
+      startX = null;
+      if (Math.abs(delta) > 45) {
+        showSlide(delta < 0 ? activeIndex + 1 : activeIndex - 1);
+        syncTimer();
+      }
+    });
+
+    showSlide(0);
+    syncTimer();
   }
 })();
