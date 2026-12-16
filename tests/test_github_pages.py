@@ -92,7 +92,7 @@ class GitHubPagesTests(unittest.TestCase):
                 showcase_images = [
                     img.get("src", "") for img in document.select("[data-showcase-slider] img")
                 ]
-                self.assertEqual(len(showcase_images), 3)
+                self.assertEqual(len(showcase_images), 6)
                 for src in showcase_images:
                     self.assert_local_url_exists(src, page_url)
             destinations = {
@@ -339,6 +339,42 @@ console.log('Browser language routes, fragment preservation and Studio API base 
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_localized_showcase_sliders_cover_all_features_and_languages(self):
+        seen_first_titles = set()
+        for locale in LOCALES:
+            directory = self.output if locale == "de" else self.output / locale
+            with self.subTest(locale=locale):
+                document = BeautifulSoup(
+                    (directory / "index.html").read_text("utf-8"), "html.parser"
+                )
+                slider = document.select_one("[data-showcase-slider]")
+                self.assertIsNotNone(slider)
+                slides = slider.select("[data-slide]")
+                self.assertEqual(len(slides), 6)
+                tabs = slider.select("[data-slide-tab]")
+                self.assertEqual(len(tabs), 6)
+                lang_pills = [
+                    btn["data-slider-lang"] for btn in slider.select("[data-slider-lang]")
+                ]
+                self.assertEqual(tuple(lang_pills), LOCALES)
+                for slide in slides:
+                    img = slide.select_one("img")
+                    self.assertIsNotNone(img)
+                    self.assert_local_url_exists(img["src"], DEFAULT_BASE_URL)
+                seen_first_titles.add(
+                    slider.select_one('[data-slide-title="0"]').get_text(strip=True)
+                )
+        self.assertEqual(len(seen_first_titles), len(LOCALES))
+
+        site_js = (self.output / "assets/site.js").read_text("utf-8")
+        match = re.search(r"const SLIDER_LOCALES = (\{.*?\});", site_js, flags=re.DOTALL)
+        self.assertIsNotNone(match)
+        slider_locales = json.loads(match[1])
+        self.assertEqual(set(slider_locales), set(LOCALES))
+        for locale in LOCALES:
+            for key in ("tabs", "kickers", "titles", "descs", "chips", "huds"):
+                self.assertEqual(len(slider_locales[locale][key]), 6)
 
 
 class SiteURLsTests(unittest.TestCase):

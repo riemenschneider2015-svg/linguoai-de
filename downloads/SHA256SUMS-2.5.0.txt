@@ -1,4 +1,4 @@
-e70ec13a2f23d43b1aace95bf804f633ec216dc112bbc2109f308864686f4f49  LinguoAI-2.5.0-source.zip
-2b61faed8b5e9cc284966bc4e9db29851ac93e01bd2752cd9ab03eb33fbabf00  linguoai-2.5.0-py3-none-any.whl
+f98db0c158a34e802a6ef24f6970e229f07f247bb0b4f4a835fc7402bf3b3e10  LinguoAI-2.5.0-source.zip
+9dea794fecf77c8e501ac9e05149270191793d509ae34df1bf4eefa700c41169  linguoai-2.5.0-py3-none-any.whl
 22347121ba5103fb67531983b6219c8b7a4b774946dd1ec5797b8cc0ae96dc41  LinguoAI_Colab.ipynb
-653b461fecaecead43968d171a196e9cbe2d2abdf3e2385efe0741b00945cfda  LinguoAI-Setup-2.5.0.exe
+e41d07b386c9e0244e69674471d6635cd47c6e807e2a254d479dabf5b733d494  LinguoAI-Setup-2.5.0.exe
