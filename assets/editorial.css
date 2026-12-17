@@ -1222,6 +1222,12 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
   background: var(--brand-soft);
   color: var(--brand);
 }
+[data-theme="dark"] .editorial .legal-side-links a:hover,
+[data-theme="dark"] .editorial .legal-side-links a[aria-current="page"] {
+  border-color: rgb(56 189 248 / 42%);
+  background: rgb(56 189 248 / 16%);
+  color: #7dd3fc;
+}
 .editorial .legal-recovery-actions {
   display: flex;
   flex-wrap: wrap;

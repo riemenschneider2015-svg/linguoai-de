@@ -220,8 +220,14 @@
 .editorial .colab-flow-strip{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--web3-border);font-size:.73rem;font-weight:700;color:var(--ink)}
 .editorial .colab-flow-strip span{padding:.22rem .58rem;border-radius:999px;border:1px solid var(--web3-border);background:var(--paper)}
 .editorial .colab-flow-strip em{font-style:normal;color:var(--brand)}
+.editorial .colab-start-main>.guide-toc{width:min(var(--container),calc(100% - 4rem));margin-inline:auto;padding-inline:0}
+:root[data-theme="dark"] .editorial .guide-toc a{background:rgb(20 32 46 / 82%);border-color:rgb(143 176 255 / 26%);color:#eef3f8}
+:root[data-theme="dark"] .editorial .guide-toc a:hover{background:rgb(56 189 248 / 16%);border-color:rgb(56 189 248 / 48%);color:#7dd3fc}
 @media (max-width:900px){
   .editorial .guide-hero-grid,.editorial .guide-flow-cards{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .editorial .colab-start-main>.guide-toc{width:calc(100% - 2rem)}
 }
 @media (max-width:540px){
   .editorial .guide-flow-mini{grid-template-columns:1fr}
