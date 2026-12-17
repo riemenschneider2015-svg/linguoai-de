@@ -377,6 +377,7 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
 }
 .editorial .schematic-connectors {
   position: absolute;
+  z-index: 1;
   left: 0;
   right: 0;
   top: 50%;
@@ -397,10 +398,10 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
 }
 .editorial .schematic-nodes {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .5rem;
+  gap: .55rem;
 }
 .editorial .schematic-node {
   display: grid;
@@ -408,8 +409,8 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
   gap: .14rem;
   padding: .58rem .6rem;
   border-radius: 11px;
-  border: 1px solid rgb(148 163 184 / 20%);
-  background: rgb(15 23 42 / 86%);
+  border: 1px solid rgb(148 163 184 / 24%);
+  background: #101b30;
   color: #e2e8f0;
   text-align: left;
   cursor: pointer;
@@ -421,8 +422,8 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
 }
 .editorial .schematic-node.is-active {
   border-color: #38bdf8;
-  background: linear-gradient(155deg, rgb(34 86 221 / 38%), rgb(14 165 233 / 22%));
-  box-shadow: 0 0 0 1px rgb(56 189 248 / 35%), 0 8px 22px rgb(14 165 233 / 22%);
+  background: linear-gradient(155deg, #1b3668 0%, #12314e 100%);
+  box-shadow: 0 0 0 1px rgb(56 189 248 / 40%), 0 8px 22px rgb(14 165 233 / 24%);
 }
 .editorial .schematic-node-num {
   padding: .1rem .38rem;
