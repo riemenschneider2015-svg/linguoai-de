@@ -60,6 +60,7 @@ def source_files() -> list[Path]:
         "assets/simple.css",
         "assets/editorial.css",
         "assets/site.js",
+        "assets/theme-init.js",
         "assets/fonts/Manrope-Variable.woff2",
         "assets/fonts/Manrope-OFL.txt",
         "assets/web-app.css",

@@ -744,4 +744,19 @@
       searchInput.addEventListener("input", applyFilter);
     }
   });
+
+  // One-click clipboard copy for FLORES-200 / NLLB code chips.
+  document.querySelectorAll("[data-copy-value]").forEach((chip) => {
+    chip.addEventListener("click", async () => {
+      const value = chip.dataset.copyValue || "";
+      if (!value) return;
+      try {
+        await navigator.clipboard?.writeText(value);
+      } catch (_copyError) {
+        // Fallback still toggles visual confirmation if clipboard API is restricted.
+      }
+      chip.classList.add("is-copied");
+      window.setTimeout(() => chip.classList.remove("is-copied"), 1300);
+    });
+  });
 })();

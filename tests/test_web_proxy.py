@@ -140,7 +140,18 @@ def test_uvicorn_prefix_strip_proxy_serves_assets_auth_jobs_and_worker(tmp_path,
                 page = browser.get("/web.html")
                 assert page.status_code == 200
                 assert "text/html" in page.headers["content-type"]
-                for name in ("simple.css", "web-app.css", "web-app.js", "logo-mark.svg"):
+                assert "/assets/theme-init.js" in page.text
+                from bs4 import BeautifulSoup
+                assert not BeautifulSoup(page.text, "html.parser").select("script:not([src])")
+                for name in (
+                    "simple.css",
+                    "editorial.css",
+                    "site.js",
+                    "theme-init.js",
+                    "web-app.css",
+                    "web-app.js",
+                    "logo-mark.svg",
+                ):
                     response = browser.get("/assets/" + name)
                     assert response.status_code == 200, (name, response.text)
                     assert response.content == (website / "assets" / name).read_bytes()

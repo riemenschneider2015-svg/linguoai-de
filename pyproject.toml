@@ -84,7 +84,7 @@ include = ["linguoai*"]
 
 [tool.setuptools.data-files]
 "share/linguoai-web" = ["web.html"]
-"share/linguoai-web/assets" = ["assets/simple.css", "assets/editorial.css", "assets/site.js", "assets/web-app.css", "assets/web-app.js", "assets/favicon.svg", "assets/logo-mark.svg"]
+"share/linguoai-web/assets" = ["assets/simple.css", "assets/editorial.css", "assets/site.js", "assets/theme-init.js", "assets/web-app.css", "assets/web-app.js", "assets/favicon.svg", "assets/logo-mark.svg"]
 "share/linguoai-web/assets/fonts" = ["assets/fonts/Manrope-Variable.woff2", "assets/fonts/Manrope-OFL.txt"]
 
 [tool.ruff]

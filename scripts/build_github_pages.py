@@ -96,6 +96,7 @@ PUBLIC_ASSETS = (
     "simple.css",
     "site.js",
     "styles.css",
+    "theme-init.js",
     "web-app.css",
     "web-app.js",
     "fonts/Manrope-OFL.txt",

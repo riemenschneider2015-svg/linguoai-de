@@ -1599,13 +1599,39 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
   gap: .42rem;
   margin-top: .75rem;
 }
-.editorial .nllb-code-grid code {
-  padding: .24rem .56rem;
+.editorial .nllb-code-grid code,
+.editorial .nllb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .28rem .62rem;
   border-radius: 999px;
   border: 1px solid var(--web3-border);
   background: var(--paper);
   color: var(--ink);
+  font-family: var(--font-mono);
   font-size: .71rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease, transform .16s ease;
+}
+.editorial .nllb-chip:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--surface);
+  transform: translateY(-1px);
+}
+.editorial .nllb-chip.is-copied {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #ffffff;
+}
+:root[data-theme="dark"] .editorial .nllb-chip.is-copied {
+  color: #0d1520;
+}
+.editorial .nllb-chip.is-copied::after {
+  content: "✓";
+  font-weight: 800;
 }
 .editorial .lang-filter-pills {
   display: flex;
