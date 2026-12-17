@@ -83,13 +83,34 @@
       "operatingSystem": "Windows, Linux, Google Colab",
       "description": "Transkrypcja wideo, tłumaczenie, napisy, dopasowana czasowo nowa ścieżka lektorska oraz opcjonalne podsumowanie najważniejszych faktów w PDF.",
       "softwareVersion": "2.5.0",
-      "softwareRequirements": "Python 3.10 lub nowszy i FFmpeg; Dla Chatterbox zalecana jest wersja Python 3.11",
-      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip",
+      "softwareRequirements": "Windows Setup (.exe) automatycznie instaluje Python 3.11 i FFmpeg; ręcznie wymagane są Python 3.10+ i FFmpeg",
+      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe",
+      "featureList": [
+        "38 bezpośrednich języków źródłowych i docelowych (200+ offline przez NLLB-200)",
+        "W pełni automatyczny instalator Windows (.exe) w 11 językach offline z autoaktualizacją",
+        "PDF do nauki z faktami, schematem wyjaśniającym i interaktywną animacją HTML"
+      ],
       "inLanguage": "pl"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Ile języków źródłowych i docelowych obsługuje LinguoAI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "38 bezpośrednio wybieranych języków źródłowych i docelowych (25 przez Parakeet v3 na CPU, 34 przez DeepL, 23 z klonowaniem głosu Chatterbox V2 oraz ponad 200 wariantów offline przez NLLB-200)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Czy mogę utworzyć podsumowanie do nauki w pliku PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tak. Jednym zaznaczeniem LinguoAI tworzy dodatkowo zwięzłe podsumowanie najważniejszych faktów w pliku PDF — opcjonalnie z diagramami i interaktywną animacją HTML albo jako sam tekst. Bez klucza API automatycznie działa lokalna ekstrakcja."
+          }
+        },
         {
           "@type": "Question",
           "name": "Czy potrzebuję mocnej karty graficznej?",

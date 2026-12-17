@@ -83,13 +83,34 @@
       "operatingSystem": "Windows, Linux, Google Colab",
       "description": "Video transcription, translation, subtitling, time-aligned voiceover, and an optional facts-only study summary PDF.",
       "softwareVersion": "2.5.0",
-      "softwareRequirements": "Python 3.10 or later and FFmpeg; Python 3.11 is recommended for Chatterbox",
-      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip",
+      "softwareRequirements": "Windows Setup (.exe) installs Python 3.11 and FFmpeg automatically; manual installs require Python 3.10+ and FFmpeg",
+      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe",
+      "featureList": [
+        "38 direct source & target languages (200+ offline via NLLB-200)",
+        "Fully automated Windows Setup (.exe) in 11 offline languages with auto-updater",
+        "Facts study summary PDF with explanatory diagram & interactive HTML animation"
+      ],
       "inLanguage": "en"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many source and target languages does LinguoAI support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "38 directly selectable source & target languages (25 via Parakeet v3 on CPU, 34 with DeepL, 23 with Chatterbox V2 voice cloning, and 200+ variants offline via NLLB-200)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I create a study summary as a PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. With a single checkbox, LinguoAI also generates a compact facts-only study summary PDF — optionally paired with explanatory diagrams and an interactive HTML animation, or as a text-only PDF. Without an API key, it automatically builds a local extraction."
+          }
+        },
         {
           "@type": "Question",
           "name": "Do I need a powerful graphics card?",

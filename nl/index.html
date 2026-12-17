@@ -83,13 +83,34 @@
       "operatingSystem": "Windows, Linux, Google Colab",
       "description": "Videotranscriptie, vertaling, ondertiteling, tijdsynchrone nieuwe stemtrack en optionele feitelijke studiesamenvatting als PDF.",
       "softwareVersion": "2.5.0",
-      "softwareRequirements": "Python 3.10 of hoger en FFmpeg; Python 3.11 wordt aanbevolen voor Chatterbox",
-      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip",
+      "softwareRequirements": "Windows Setup (.exe) installeert Python 3.11 en FFmpeg automatisch; handmatig zijn Python 3.10+ en FFmpeg vereist",
+      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe",
+      "featureList": [
+        "38 directe bron- en doeltalen (200+ offline via NLLB-200)",
+        "Volautomatische Windows-setup (.exe) in 11 offline talen met auto-updater",
+        "Feiten-studeer-PDF met uitlegdiagram en interactieve HTML-animatie"
+      ],
       "inLanguage": "nl"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Naar hoeveel bron- en doeltalen vertaalt LinguoAI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "38 direct kiesbare bron- en doeltalen (25 via Parakeet v3 op CPU, 34 via DeepL, 23 met Chatterbox V2-stemklonen en ruim 200 varianten offline via NLLB-200)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kan ik een studiesamenvatting als PDF maken?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. Met één vinkje maakt LinguoAI ook een compacte feitelijke studiesamenvatting als PDF — naar keuze met uitleggrafieken en interactieve HTML-animatie of als pure tekstsamenvatting. Zonder API-sleutel volgt automatisch een lokale analyse."
+          }
+        },
         {
           "@type": "Question",
           "name": "Heb ik een krachtige grafische kaart nodig?",

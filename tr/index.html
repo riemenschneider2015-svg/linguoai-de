@@ -83,13 +83,34 @@
       "operatingSystem": "Windows, Linux, Google Colab",
       "description": "Video deşifresi, çeviri, altyazı, zamanlamaya uyarlanmış yeni seslendirme ve isteğe bağlı temel gerçekler PDF özeti.",
       "softwareVersion": "2.5.0",
-      "softwareRequirements": "Python 3.10 veya üstü ve FFmpeg; Chatterbox için Python 3.11 önerilir",
-      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip",
+      "softwareRequirements": "Windows Setup (.exe), Python 3.11 ve FFmpeg kurulumunu otomatik yapar; manuel kurulum için Python 3.10+ ve FFmpeg gerekir",
+      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe",
+      "featureList": [
+        "38 doğrudan kaynak ve hedef dil (NLLB-200 ile çevrimdışı 200+)",
+        "Otomatik güncelleyicili 11 çevrimdışı dilde tam otomatik Windows kurulumu (.exe)",
+        "Açıklayıcı grafikli ve etkileşimli HTML animasyonlu gerçekler çalışma PDF özeti"
+      ],
       "inLanguage": "tr"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "LinguoAI kaç kaynak ve hedef dili destekler?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Doğrudan seçilebilen 38 kaynak ve hedef dil (CPU üzerinde Parakeet v3 ile 25, DeepL ile 34, Chatterbox V2 ses klonlama ile 23 ve NLLB-200 ile çevrimdışı 200'den fazla çeşit)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "PDF olarak bir öğrenme özeti oluşturabilir miyim?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Evet. Tek bir onay kutusuyla LinguoAI ek olarak yalnızca önemli gerçekleri içeren kompakt bir PDF öğrenme özeti oluşturur; isteğe bağlı olarak açıklayıcı grafikler ve etkileşimli HTML animasyonuyla ya da yalnızca metin özeti olarak sunulur. API anahtarı olmadan otomatik olarak yerel çıkarım yapılır."
+          }
+        },
         {
           "@type": "Question",
           "name": "Güçlü bir grafik kartına ihtiyacım var mı?",

@@ -83,13 +83,34 @@
       "operatingSystem": "Windows, Linux, Google Colab",
       "description": "Trascrizione video, traduzione, sottotitolazione, nuova traccia vocale sincronizzata e riepilogo di studio opzionale in PDF con i fatti chiave.",
       "softwareVersion": "2.5.0",
-      "softwareRequirements": "Python 3.10 o successiva e FFmpeg; Python 3.11 è consigliato per Chatterbox",
-      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip",
+      "softwareRequirements": "Windows Setup (.exe) installa automaticamente Python 3.11 e FFmpeg; manualmente richiede Python 3.10+ e FFmpeg",
+      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe",
+      "featureList": [
+        "38 lingue dirette di origine e destinazione (200+ offline tramite NLLB-200)",
+        "Setup automatico per Windows (.exe) in 11 lingue offline con aggiornamento automatico",
+        "PDF di riepilogo per lo studio con fatti chiave, schema e animazione HTML interattiva"
+      ],
       "inLanguage": "it"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Quante lingue di origine e destinazione supporta LinguoAI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "38 lingue selezionabili di origine e destinazione (25 con Parakeet v3 su CPU, 34 con DeepL, 23 con clonazione vocale Chatterbox V2 e oltre 200 varianti offline tramite NLLB-200)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Posso creare un riepilogo di studio in PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sì. Con una sola casella, LinguoAI genera anche un riepilogo di studio compatto basato sui fatti in PDF, a scelta con grafici esplicativi e animazione HTML interattiva oppure come solo testo. Senza chiave API viene eseguita automaticamente un’estrazione locale."
+          }
+        },
         {
           "@type": "Question",
           "name": "Ho bisogno di una scheda grafica potente?",

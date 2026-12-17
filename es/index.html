@@ -83,13 +83,34 @@
       "operatingSystem": "Windows, Linux, Google Colab",
       "description": "Transcripción de vídeo, traducción, subtitulación, nueva pista de voz sincronizada y resumen de estudio opcional en PDF con los hechos clave.",
       "softwareVersion": "2.5.0",
-      "softwareRequirements": "Python 3.10 o posterior y FFmpeg; Se recomienda Python 3.11 para Chatterbox",
-      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip",
+      "softwareRequirements": "Windows Setup (.exe) instala Python 3.11 y FFmpeg automáticamente; manualmente requiere Python 3.10+ y FFmpeg",
+      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe",
+      "featureList": [
+        "38 idiomas directos de origen y destino (200+ sin conexión vía NLLB-200)",
+        "Instalador automático de Windows (.exe) en 11 idiomas sin conexión con actualización automática",
+        "PDF resumen de estudio con hechos clave, diagrama e HTML interactivo"
+      ],
       "inLanguage": "es"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿A cuántos idiomas de origen y destino traduce LinguoAI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "38 idiomas seleccionables de origen y destino (25 con Parakeet v3 en CPU, 34 con DeepL, 23 con clonación de voz Chatterbox V2 y más de 200 variantes sin conexión con NLLB-200)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Puedo crear un resumen de estudio en PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sí. Con una sola casilla, LinguoAI crea además un resumen de estudio compacto con los hechos esenciales en PDF: opcionalmente con gráficos explicativos y animación HTML interactiva, o solo en texto. Sin clave API, realiza automáticamente una extracción local."
+          }
+        },
         {
           "@type": "Question",
           "name": "¿Necesito una tarjeta gráfica potente?",

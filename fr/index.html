@@ -83,13 +83,34 @@
       "operatingSystem": "Windows, Linux, Google Colab",
       "description": "Transcription vidéo, traduction, sous-titrage, nouvelle piste vocale synchronisée et fiche de révision PDF optionnelle axée sur les faits.",
       "softwareVersion": "2.5.0",
-      "softwareRequirements": "Python 3.10 ou version ultérieure et FFmpeg ; Python 3.11 est recommandé pour Chatterbox",
-      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip",
+      "softwareRequirements": "Windows Setup (.exe) installe automatiquement Python 3.11 et FFmpeg ; manuellement Python 3.10+ et FFmpeg requis",
+      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe",
+      "featureList": [
+        "38 langues source et cible directes (200+ hors ligne via NLLB-200)",
+        "Installateur automatique Windows (.exe) en 11 langues hors ligne avec mise à jour automatique",
+        "PDF de synthèse d'étude avec faits clés, schéma explicatif et animation HTML interactive"
+      ],
       "inLanguage": "fr"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Combien de langues source et cible LinguoAI gère-t-il ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "38 langues source et cible sélectionnables (25 via Parakeet v3 sur CPU, 34 avec DeepL, 23 avec clonage vocal Chatterbox V2 et plus de 200 variantes hors ligne via NLLB-200)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Puis-je créer une fiche de révision en PDF ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Oui. En cochant une seule case, LinguoAI génère aussi une fiche de révision PDF compacte centrée sur les faits — au choix avec des graphiques explicatifs et une animation HTML interactive, ou en version texte uniquement. Sans clé API, une extraction locale prend automatiquement le relais."
+          }
+        },
         {
           "@type": "Question",
           "name": "Ai-je besoin d’une carte graphique puissante ?",

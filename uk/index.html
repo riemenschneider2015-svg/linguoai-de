@@ -83,13 +83,34 @@
       "operatingSystem": "Windows, Linux, Google Colab",
       "description": "Транскрибація відео, переклад, субтитри, синхронізоване нове озвучення та опційний PDF-конспект ключових фактів.",
       "softwareVersion": "2.5.0",
-      "softwareRequirements": "Python 3.10 або новішої версії та FFmpeg; Python 3.11 рекомендовано для Chatterbox",
-      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip",
+      "softwareRequirements": "Windows Setup (.exe) автоматично встановлює Python 3.11 та FFmpeg; для ручного встановлення потрібні Python 3.10+ і FFmpeg",
+      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe",
+      "featureList": [
+        "38 прямих вихідних і цільових мов (200+ офлайн через NLLB-200)",
+        "Повністю автоматичний інсталятор Windows (.exe) 11 офлайн-мовами з автооновленням",
+        "Навчальний PDF-конспект із фактами, схемою та інтерактивною HTML-анімацією"
+      ],
       "inLanguage": "uk"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Зі скількох і на скільки мов перекладає LinguoAI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "38 напряму обираних вихідних і цільових мов (25 через Parakeet v3 на CPU, 34 у DeepL, 23 з клонуванням голосу Chatterbox V2 та понад 200 варіантів офлайн через NLLB-200)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Чи можна створити навчальний конспект у форматі PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Так. Одним прапорцем LinguoAI додатково створює компактний навчальний PDF-конспект ключових фактів — за вибором із пояснювальними схемами й інтерактивною HTML-анімацією або як суто текстовий PDF. Без API-ключа автоматично запускається локальне витягнення фактів."
+          }
+        },
         {
           "@type": "Question",
           "name": "Чи потрібна мені потужна відеокарта?",

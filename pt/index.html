@@ -83,13 +83,34 @@
       "operatingSystem": "Windows, Linux, Google Colab",
       "description": "Transcrição de vídeo, tradução, legendagem, nova faixa de voz sincronizada e resumo de estudo opcional em PDF com factos essenciais.",
       "softwareVersion": "2.5.0",
-      "softwareRequirements": "Python 3.10 ou posterior e FFmpeg; Python 3.11 é recomendado para Chatterbox",
-      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip",
+      "softwareRequirements": "Windows Setup (.exe) instala o Python 3.11 e o FFmpeg automaticamente; manualmente requer Python 3.10+ e FFmpeg",
+      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe",
+      "featureList": [
+        "38 idiomas diretos de origem e destino (200+ offline via NLLB-200)",
+        "Instalador automático para Windows (.exe) em 11 idiomas offline com atualização automática",
+        "PDF de resumo de estudo com factos-chave, diagrama e animação HTML interativa"
+      ],
       "inLanguage": "pt"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Para quantos idiomas de origem e destino o LinguoAI traduz?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "38 idiomas selecionáveis de origem e destino (25 com Parakeet v3 na CPU, 34 com DeepL, 23 com clonagem de voz Chatterbox V2 e mais de 200 variantes offline via NLLB-200)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Posso criar um resumo de estudo em PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. Com uma caixa de seleção, o LinguoAI também cria um resumo de estudo compacto só com factos em PDF — opcionalmente com gráficos explicativos e animação HTML interativa ou apenas em texto. Sem chave API, é feita automaticamente uma extração local."
+          }
+        },
         {
           "@type": "Question",
           "name": "Preciso de uma placa gráfica poderosa?",

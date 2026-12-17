@@ -83,13 +83,34 @@
       "operatingSystem": "Windows, Linux, Google Colab",
       "description": "Транскрибация видео, перевод, субтитры, синхронизированная новая озвучка и опциональный PDF-конспект с ключевыми фактами.",
       "softwareVersion": "2.5.0",
-      "softwareRequirements": "Python 3.10 или новее и FFmpeg; Python 3.11 рекомендуется для Chatterbox",
-      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip",
+      "softwareRequirements": "Windows Setup (.exe) автоматически устанавливает Python 3.11 и FFmpeg; для ручной установки требуются Python 3.10+ и FFmpeg",
+      "downloadUrl": "https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe",
+      "featureList": [
+        "38 прямых исходных и целевых языков (200+ офлайн через NLLB-200)",
+        "Полностью автоматический установщик Windows (.exe) на 11 офлайн-языках с автообновлением",
+        "Учебный PDF-конспект с фактами, схемой и интерактивной HTML-анимацией"
+      ],
       "inLanguage": "ru"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "На сколько исходных и целевых языков переводит LinguoAI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "38 напрямую выбираемых исходных и целевых языков (25 через Parakeet v3 на CPU, 34 через DeepL, 23 с клонированием голоса Chatterbox V2 и свыше 200 вариантов офлайн через NLLB-200)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Можно ли создать учебный конспект в формате PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Да. Одним флажком LinguoAI дополнительно создаёт компактный учебный PDF-конспект с ключевыми фактами — на выбор с поясняющими схемами и интерактивной HTML-анимацией или в виде чисто текстового PDF. Без API-ключа автоматически выполняется локальное извлечение."
+          }
+        },
         {
           "@type": "Question",
           "name": "Нужна ли мне мощная видеокарта?",

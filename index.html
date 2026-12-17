@@ -78,13 +78,20 @@
             "operatingSystem": "Windows, Linux, Google Colab",
             "description": "Video-Transkription, Übersetzung, Untertitelung, zeitlich angepasste neue Sprachspur und optionale Fakten-Lernzusammenfassung als PDF.",
             "softwareVersion": "2.5.0",
-            "softwareRequirements": "Python 3.10 oder neuer und FFmpeg; für Chatterbox wird Python 3.11 empfohlen",
-            "downloadUrl": "https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip",
+            "softwareRequirements": "Windows Setup (.exe) richtet Python 3.11 und FFmpeg automatisch ein; manuell Python 3.10+ und FFmpeg",
+            "downloadUrl": "https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe",
+            "featureList": [
+              "38 direkte Quell- & Zielsprachen (200+ offline via NLLB-200)",
+              "Vollautomatisches Windows Setup (.exe) in 11 Offline-Sprachen mit Auto-Updater",
+              "Fakten-Lernzusammenfassung als PDF mit Erklär-Grafik & interaktiver HTML-Animation"
+            ],
             "inLanguage": "de"
           },
           {
             "@type": "FAQPage",
             "mainEntity": [
+              {"@type": "Question", "name": "In wie viele Quell- und Zielsprachen übersetzt LinguoAI?", "acceptedAnswer": {"@type": "Answer", "text": "38 direkt wählbare Quell- & Zielsprachen (25 per Parakeet v3 auf CPU, 34 über DeepL, 23 mit Chatterbox-V2-Stimmklon und über 200 Varianten offline via NLLB-200)."}},
+              {"@type": "Question", "name": "Kann ich eine Lernzusammenfassung als PDF erstellen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Per Haken erstellt LinguoAI zusätzlich eine kompakte Fakten-Lernzusammenfassung als PDF – wahlweise mit Erklär-Grafiken und interaktiver HTML-Animation oder als reine Text-Zusammenfassung. Ohne API-Schlüssel entsteht automatisch eine lokale Auswertung."}},
               {"@type": "Question", "name": "Brauche ich eine starke Grafikkarte?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Die Verarbeitung ist auch auf der CPU möglich, dauert dort aber länger. Für den Einstieg genügt ein kurzes Video. Eine GPU ist optional."}},
               {"@type": "Question", "name": "Wie lange funktioniert mein Colab-Link?", "acceptedAnswer": {"@type": "Answer", "text": "Nur solange die zugehörige Colab-Sitzung und die Oberfläche laufen. Der Gradio-Link ist dynamisch und sollte nur mit vertrauenswürdigen Personen geteilt werden. Lade Ergebnisse rechtzeitig herunter oder speichere sie in Google Drive."}}
             ]
