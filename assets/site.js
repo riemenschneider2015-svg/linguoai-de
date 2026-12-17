@@ -690,4 +690,33 @@
       }
     });
   });
+
+  // Interactive engine filtering across all 38 language flag cards.
+  document.querySelectorAll("[data-lang-catalog]").forEach((catalog) => {
+    const buttons = [...catalog.querySelectorAll("[data-lang-filter]")];
+    const cards = [...catalog.querySelectorAll("[data-engines]")];
+    const countNode = catalog.querySelector("[data-lang-count]");
+    const total = cards.length;
+    if (!buttons.length || !total) return;
+
+    const applyFilter = (filterKey) => {
+      let visible = 0;
+      cards.forEach((card) => {
+        const engines = (card.dataset.engines || "").split(/\s+/);
+        const match = filterKey === "all" || engines.includes(filterKey);
+        card.hidden = !match;
+        if (match) visible += 1;
+      });
+      buttons.forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.langFilter === filterKey ? "true" : "false");
+      });
+      if (countNode) {
+        countNode.textContent = `${visible} / ${total}`;
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => applyFilter(btn.dataset.langFilter || "all"));
+    });
+  });
 })();
