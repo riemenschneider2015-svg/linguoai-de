@@ -30,8 +30,8 @@
 <title>LinguoAI – Installatie en geavanceerde opties</title>
 <link href="/assets/simple.css?v=20261216-7" rel="stylesheet"/>
 <link href="/assets/guide.css?v=20261013-1" rel="stylesheet"/>
-<link href="/assets/editorial.css?v=20261216-13" rel="stylesheet"/>
-<link href="/assets/editorial-guides.css?v=20261216-12" rel="stylesheet"/>
+<link href="/assets/editorial.css?v=20261216-14" rel="stylesheet"/>
+<link href="/assets/editorial-guides.css?v=20261216-14" rel="stylesheet"/>
 <script>
       document.documentElement.classList.replace("no-js", "has-js");
       try {
@@ -63,7 +63,7 @@
       })();
     </script>
 <script defer="" src="/assets/locale.js?v=20261110-1"></script>
-<script defer="" src="/assets/site.js?v=20261216-13"></script>
+<script defer="" src="/assets/site.js?v=20261216-14"></script>
 </head>
 <body class="guide-page editorial">
 <a class="skip-link" href="#main">Ga direct naar de inhoud</a>
@@ -111,17 +111,28 @@
 </div>
 </header>
 <main class="container guide-main" id="main">
-<div class="guide-intro">
+<div class="guide-intro guide-hero-grid">
+<div class="guide-hero-copy">
 <p class="section-kicker">Stap voor stap</p>
-<h1>Installeer LinguoAI op uw pc.</h1>
+<h1>LinguoAI op je pc <span class="web3-gradient-text">instellen.</span></h1>
 <p>Hier ziet u waar u op klikt, wat u invoert en wanneer u klaar bent. Begin met stap 1. Extra opties vind je onderaan.</p>
 <div class="guide-actions">
-<a class="button" href="#desktop">Begin met stap 1</a>
+<a class="button" download="" href="/downloads/LinguoAI-Setup-2.5.0.exe">Windows Setup 2.5.0 (.exe) <span aria-hidden="true">↓</span></a>
+<a class="button button-secondary" href="#desktop">Begin met stap 1 <span aria-hidden="true">→</span></a>
 <a class="text-link" href="/nl/colab.html">Open de Colab-handleiding <span aria-hidden="true">→</span></a>
-<a class="text-link" href="/nl/#versionen">Zoek versie <span aria-hidden="true">→</span></a>
 </div>
 </div>
-<nav aria-label="Op deze pagina" class="guide-toc"><a href="#desktop">Installatie</a><a href="#erstes-video">Eerste filmpje</a><a href="#installationshilfe">Hulp</a><a href="#lernhilfe">Studiehulp (PDF)</a><a href="#mehr-optionen">Meer opties</a></nav>
+<aside aria-label="Snelstart" class="guide-hero-card web3-glow-surface">
+<div class="guide-flow-head"><span>Desktop · Verloop</span><span class="guide-flow-pill">11 talen offline</span></div>
+<div class="guide-flow-mini">
+<a href="#desktop"><span>01</span><strong>Setup .exe</strong><small>Python &amp; FFmpeg</small></a>
+<a href="#erstes-video"><span>02</span><strong>Video &amp; SRT</strong><small>Google Translate</small></a>
+<a href="#lernhilfe"><span>03</span><strong>Feiten-PDF</strong><small>Grafiek &amp; animatie</small></a>
+<a href="#cli"><span>04</span><strong>Commandoregel</strong><small>Batch &amp; NLLB</small></a>
+</div>
+</aside>
+</div>
+<nav aria-label="Op deze pagina" class="guide-toc"><a href="#desktop">Installatie</a><a href="#erstes-video">Eerste filmpje</a><a href="#installationshilfe">Hulp</a><a href="#lernhilfe">Studiehulp (PDF)</a><a href="#stimmen">Stemmen</a><a href="#cli">Commandoregel</a><a href="#hardware">Hardware</a><a href="#mehr-optionen">Meer opties</a></nav>
 <section aria-labelledby="desktop-title" class="guide-section" id="desktop">
 <p class="section-kicker">Eenmalig instellen</p>
 <h2 id="desktop-title">Installeer op uw Windows-pc</h2>
@@ -160,14 +171,11 @@
 <section aria-labelledby="first-video-title" class="guide-section" id="erstes-video">
 <p class="section-kicker">Probeer het nu</p><h2 id="first-video-title">Je eerste vertaalde video</h2>
 <p>Zet de video en de ondertitels in dezelfde map en geef ze dezelfde naam met verschillende extensies, bijvoorbeeld film.mp4 en film.srt.</p>
-<ol class="plain-steps">
-<li>Klik op het tabblad ‘Start’ op ‘Datei …’ en kies uw video.</li>
-<li>Controleer de naam van het gevonden SRT-bestand. Klik voor een ander bestand op <span data-i18n-ignore="">„SRT …“</span>.</li>
-<li>Kies de taal van de ondertitels en de gewenste doeltaal.</li>
-<li>Voor deze eerste test selecteert u “Google Translate · online” en “Edge TTS · online”.</li>
-<li>Vink indien gewenst ‘Fakten-Lernzusammenfassung als PDF erstellen’ aan en kies tussen ‘Mit Grafiken &amp; Animation’ of ‘Nur Text-Zusammenfassung’.</li>
-<li>Klik op ‘Verarbeitung starten’.</li>
-<li>Zodra ‘FERTIG’ verschijnt, klikt u op ‘Video öffnen’ of opent u ‘Lernhilfe (PDF)’ of ‘Grafik &amp; Animation’. ‘Ordner öffnen’ toont alle gemaakte bestanden.</li>
+<ol class="guide-flow-cards">
+<li class="web3-glow-surface"><span class="step-pill" data-i18n-ignore="">01</span><div><h3>Kies video &amp; SRT</h3><p>Selecteer je video onder ‘Start’ met ‘Bestand …’ en controleer de herkende SRT-naam. Kies eventueel een ander bestand via <span data-i18n-ignore="">„SRT …“</span>.</p></div></li>
+<li class="web3-glow-surface"><span class="step-pill" data-i18n-ignore="">02</span><div><h3>Taal &amp; vertaler</h3><p>Kies de taal van de ondertitels en de gewenste doeltaal. Selecteer ‘Google Translate · online’ en ‘Edge TTS · online’ voor deze eerste test.</p></div></li>
+<li class="web3-glow-surface"><span class="step-pill" data-i18n-ignore="">03</span><div><h3>Studiehulp-PDF (optioneel)</h3><p>Vink indien gewenst ‘Fakten-Lernzusammenfassung als PDF erstellen’ aan en kies tussen ‘Mit Grafiken &amp; Animation’ of ‘Nur Text-Zusammenfassung’.</p></div></li>
+<li class="web3-glow-surface"><span class="step-pill" data-i18n-ignore="">04</span><div><h3>Starten &amp; opslaan</h3><p>Klik op ‘Verwerking starten’. Zodra ‘GEREED’ verschijnt, open je de video, studie-PDF, animatie of uitvoermap.</p></div></li>
 </ol>
 <aside class="guide-note"><strong>Goed om te weten</strong><p>In deze eenvoudige test ontvangen Google en Microsoft tekst voor vertaling en spraak. De nieuwe stem vervangt al het voorgaande geluid, inclusief muziek. Uw originele bestand blijft intact.</p></aside>
 </section>
@@ -228,10 +236,10 @@ python -m linguoai</code></pre>
 <h2 id="voices-title">Vergelijk stemmen</h2>
 <p>‘Eigen stem’ kan verschillende dingen betekenen. Deze vergelijking helpt u bij het maken van de juiste keuze.</p>
 <div class="guide-engine-grid">
-<article><h3>Edge TTS</h3><p>De gemakkelijke manier om aan de slag te gaan met kant-en-klare stemmen uit de Microsoft-catalogus.</p><p><strong>Online</strong> · <span>Nee, catalogusstem</span></p></article>
-<article><h3>gTTS</h3><p>Snelle Google Voice via Google Translate Tekst-naar-spraak met spraakcode.</p><p><strong>Online</strong> · <span>Nee, taalcode</span></p></article>
-<article><h3>Piper</h3><p>Snelle lokale output met een bestaand of zelfgetraind ONNX-model.</p><p><strong>Lokaal</strong> · <span>CPU, optionele CUDA</span></p></article>
-<article><h3>Chatterbox V2</h3><p>Neemt het vocale karakter en de manier van spreken over van een korte, zuivere opname.</p><p><strong>Referentiestem</strong> · <span>GPU aanbevolen</span></p></article>
+<article class="web3-glow-surface"><h3>Edge TTS</h3><p>De gemakkelijke manier om aan de slag te gaan met kant-en-klare stemmen uit de Microsoft-catalogus.</p><p><strong>Online</strong> · <span>Nee, catalogusstem</span></p></article>
+<article class="web3-glow-surface"><h3>gTTS</h3><p>Snelle Google Voice via Google Translate Tekst-naar-spraak met spraakcode.</p><p><strong>Online</strong> · <span>Nee, taalcode</span></p></article>
+<article class="web3-glow-surface"><h3>Piper</h3><p>Snelle lokale output met een bestaand of zelfgetraind ONNX-model.</p><p><strong>Lokaal</strong> · <span>CPU, optionele CUDA</span></p></article>
+<article class="web3-glow-surface"><h3>Chatterbox V2</h3><p>Neemt het vocale karakter en de manier van spreken over van een korte, zuivere opname.</p><p><strong>Referentiestem</strong> · <span>GPU aanbevolen</span></p></article>
 </div>
 <details class="guide-detail">
 <summary>Voeg Piper lokaal toe</summary>
@@ -324,8 +332,8 @@ python -m linguoai</code></pre>
 <p>Voor video’s zonder ondertiteling kunt u spraakherkenning apart installeren.</p>
 <pre><code>.\.venv\Scripts\python.exe -m pip install -e ".[whisper]"</code></pre>
 <div class="guide-engine-grid">
-<article><h3>Parkiet · 25 talen</h3><p>NVIDIA Parakeet v3 herkent 25 Europese talen. De optionele sherpa-onnx-adapter werkt lokaal op de CPU met standaard vier schroefdraden.</p><p><a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3">NVIDIA-modelkaart ↗</a></p></article>
-<article><h3>Whisper · veelzijdig</h3><p>Faster-Whisper blijft de standaard met automatische spraakherkenning, ruimere taalselectie en CPU- of GPU-verwerking.</p><p><a href="https://github.com/SYSTRAN/faster-whisper">Faster-Whisper ↗</a></p></article>
+<article class="web3-glow-surface"><h3>Parkiet · 25 talen</h3><p>NVIDIA Parakeet v3 herkent 25 Europese talen. De optionele sherpa-onnx-adapter werkt lokaal op de CPU met standaard vier schroefdraden.</p><p><a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3">NVIDIA-modelkaart ↗</a></p></article>
+<article class="web3-glow-surface"><h3>Whisper · veelzijdig</h3><p>Faster-Whisper blijft de standaard met automatische spraakherkenning, ruimere taalselectie en CPU- of GPU-verwerking.</p><p><a href="https://github.com/SYSTRAN/faster-whisper">Faster-Whisper ↗</a></p></article>
 </div>
 <p>De primeline fine tune is gespecialiseerd in het Duits. Selecteer hiervoor het Duitse profiel met een geschikte ONNX-export; voor meerdere Europese talen het NVIDIA profiel. Een snelheids- of kwaliteitsvoordeel is niet gegarandeerd zonder het te vergelijken met uw bestanden.</p>
 <details class="guide-detail">
@@ -343,14 +351,20 @@ python -m linguoai</code></pre>
 <section aria-labelledby="web-title" class="guide-section" id="webversion">
 <p class="section-kicker">Uploaden → Verwerken → Downloaden</p>
 <h2 id="web-title">Werk in de browser.</h2>
+<div class="guide-engine-grid">
+<article class="web3-glow-surface">
 <h3>Videostudio</h3>
 <p>Voor gebruikers die studiotoegang hebben gekregen. Log in en upload video's rechtstreeks in de browser.</p>
 <p>Als je een SRT-bestand uploadt, gebruikt de studio de tijdcodes voor de vertaling en de nieuwe audiotrack.</p>
 <p>Geen Google-account vereist. Zonder studiotoegang kun je kiezen voor Google Colab of de desktopversie.</p>
 <div class="guide-actions"><a class="button button-secondary" href="/web.html">Open Videostudio <span aria-hidden="true">→</span></a><a class="text-link" href="/nl/#versionen">Zoek versie <span aria-hidden="true">→</span></a></div>
+</article>
+<article class="web3-glow-surface">
 <h3>Google Colab</h3>
 <p>De Colab-webinterface accepteert al uploads en Google Drive-bestandspaden. Het verwerkt de video's op de draaiende Colab-machine en biedt video en ondertitels om te downloaden. Resultaten kunnen ook in uw schijf worden opgeslagen.</p>
-<div class="guide-actions"><a class="text-link" href="/nl/colab.html">Open de Colab-handleiding <span aria-hidden="true">→</span></a><a class="text-link" data-colab-start="" href="https://colab.research.google.com/github/riemenschneider2015-svg/linguoai-de/blob/main/notebooks/LinguoAI_Colab.ipynb">Open Notebook rechtstreeks <span aria-hidden="true">↗</span></a></div>
+<div class="guide-actions"><a class="button button-secondary" data-colab-start="" href="https://colab.research.google.com/github/riemenschneider2015-svg/linguoai-de/blob/main/notebooks/LinguoAI_Colab.ipynb" rel="noopener noreferrer" target="_blank">Begin in Google Colab <span aria-hidden="true">↗</span></a><a class="text-link" href="/nl/colab.html">Open de Colab-handleiding <span aria-hidden="true">→</span></a></div>
+</article>
+</div>
 </section>
 <section aria-labelledby="details-title" class="guide-section" id="details">
 <p class="section-kicker">De complete gereedschapskist</p>
@@ -478,6 +492,19 @@ python -m linguoai</code></pre>
 <div class="container footer-bottom">
 <span>© <span data-current-year="">2026</span> LinguoAI</span>
 <span>Zonder tracker. Zonder externe weblettertypen.</span>
+<div class="footer-locales" data-i18n-ignore="">
+<a href="/nl/anleitung.html" hreflang="de" lang="de">DE</a> ·
+          <a href="/en/anleitung.html" hreflang="en" lang="en">EN</a> ·
+          <a href="/ru/anleitung.html" hreflang="ru" lang="ru">RU</a> ·
+          <a href="/uk/anleitung.html" hreflang="uk" lang="uk">UK</a> ·
+          <a href="/tr/anleitung.html" hreflang="tr" lang="tr">TR</a> ·
+          <a href="/es/anleitung.html" hreflang="es" lang="es">ES</a> ·
+          <a href="/it/anleitung.html" hreflang="it" lang="it">IT</a> ·
+          <a href="/fr/anleitung.html" hreflang="fr" lang="fr">FR</a> ·
+          <a href="/pt/anleitung.html" hreflang="pt" lang="pt">PT</a> ·
+          <a href="/pl/anleitung.html" hreflang="pl" lang="pl">PL</a> ·
+          <a href="/nl/anleitung.html" hreflang="nl" lang="nl">NL</a>
+</div>
 </div>
 </footer>
 </body>

@@ -10,8 +10,8 @@
 <title>Video Studio – LinguoAI</title>
 <link href="/assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="/assets/simple.css?v=20261216-7" rel="stylesheet"/>
-<link href="/assets/editorial.css?v=20261216-13" rel="stylesheet"/>
-<link href="/assets/web-app.css?v=20261216-12" rel="stylesheet"/>
+<link href="/assets/editorial.css?v=20261216-14" rel="stylesheet"/>
+<link href="/assets/web-app.css?v=20261216-14" rel="stylesheet"/>
 <script>
       try {
         const preferredTheme = window.localStorage.getItem("linguoai-theme");
@@ -21,7 +21,7 @@
       } catch (_themeError) {}
     </script>
 <script defer="" src="/assets/web-app.js?v=20261128-1"></script>
-<script defer="" src="/assets/site.js?v=20261216-13"></script>
+<script defer="" src="/assets/site.js?v=20261216-14"></script>
 </head>
 <body class="simple-site web-site editorial">
 <a class="skip-link" href="#main">Direkt zum Inhalt</a>
@@ -58,12 +58,27 @@
 </div>
 </header>
 <main class="container web-main" id="main">
+<section class="web-hero-grid">
 <div class="web-intro">
 <p class="eyebrow">Video Studio <span class="web-preview-label">Testbetrieb</span></p>
-<h1>Dein Video.<br/><span>In einer neuen Sprache.</span></h1>
-<p>Lade dein Video hoch und wähle die Zielsprache. Du erhältst eine neue Sprachspur und passende Untertitel.</p>
-<p class="web-access-note">Das Studio ist im Testbetrieb und für bestehende Zugänge verfügbar. <a href="/#versionen">Ohne Zugang starten</a></p>
+<h1>Dein Video.<br/><span class="web3-gradient-text">Im Browser vertont.</span></h1>
+<p>Lade dein Video hoch und wähle die Zielsprache. Du erhältst eine neue Sprachspur, synchrone Untertitel und auf Wunsch eine Fakten-Lernzusammenfassung als PDF.</p>
+<p class="web-access-note">Das Studio ist im Testbetrieb für bestehende Zugänge verfügbar. Bevorzugt lokal arbeiten? <a href="https://linguoai.de/anleitung.html#desktop">Desktop-Version einrichten →</a></p>
 </div>
+<aside aria-label="Ablauf im Video Studio" class="web-flow-panel web3-glow-surface">
+<div class="web-flow-head">
+<span>Studio · Verarbeitungs-Pipeline</span>
+<span class="web-flow-pill">Geschützter Zugang</span>
+</div>
+<div class="web-flow-steps">
+<div class="web-flow-node"><span>01 · Login</span><strong>Zugang prüfen</strong><small>Eigener Arbeitsbereich</small></div>
+<div class="web-flow-node"><span>02 · Upload</span><strong>Video &amp; SRT</strong><small>MP4, MKV, MOV, WebM</small></div>
+<div class="web-flow-node"><span>03 · KI-Kern</span><strong>Sprache &amp; Ton</strong><small>Whisper / Google / TTS</small></div>
+<div class="web-flow-node"><span>04 · Export</span><strong>Video &amp; Fakten-PDF</strong><small>Fertiges Lernpaket</small></div>
+</div>
+<div class="web-flow-tags"><span>MP4 + 2× SRT</span><span>Fakten-PDF &amp; HTML</span><span>Desktop-Sync</span></div>
+</aside>
+</section>
 <ol aria-label="Ablauf" class="web-steps" hidden="" id="workflow-steps">
 <li aria-current="step" id="step-file"><span class="web-step-number"><svg aria-hidden="true" class="web-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"></path><path d="M14 3v6h6"></path><path d="m10 12 5 3-5 3Z"></path></svg></span><span>Datei auswählen</span></li>
 <li id="step-language"><span class="web-step-number"><svg aria-hidden="true" class="web-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M3 5h12M9 3v2M6 5c0 5 3 8 7 10M12 5c0 5-3 8-7 10M14 21l4-10 4 10M15.5 17h5"></path></svg></span><span>Sprache wählen</span></li>

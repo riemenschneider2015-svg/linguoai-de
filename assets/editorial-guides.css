@@ -200,3 +200,33 @@
   .editorial .guide-toc a,.editorial .guide-engine-grid article,.editorial .colab-start-steps li,.editorial .colab-start-details article,.editorial .beginner-steps>li{transition:none}
   .editorial .guide-toc a:hover,.editorial .guide-engine-grid article:hover,.editorial .colab-start-steps li:hover,.editorial .colab-start-details article:hover,.editorial .beginner-steps>li:hover{transform:none}
 }
+
+/* Redesigned Web 3.0 Hero Split, Step Flow Cards & Colab Flow Bar */
+.editorial .guide-hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(1.5rem,4vw,3rem);align-items:center}
+.editorial .guide-hero-card{position:relative;overflow:hidden;padding:1.35rem;border-radius:20px;border:1px solid var(--web3-border);background:var(--web3-glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--web3-shadow)}
+.editorial .guide-flow-head{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.85rem;font-size:.78rem;font-weight:700;color:var(--ink)}
+.editorial .guide-flow-pill{padding:.22rem .6rem;border-radius:999px;border:1px solid var(--web3-border);background:var(--brand-soft);color:var(--brand);font-size:.68rem;font-weight:700}
+.editorial .guide-flow-mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.editorial .guide-flow-mini a{display:grid;gap:.12rem;padding:.65rem .75rem;border-radius:12px;border:1px solid rgb(148 163 184 / 22%);background:linear-gradient(155deg,#0d1728 0%,#13223b 100%);text-decoration:none;transition:transform .18s ease,border-color .18s ease}
+.editorial .guide-flow-mini a:hover{transform:translateY(-2px);border-color:#38bdf8}
+.editorial .guide-flow-mini a span{font-size:.64rem;font-weight:750;color:#38bdf8}
+.editorial .guide-flow-mini a strong{font-size:.82rem;color:#fff}
+.editorial .guide-flow-mini a small{font-size:.68rem;color:#94a3b8}
+.editorial .guide-flow-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;list-style:none;padding:0;margin:1.25rem 0 0}
+.editorial .guide-flow-cards>li{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.85rem;align-items:start;padding:1.25rem;border-radius:18px;border:1px solid var(--web3-border);background:var(--web3-glass);backdrop-filter:blur(14px);box-shadow:var(--web3-shadow)}
+.editorial .guide-flow-cards .step-pill{display:inline-grid;place-items:center;min-width:36px;height:36px;padding:0 .5rem;border-radius:999px;background:var(--brand-soft);border:1px solid var(--web3-border);color:var(--brand);font-size:.8rem;font-weight:750}
+.editorial .guide-flow-cards h3{margin:0 0 .35rem;font-size:1.05rem}
+.editorial .guide-flow-cards p{font-size:.85rem;line-height:1.7}
+.editorial .colab-flow-strip{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--web3-border);font-size:.73rem;font-weight:700;color:var(--ink)}
+.editorial .colab-flow-strip span{padding:.22rem .58rem;border-radius:999px;border:1px solid var(--web3-border);background:var(--paper)}
+.editorial .colab-flow-strip em{font-style:normal;color:var(--brand)}
+@media (max-width:900px){
+  .editorial .guide-hero-grid,.editorial .guide-flow-cards{grid-template-columns:1fr}
+}
+@media (max-width:540px){
+  .editorial .guide-flow-mini{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .editorial .guide-flow-mini a{transition:none}
+  .editorial .guide-flow-mini a:hover{transform:none}
+}

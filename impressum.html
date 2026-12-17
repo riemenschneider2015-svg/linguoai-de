@@ -8,8 +8,8 @@
 <meta content="#f6f7f9" name="theme-color"/>
 <title>Impressum – LinguoAI</title>
 <link href="/assets/favicon.svg" rel="icon" type="image/svg+xml"/>
-<link href="/assets/styles.css" rel="stylesheet"/>
-<link href="/assets/editorial.css?v=20261216-13" rel="stylesheet"/>
+<link href="/assets/simple.css?v=20261216-7" rel="stylesheet"/>
+<link href="/assets/editorial.css?v=20261216-14" rel="stylesheet"/>
 <script>
       try {
         const preferredTheme = window.localStorage.getItem("linguoai-theme");
@@ -18,7 +18,7 @@
         }
       } catch (_themeError) {}
     </script>
-<script defer="" src="/assets/site.js?v=20261216-13"></script>
+<script defer="" src="/assets/site.js?v=20261216-14"></script>
 </head>
 <body class="legal-page editorial">
 <a class="skip-link" href="#main">Direkt zum Inhalt</a>
@@ -60,9 +60,15 @@
 <aside>
 <p class="section-kicker">Rechtliches</p>
 <p>Entwurf für linguoai.de<br/>Stand: 20. Juli 2026</p>
+<nav aria-label="Rechtliche Navigation" class="legal-side-links">
+<a href="/">Zur Startseite <span aria-hidden="true">→</span></a>
+<a aria-current="page" href="/impressum.html">Impressum</a>
+<a href="/datenschutz.html">Datenschutz</a>
+<a href="/drive-datenschutz.html">Drive-Datenschutz</a>
+</nav>
 </aside>
-<article>
-<h1>Impressum</h1>
+<article class="legal-article web3-glow-surface">
+<h1><span class="web3-gradient-text">Impressum</span></h1>
 <div class="draft-notice" role="note">
 <strong>Vor der Veröffentlichung vervollständigen</strong>
 <p>
@@ -98,11 +104,40 @@
 </div>
 </main>
 <footer class="site-footer">
-<div class="container footer-bottom">
-<span>© <span data-current-year="">2026</span> LinguoAI</span>
+<div class="container footer-main">
+<div class="footer-brand">
+<a class="brand" href="/">
+<img alt="" height="34" src="/assets/logo-mark.svg" width="34"/><span>LinguoAI</span>
+</a>
+<p>Videos übersetzen, neu vertonen und untertiteln.</p>
+</div>
+<div class="footer-links">
+<div>
+<strong>Starten</strong>
+<a href="/">Zur Startseite</a>
+<a href="/#versionen">Version finden</a>
+<a href="/colab.html">Colab-Anleitung</a>
+<a href="/anleitung.html#desktop">Lokal installieren</a>
+<a href="/web.html">Video Studio</a>
+<a href="/#downloads">Downloads</a>
+</div>
+<div>
+<strong>Mehr erfahren</strong>
+<a href="/anleitung.html">Ausführliche Anleitung</a>
+<a href="/#fragen">Hilfe</a>
+<a href="https://github.com/riemenschneider2015-svg/linguoai-de">GitHub</a>
+</div>
+<div>
+<strong>Rechtliches</strong>
 <a href="/impressum.html">Impressum</a>
 <a href="/datenschutz.html">Datenschutz</a>
-<a href="/drive-datenschutz.html">Drive-Datenschutz</a>
+<a href="/drive-datenschutz.html">Datenschutz der Drive-Anbindung</a>
+</div>
+</div>
+</div>
+<div class="container footer-bottom">
+<span>© <span data-current-year="">2026</span> LinguoAI</span>
+<span>Ohne Tracker. Ohne externe Webfonts.</span>
 </div>
 </footer>
 </body>

@@ -1169,3 +1169,72 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
     transform: none;
   }
 }
+
+/* Redesigned Web 3.0 frosted legal cards, sidebar nav & recovery pills */
+.editorial .legal-shell article.legal-article {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  border-radius: 22px;
+  border: 1px solid var(--web3-border);
+  background: var(--web3-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--web3-shadow);
+}
+.editorial .legal-shell article.legal-article h1 {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+.editorial .legal-shell article.legal-article h2 {
+  padding-top: 1.35rem;
+  margin-top: 2rem;
+  border-top: 1px solid var(--web3-border);
+}
+.editorial .legal-shell article.legal-article h2:first-of-type {
+  padding-top: .5rem;
+  margin-top: 1.5rem;
+  border-top: 0;
+}
+.editorial .legal-side-links {
+  display: grid;
+  gap: .45rem;
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--web3-border);
+}
+.editorial .legal-side-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .42rem .75rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.editorial .legal-side-links a:hover,
+.editorial .legal-side-links a[aria-current="page"] {
+  border-color: var(--web3-border);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.editorial .legal-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1rem;
+  margin-top: 1.5rem;
+}
+.editorial .legal-recovery-actions .button {
+  margin-top: 0;
+}
+@media (min-width: 821px) {
+  .editorial .legal-shell aside {
+    position: sticky;
+    top: 108px;
+  }
+}

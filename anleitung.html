@@ -31,8 +31,8 @@
 <title>LinguoAI – Installation und erweiterte Optionen</title>
 <link href="/assets/simple.css?v=20261216-7" rel="stylesheet"/>
 <link href="/assets/guide.css?v=20261013-1" rel="stylesheet"/>
-<link href="/assets/editorial.css?v=20261216-13" rel="stylesheet"/>
-<link href="/assets/editorial-guides.css?v=20261216-12" rel="stylesheet"/>
+<link href="/assets/editorial.css?v=20261216-14" rel="stylesheet"/>
+<link href="/assets/editorial-guides.css?v=20261216-14" rel="stylesheet"/>
 <script>
       document.documentElement.classList.replace("no-js", "has-js");
       try {
@@ -64,7 +64,7 @@
       })();
     </script>
 <script defer="" src="/assets/locale.js?v=20261110-1"></script>
-<script defer="" src="/assets/site.js?v=20261216-13"></script>
+<script defer="" src="/assets/site.js?v=20261216-14"></script>
 </head>
 <body class="guide-page editorial">
 <a class="skip-link" href="#main">Direkt zum Inhalt</a>
@@ -112,17 +112,28 @@
 </div>
 </header>
 <main class="container guide-main" id="main">
-<div class="guide-intro">
+<div class="guide-intro guide-hero-grid">
+<div class="guide-hero-copy">
 <p class="section-kicker">Schritt für Schritt</p>
-<h1>LinguoAI auf deinem PC einrichten.</h1>
+<h1>LinguoAI auf deinem PC <span class="web3-gradient-text">einrichten.</span></h1>
 <p>Hier siehst du, was du anklickst, was du eingibst und wann du fertig bist. Beginne mit Schritt 1. Zusätzliche Möglichkeiten findest du ganz unten.</p>
 <div class="guide-actions">
-<a class="button" href="#desktop">Mit Schritt 1 beginnen</a>
+<a class="button" download="" href="/downloads/LinguoAI-Setup-2.5.0.exe">Windows Setup 2.5.0 (.exe) <span aria-hidden="true">↓</span></a>
+<a class="button button-secondary" href="#desktop">Mit Schritt 1 beginnen <span aria-hidden="true">→</span></a>
 <a class="text-link" href="/colab.html">Colab-Anleitung öffnen <span aria-hidden="true">→</span></a>
-<a class="text-link" href="/#versionen">Version finden <span aria-hidden="true">→</span></a>
 </div>
 </div>
-<nav aria-label="Auf dieser Seite" class="guide-toc"><a href="#desktop">Installation</a><a href="#erstes-video">Erstes Video</a><a href="#installationshilfe">Hilfe</a><a href="#lernhilfe">Lernhilfe (PDF)</a><a href="#mehr-optionen">Weitere Möglichkeiten</a></nav>
+<aside aria-label="Schnellstart" class="guide-hero-card web3-glow-surface">
+<div class="guide-flow-head"><span>Desktop · Ablauf</span><span class="guide-flow-pill">11 Sprachen offline</span></div>
+<div class="guide-flow-mini">
+<a href="#desktop"><span>01</span><strong>Setup .exe</strong><small>Python &amp; FFmpeg</small></a>
+<a href="#erstes-video"><span>02</span><strong>Video &amp; SRT</strong><small>Google Translate</small></a>
+<a href="#lernhilfe"><span>03</span><strong>Fakten-PDF</strong><small>Grafik &amp; Animation</small></a>
+<a href="#cli"><span>04</span><strong>Kommandozeile</strong><small>Batch &amp; NLLB</small></a>
+</div>
+</aside>
+</div>
+<nav aria-label="Auf dieser Seite" class="guide-toc"><a href="#desktop">Installation</a><a href="#erstes-video">Erstes Video</a><a href="#installationshilfe">Hilfe</a><a href="#lernhilfe">Lernhilfe (PDF)</a><a href="#stimmen">Stimmen</a><a href="#cli">Kommandozeile</a><a href="#hardware">Hardware</a><a href="#mehr-optionen">Weitere Möglichkeiten</a></nav>
 <section aria-labelledby="desktop-title" class="guide-section" id="desktop">
 <p class="section-kicker">Einmal einrichten</p>
 <h2 id="desktop-title">Auf deinem Windows-PC installieren</h2>
@@ -161,14 +172,11 @@
 <section aria-labelledby="first-video-title" class="guide-section" id="erstes-video">
 <p class="section-kicker">Jetzt ausprobieren</p><h2 id="first-video-title">Dein erstes übersetztes Video</h2>
 <p>Lege Video und Untertitel zusammen in einen Ordner, zum Beispiel film.mp4 und film.srt.</p>
-<ol class="plain-steps">
-<li>Wähle unter „Start“ mit „Datei …“ dein Video aus.</li>
-<li>Prüfe den Namen der erkannten SRT-Datei. Eine andere Datei wählst du über <span data-i18n-ignore="">„SRT …“</span>.</li>
-<li>Wähle die Sprache der Untertitel und die gewünschte Zielsprache.</li>
-<li>Für diesen ersten Test „Google Translate · online“ und „Edge TTS · online“ wählen.</li>
-<li>Aktiviere bei Bedarf den Haken „Fakten-Lernzusammenfassung als PDF erstellen“ und wähle zwischen „Mit Grafiken &amp; Animation“ oder „Nur Text-Zusammenfassung“.</li>
-<li>Klicke auf „Verarbeitung starten“.</li>
-<li>Wenn „FERTIG“ erscheint, kannst du „Video öffnen“ sowie eine erzeugte „Lernhilfe (PDF)“ oder „Grafik &amp; Animation“ öffnen. „Ordner öffnen“ zeigt alle erzeugten Dateien.</li>
+<ol class="guide-flow-cards">
+<li class="web3-glow-surface"><span class="step-pill" data-i18n-ignore="">01</span><div><h3>Video &amp; SRT wählen</h3><p>Wähle unter „Start“ mit „Datei …“ dein Video aus und prüfe den Namen der erkannten SRT-Datei. Eine andere Datei wählst du über <span data-i18n-ignore="">„SRT …“</span>.</p></div></li>
+<li class="web3-glow-surface"><span class="step-pill" data-i18n-ignore="">02</span><div><h3>Sprache &amp; Übersetzer</h3><p>Wähle die Sprache der Untertitel und die gewünschte Zielsprache. Für diesen ersten Test „Google Translate · online“ und „Edge TTS · online“ wählen.</p></div></li>
+<li class="web3-glow-surface"><span class="step-pill" data-i18n-ignore="">03</span><div><h3>Lernhilfe-PDF (optional)</h3><p>Aktiviere bei Bedarf den Haken „Fakten-Lernzusammenfassung als PDF erstellen“ und wähle zwischen „Mit Grafiken &amp; Animation“ oder „Nur Text-Zusammenfassung“.</p></div></li>
+<li class="web3-glow-surface"><span class="step-pill" data-i18n-ignore="">04</span><div><h3>Starten &amp; speichern</h3><p>Klicke auf „Verarbeitung starten“. Wenn „FERTIG“ erscheint, kannst du „Video öffnen“ sowie eine erzeugte „Lernhilfe (PDF)“ oder „Grafik &amp; Animation“ öffnen. „Ordner öffnen“ zeigt alle erzeugten Dateien.</p></div></li>
 </ol>
 <aside class="guide-note"><strong>Gut zu wissen</strong><p>Bei diesem einfachen Test erhalten Google und Microsoft Text für Übersetzung und Stimme. Die neue Stimme ersetzt den gesamten bisherigen Ton, auch Musik. Deine Originaldatei bleibt erhalten.</p></aside>
 </section>
@@ -229,10 +237,10 @@ python -m linguoai</code></pre>
 <h2 id="voices-title">Stimmen vergleichen</h2>
 <p>„Eigene Stimme“ kann Unterschiedliches bedeuten. Dieser Vergleich hilft dir bei der richtigen Wahl.</p>
 <div class="guide-engine-grid">
-<article><h3>Edge TTS</h3><p>Der unkomplizierte Einstieg mit fertigen Stimmen aus dem Microsoft-Katalog.</p><p><strong>Online</strong> · <span>Nein, Katalogstimme</span></p></article>
-<article><h3>gTTS</h3><p>Schnelle Google-Voice über Google Translate Text-to-Speech mit Sprachcode.</p><p><strong>Online</strong> · <span>Nein, Sprachcode</span></p></article>
-<article><h3>Piper</h3><p>Schnelle lokale Ausgabe mit einem vorhandenen oder selbst trainierten ONNX-Modell.</p><p><strong>Lokal</strong> · <span>CPU, optional CUDA</span></p></article>
-<article><h3>Chatterbox V2</h3><p>Übernimmt Stimmcharakter und Sprechweise aus einer kurzen, sauberen Aufnahme.</p><p><strong>Referenzstimme</strong> · <span>GPU empfohlen</span></p></article>
+<article class="web3-glow-surface"><h3>Edge TTS</h3><p>Der unkomplizierte Einstieg mit fertigen Stimmen aus dem Microsoft-Katalog.</p><p><strong>Online</strong> · <span>Nein, Katalogstimme</span></p></article>
+<article class="web3-glow-surface"><h3>gTTS</h3><p>Schnelle Google-Voice über Google Translate Text-to-Speech mit Sprachcode.</p><p><strong>Online</strong> · <span>Nein, Sprachcode</span></p></article>
+<article class="web3-glow-surface"><h3>Piper</h3><p>Schnelle lokale Ausgabe mit einem vorhandenen oder selbst trainierten ONNX-Modell.</p><p><strong>Lokal</strong> · <span>CPU, optional CUDA</span></p></article>
+<article class="web3-glow-surface"><h3>Chatterbox V2</h3><p>Übernimmt Stimmcharakter und Sprechweise aus einer kurzen, sauberen Aufnahme.</p><p><strong>Referenzstimme</strong> · <span>GPU empfohlen</span></p></article>
 </div>
 <details class="guide-detail">
 <summary>Piper lokal ergänzen</summary>
@@ -325,8 +333,8 @@ python -m linguoai</code></pre>
 <p>Für Videos ohne Untertitel kannst du die Spracherkennung nachinstallieren.</p>
 <pre><code>.\.venv\Scripts\python.exe -m pip install -e ".[whisper]"</code></pre>
 <div class="guide-engine-grid">
-<article><h3>Parakeet · 25 Sprachen</h3><p>NVIDIA Parakeet v3 erkennt 25 europäische Sprachen. Der optionale sherpa-onnx-Adapter arbeitet lokal auf der CPU mit standardmäßig vier Threads.</p><p><a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3">NVIDIA-Modellkarte ↗</a></p></article>
-<article><h3>Whisper · vielseitig</h3><p>Faster-Whisper bleibt die Voreinstellung mit automatischer Spracherkennung, größerer Sprachauswahl und CPU- oder GPU-Verarbeitung.</p><p><a href="https://github.com/SYSTRAN/faster-whisper">Faster-Whisper ↗</a></p></article>
+<article class="web3-glow-surface"><h3>Parakeet · 25 Sprachen</h3><p>NVIDIA Parakeet v3 erkennt 25 europäische Sprachen. Der optionale sherpa-onnx-Adapter arbeitet lokal auf der CPU mit standardmäßig vier Threads.</p><p><a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3">NVIDIA-Modellkarte ↗</a></p></article>
+<article class="web3-glow-surface"><h3>Whisper · vielseitig</h3><p>Faster-Whisper bleibt die Voreinstellung mit automatischer Spracherkennung, größerer Sprachauswahl und CPU- oder GPU-Verarbeitung.</p><p><a href="https://github.com/SYSTRAN/faster-whisper">Faster-Whisper ↗</a></p></article>
 </div>
 <p>Der primeline-Fine-Tune ist auf Deutsch spezialisiert. Wähle dafür das Deutsch-Profil mit einem passenden ONNX-Export; für mehrere europäische Sprachen das NVIDIA-Profil. Ein Geschwindigkeits- oder Qualitätsvorteil ist ohne Vergleich mit deinen Dateien nicht garantiert.</p>
 <details class="guide-detail">
@@ -344,14 +352,20 @@ python -m linguoai</code></pre>
 <section aria-labelledby="web-title" class="guide-section" id="webversion">
 <p class="section-kicker">Upload → Verarbeitung → Download</p>
 <h2 id="web-title">Im Browser arbeiten.</h2>
+<div class="guide-engine-grid">
+<article class="web3-glow-surface">
 <h3>Video Studio</h3>
 <p>Für Nutzer mit erhaltenem Studio-Zugang. Anmelden und Videos direkt im Browser hochladen.</p>
 <p>Mit einer SRT-Datei nutzt das Studio deren Zeitmarken für die Übersetzung und die neue Tonspur.</p>
 <p>Kein Google-Konto nötig. Ohne Studio-Zugang kannst du Google Colab oder die Desktop-Version wählen.</p>
 <div class="guide-actions"><a class="button button-secondary" href="/web.html">Video Studio öffnen <span aria-hidden="true">→</span></a><a class="text-link" href="/#versionen">Version finden <span aria-hidden="true">→</span></a></div>
+</article>
+<article class="web3-glow-surface">
 <h3>Google Colab</h3>
 <p>Die Colab-Weboberfläche nimmt bereits Uploads und Google-Drive-Dateipfade an. Sie verarbeitet die Videos auf der laufenden Colab-Maschine und bietet Video und Untertitel zum Download an. Ergebnisse lassen sich zusätzlich in deinem Drive sichern.</p>
-<div class="guide-actions"><a class="text-link" href="/colab.html">Colab-Anleitung öffnen <span aria-hidden="true">→</span></a><a class="text-link" data-colab-start="" href="https://colab.research.google.com/github/riemenschneider2015-svg/linguoai-de/blob/main/notebooks/LinguoAI_Colab.ipynb">Notebook direkt öffnen <span aria-hidden="true">↗</span></a></div>
+<div class="guide-actions"><a class="button button-secondary" data-colab-start="" href="https://colab.research.google.com/github/riemenschneider2015-svg/linguoai-de/blob/main/notebooks/LinguoAI_Colab.ipynb" rel="noopener noreferrer" target="_blank">In Google Colab starten <span aria-hidden="true">↗</span></a><a class="text-link" href="/colab.html">Colab-Anleitung öffnen <span aria-hidden="true">→</span></a></div>
+</article>
+</div>
 </section>
 <section aria-labelledby="details-title" class="guide-section" id="details">
 <p class="section-kicker">Der vollständige Werkzeugkasten</p>
@@ -479,6 +493,19 @@ python -m linguoai</code></pre>
 <div class="container footer-bottom">
 <span>© <span data-current-year="">2026</span> LinguoAI</span>
 <span>Ohne Tracker. Ohne externe Webfonts.</span>
+<div class="footer-locales" data-i18n-ignore="">
+<a href="/anleitung.html" hreflang="de" lang="de">DE</a> ·
+          <a href="/en/anleitung.html" hreflang="en" lang="en">EN</a> ·
+          <a href="/ru/anleitung.html" hreflang="ru" lang="ru">RU</a> ·
+          <a href="/uk/anleitung.html" hreflang="uk" lang="uk">UK</a> ·
+          <a href="/tr/anleitung.html" hreflang="tr" lang="tr">TR</a> ·
+          <a href="/es/anleitung.html" hreflang="es" lang="es">ES</a> ·
+          <a href="/it/anleitung.html" hreflang="it" lang="it">IT</a> ·
+          <a href="/fr/anleitung.html" hreflang="fr" lang="fr">FR</a> ·
+          <a href="/pt/anleitung.html" hreflang="pt" lang="pt">PT</a> ·
+          <a href="/pl/anleitung.html" hreflang="pl" lang="pl">PL</a> ·
+          <a href="/nl/anleitung.html" hreflang="nl" lang="nl">NL</a>
+</div>
 </div>
 </footer>
 </body>
