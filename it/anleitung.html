@@ -30,7 +30,7 @@
 <title>LinguoAI – Installazione e opzioni avanzate</title>
 <link href="/assets/simple.css?v=20261216-7" rel="stylesheet"/>
 <link href="/assets/guide.css?v=20261013-1" rel="stylesheet"/>
-<link href="/assets/editorial.css?v=20261216-15" rel="stylesheet"/>
+<link href="/assets/editorial.css?v=20261216-16" rel="stylesheet"/>
 <link href="/assets/editorial-guides.css?v=20261216-15" rel="stylesheet"/>
 <script>
       document.documentElement.classList.replace("no-js", "has-js");
@@ -132,7 +132,7 @@
 </div>
 </aside>
 </div>
-<nav aria-label="In questa pagina" class="guide-toc"><a href="#desktop">Installazione</a><a href="#erstes-video">Primo video</a><a href="#installationshilfe">Aiuto</a><a href="#lernhilfe">Guida allo studio (PDF)</a><a href="#stimmen">Voci</a><a href="#cli">Riga di comando</a><a href="#hardware">Hardware</a><a href="#mehr-optionen">Altre opzioni</a></nav>
+<nav aria-label="In questa pagina" class="guide-toc"><a href="#desktop">Installazione</a><a href="#erstes-video">Primo video</a><a href="#sprachen">38 lingue</a><a href="#installationshilfe">Aiuto</a><a href="#lernhilfe">Guida allo studio (PDF)</a><a href="#stimmen">Voci</a><a href="#cli">Riga di comando</a><a href="#hardware">Hardware</a><a href="#mehr-optionen">Altre opzioni</a></nav>
 <section aria-labelledby="desktop-title" class="guide-section" id="desktop">
 <p class="section-kicker">Preparare una volta sola</p>
 <h2 id="desktop-title">Installare sul tuo PC Windows</h2>
@@ -178,6 +178,28 @@
 <li class="web3-glow-surface"><span class="step-pill" data-i18n-ignore="">04</span><div><h3>Avvia e salva</h3><p>Fai clic su «Avvia elaborazione». Quando appare «FATTO», apri il video, la guida PDF, l'animazione o la cartella dei file.</p></div></li>
 </ol>
 <aside class="guide-note"><strong>Da sapere</strong><p>In questa semplice prova, Google e Microsoft ricevono il testo per la traduzione e la voce. La nuova voce sostituisce tutto l’audio precedente, compresa la musica. Il file originale rimane intatto.</p></aside>
+</section>
+<section aria-labelledby="languages-title" class="guide-section" id="sprachen">
+<p class="section-kicker">Lingue di origine e destinazione</p>
+<h2 id="languages-title">Quali lingue sono supportate.</h2>
+<p>Nell'app desktop, su Google Colab e in Video Studio sono selezionabili direttamente 38 lingue di origine e destinazione. Whisper rileva inoltre automaticamente la lingua parlata.</p>
+<div class="guide-engine-grid">
+<article class="web3-glow-surface"><h3>Lingue di origine (ingresso)</h3><p>38 lingue selezionabili, rilevamento automatico con Whisper oppure 25 lingue europee in locale su CPU con NVIDIA Parakeet v3 (più modello tedesco primeline). I file SRT funzionano con qualsiasi codice lingua.</p></article>
+<article class="web3-glow-surface"><h3>Lingue di destinazione (uscita)</h3><p>Tutte e 38 le lingue con Gemini, Google Translate, NLLB-200, Edge TTS, gTTS e per il PDF di studio. DeepL copre 34 lingue, Chatterbox V2 23 lingue di clonazione e NLLB-200 offline oltre 200 varianti FLORES-200.</p></article>
+</div>
+<details class="guide-detail" open="">
+<summary>Tutti i 38 codici lingua integrati in sintesi</summary>
+<div>
+<p>L'interfaccia dell'app è disponibile offline in 11 lingue; queste 38 lingue di origine e destinazione possono essere combinate per video, sottotitoli, audio e PDF:</p>
+<pre><code>ar (Arabisch), bg (Bulgarisch), cs (Tschechisch), da (Dänisch), de (Deutsch), el (Griechisch),
+en (Englisch), es (Spanisch), et (Estnisch), fi (Finnisch), fr (Französisch), he (Hebräisch),
+hi (Hindi), hr (Kroatisch), hu (Ungarisch), id (Indonesisch), it (Italienisch), ja (Japanisch),
+ko (Koreanisch), lt (Litauisch), lv (Lettisch), ms (Malaiisch), mt (Maltesisch), nl (Niederländisch),
+no (Norwegisch), pl (Polnisch), pt (Portugiesisch), ro (Rumänisch), ru (Russisch), sk (Slowakisch),
+sl (Slowenisch), sv (Schwedisch), th (Thai), tl (Filipino), tr (Türkisch), uk (Ukrainisch),
+vi (Vietnamesisch), zh-CN (Chinesisch vereinfacht)</code></pre>
+</div>
+</details>
 </section>
 <section aria-labelledby="setup-help-title" class="guide-section" id="installationshilfe">
 <h2 id="setup-help-title">Se non riesci a proseguire</h2>

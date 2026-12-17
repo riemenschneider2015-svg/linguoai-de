@@ -1244,3 +1244,101 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
     top: 108px;
   }
 }
+
+/* Source & target language overview matrix card on homepage */
+.editorial .language-matrix-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1.35rem 1.4rem;
+  margin-bottom: 1.25rem;
+  border-radius: 20px;
+  border: 1px solid var(--web3-border);
+  background: var(--web3-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--web3-shadow);
+}
+.editorial .language-matrix-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.editorial .language-matrix-head h3 {
+  font-size: 1.25rem;
+  margin-top: .25rem;
+}
+.editorial .language-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+}
+.editorial .language-stat-tile {
+  display: grid;
+  gap: .22rem;
+  align-content: start;
+  padding: .9rem 1rem;
+  border-radius: 14px;
+  border: 1px solid var(--web3-border);
+  background: var(--paper);
+}
+.editorial .language-stat-num {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+  color: var(--brand);
+}
+.editorial .language-stat-tile strong {
+  font-size: .86rem;
+  line-height: 1.3;
+}
+.editorial .language-stat-tile span:last-child {
+  font-size: .75rem;
+  line-height: 1.48;
+  color: var(--muted);
+}
+.editorial .language-catalog-details {
+  margin-top: .95rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--web3-border);
+}
+.editorial .language-catalog-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 36px;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--brand);
+  cursor: pointer;
+  list-style: none;
+}
+.editorial .language-catalog-details summary::-webkit-details-marker { display: none; }
+.editorial .language-catalog-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .38rem;
+  margin-top: .75rem;
+}
+.editorial .language-catalog-chips code {
+  padding: .22rem .55rem;
+  border-radius: 999px;
+  border: 1px solid var(--web3-border);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .72rem;
+}
+@media (max-width: 960px) {
+  .editorial .language-matrix-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .editorial .language-matrix-grid {
+    grid-template-columns: 1fr;
+  }
+}

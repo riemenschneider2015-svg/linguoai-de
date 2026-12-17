@@ -30,7 +30,7 @@
 <meta content="summary" name="twitter:card"/>
 <title>LinguoAI — ваше видео на новом языке</title>
 <link href="/assets/simple.css?v=20261216-7" rel="stylesheet"/>
-<link href="/assets/editorial.css?v=20261216-15" rel="stylesheet"/>
+<link href="/assets/editorial.css?v=20261216-16" rel="stylesheet"/>
 <script>
       document.documentElement.classList.replace("no-js", "has-js");
       try {
@@ -250,7 +250,7 @@
 <span class="showcase-kicker">02 · Распознавание речи и пакеты папок</span>
 <h3>Импорт SRT или локальная транскрибация</h3>
 <p>Точно переносит готовые субтитры SRT или локально транскрибирует видео и целые папки с помощью Whisper, Parakeet v3 (CPU, 25 языков) или primeline для немецкого.</p>
-<div class="showcase-specs"><span>Whisper</span><span>Parakeet v3 CPU</span><span>Пакет папок</span></div>
+<div class="showcase-specs"><span>Whisper (Авто)</span><span>Parakeet v3 · 25 языков</span><span>38 исходных языков</span></div>
 </figcaption>
 </figure>
 <figure class="showcase-slide" data-slide="2" hidden="">
@@ -262,8 +262,8 @@
 <figcaption class="showcase-caption">
 <span class="showcase-kicker">03 · ИИ-перевод и озвучка</span>
 <h3>Перевод и точная озвучка</h3>
-<p>Переводит через Gemini, DeepL, Google Translate или локальную NLLB-200 и создаёт речевую дорожку через Edge TTS, gTTS, Google Cloud TTS, Chatterbox или Piper.</p>
-<div class="showcase-specs"><span>Gemini и DeepL</span><span>NLLB-200 офлайн</span><span>Edge TTS и Chatterbox</span></div>
+<p>Переводит на 38 целевых языков через Gemini, DeepL (34), Google Translate или NLLB-200 (200+ FLORES-200 офлайн) и озвучивает через Edge TTS, gTTS, Chatterbox V2 (23 языка) или Piper.</p>
+<div class="showcase-specs"><span>38 целевых языков</span><span>DeepL 34 · Chatterbox 23</span><span>NLLB 200+ офлайн</span></div>
 </figcaption>
 </figure>
 <figure class="showcase-slide" data-slide="3" hidden="">
@@ -315,12 +315,30 @@
 </button>
 <button class="nano-bento-card web3-glow-surface" data-reveal="" data-slide-jump="2" style="--reveal-delay: 110ms;" type="button">
 <div class="nano-bento-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M3 5h12M9 3v2m-4 3c2 5 5 7 9 8m-1-11c-1 7-4 10-10 12m12 4 4-10 4 10m-6-3h4"></path></svg></div>
-<div class="nano-bento-body"><span class="nano-bento-kicker">02 · Цепочка Gemini</span><strong>Автопереключение 4 моделей</strong><span>Hydrogen → 3.8 → 3.6 → Flash-Lite</span></div>
+<div class="nano-bento-body"><span class="nano-bento-kicker">02 · 38 языков и Gemini</span><strong>Исходные и целевые языки</strong><span>Автоопределение + 38 языков (200+ NLLB)</span></div>
 </button>
 <button class="nano-bento-card web3-glow-surface" data-reveal="" data-slide-jump="3" style="--reveal-delay: 180ms;" type="button">
 <div class="nano-bento-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg></div>
 <div class="nano-bento-body"><span class="nano-bento-kicker">03 · Конспект</span><strong>PDF и HTML-анимация</strong><span>Факты, карточки и викторина</span></div>
 </button>
+</div>
+<div class="language-matrix-card web3-glow-surface" data-reveal="" id="sprachen">
+<div class="language-matrix-head">
+<div><p class="section-kicker">Для всего мира</p><h3>38 исходных и целевых языков — плюс 200+ офлайн.</h3></div>
+<a class="text-link" href="/ru/anleitung.html#sprachen">Все языки и движки подробно <span aria-hidden="true">→</span></a>
+</div>
+<div class="language-matrix-grid">
+<div class="language-stat-tile"><span class="language-stat-num">38</span><strong>Прямые исходные и целевые языки</strong><span>Доступны в приложении, Colab и Video Studio — любой язык можно выбрать как исходный или целевой (включая учебный PDF).</span></div>
+<div class="language-stat-tile"><span class="language-stat-num">Авто · 25</span><strong>Распознавание языка речи</strong><span>Whisper определяет язык речи автоматически; Parakeet v3 работает локально на CPU с 25 европейскими языками.</span></div>
+<div class="language-stat-tile"><span class="language-stat-num">34 · 23</span><strong>DeepL и клонирование голоса</strong><span>DeepL поддерживает 34 языка, Chatterbox V2 — 23 языка клонирования; Gemini, Google Translate и Edge TTS — все 38.</span></div>
+<div class="language-stat-tile"><span class="language-stat-num">200+</span><strong>NLLB-200 офлайн</strong><span>41 код FLORES-200 настроен напрямую — более 200 языковых вариантов доступны офлайн через свой код NLLB.</span></div>
+</div>
+<details class="language-catalog-details">
+<summary>Показать все 38 доступных исходных и целевых языков <span aria-hidden="true">+</span></summary>
+<div class="language-catalog-chips" data-i18n-ignore="">
+<code>Deutsch [de]</code><code>Englisch [en]</code><code>Ukrainisch [uk]</code><code>Türkisch [tr]</code><code>Spanisch [es]</code><code>Französisch [fr]</code><code>Italienisch [it]</code><code>Portugiesisch [pt]</code><code>Polnisch [pl]</code><code>Niederländisch [nl]</code><code>Russisch [ru]</code><code>Arabisch [ar]</code><code>Bulgarisch [bg]</code><code>Chinesisch [zh-CN]</code><code>Dänisch [da]</code><code>Estnisch [et]</code><code>Filipino [tl]</code><code>Finnisch [fi]</code><code>Griechisch [el]</code><code>Hebräisch [he]</code><code>Hindi [hi]</code><code>Indonesisch [id]</code><code>Japanisch [ja]</code><code>Koreanisch [ko]</code><code>Kroatisch [hr]</code><code>Lettisch [lv]</code><code>Litauisch [lt]</code><code>Malaiisch [ms]</code><code>Maltesisch [mt]</code><code>Norwegisch [no]</code><code>Rumänisch [ro]</code><code>Schwedisch [sv]</code><code>Slowakisch [sk]</code><code>Slowenisch [sl]</code><code>Thai [th]</code><code>Tschechisch [cs]</code><code>Ungarisch [hu]</code><code>Vietnamesisch [vi]</code>
+</div>
+</details>
 </div>
 <p class="simple-honest-note"><svg aria-hidden="true" class="pictogram" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6m0-10h.01"></path></svg><span>Видеоряд сохраняется. Новая речевая дорожка полностью заменяет исходный звук вместе с музыкой и шумами; мимика губ не изменяется. <a href="/ru/anleitung.html#lernhilfe">Подробнее о конспекте и промпте фактов →</a></span></p>
 </div></section>
@@ -401,10 +419,10 @@
 <h2>Установить локально.</h2>
 <p>Мастер установки Windows в один клик настраивает Python, FFmpeg, модули ИИ и язык настольного приложения. Для Linux или своих сборок доступны ZIP с исходным кодом и Wheel.</p>
 <div class="download-highlights">
-<div class="download-highlight">Python 3.11 и FFmpeg</div>
+<div class="download-highlight">38 исходных и целевых языков</div>
 <div class="download-highlight">Проверено SHA-256</div>
 <div class="download-highlight">11 языков приложения офлайн</div>
-<div class="download-highlight">Whisper, Parakeet и NLLB</div>
+<div class="download-highlight">200+ кодов офлайн (NLLB)</div>
 </div>
 <a class="text-link" href="/ru/anleitung.html#desktop">Открыть инструкцию по установке <span aria-hidden="true">→</span></a>
 </div>
@@ -448,6 +466,12 @@
 </div>
 </div>
 <div class="faq-list">
+<details>
+<summary>На сколько исходных и целевых языков переводит LinguoAI?<span aria-hidden="true">+</span></summary>
+<p>В интерфейсе доступны 38 языков в качестве исходного и целевого (включая немецкий, английский, украинский, турецкий, испанский, французский, итальянский, португальский, польский, нидерландский, русский, арабский, китайский, японский, корейский и хинди).</p>
+<p>Для исходного звука Whisper определяет язык автоматически, а Parakeet v3 работает локально с 25 европейскими языками. Для перевода DeepL поддерживает 34 языка, Chatterbox V2 — 23 языка клонирования голоса, Gemini/Google/Edge — все 38, а офлайн NLLB-200 с кодами FLORES-200 — более 200 вариантов.</p>
+<p><a href="/ru/anleitung.html#sprachen">Все 38 языков и лимиты моделей →</a></p>
+</details>
 <details>
 <summary>LinguoAI бесплатен?<span aria-hidden="true">+</span></summary>
 <p>Исходный код LinguoAI доступен бесплатно. Внешние сервисы и предложения Colab могут быть платными.</p>

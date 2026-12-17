@@ -31,7 +31,7 @@
 <meta content="summary" name="twitter:card"/>
 <title>LinguoAI – Dein Video in einer neuen Sprache</title>
 <link href="/assets/simple.css?v=20261216-7" rel="stylesheet"/>
-<link href="/assets/editorial.css?v=20261216-15" rel="stylesheet"/>
+<link href="/assets/editorial.css?v=20261216-16" rel="stylesheet"/>
 <script>
       document.documentElement.classList.replace("no-js", "has-js");
       try {
@@ -231,7 +231,7 @@
 <span class="showcase-kicker">02 · Spracherkennung &amp; Batch-Ordner</span>
 <h3>SRT übernehmen oder lokal transkribieren</h3>
 <p>Übernimmt vorhandene SRT-Dateien zeitgenau oder transkribiert Einzelvideos und ganze Ordner lokal mit Whisper, Parakeet v3 (CPU, 25 Sprachen) oder primeline Deutsch.</p>
-<div class="showcase-specs"><span>Whisper</span><span>Parakeet v3 CPU</span><span>Ordner-Batch</span></div>
+<div class="showcase-specs"><span>Whisper (Auto)</span><span>Parakeet v3 · 25 Sprachen</span><span>38 Quellsprachen</span></div>
 </figcaption>
 </figure>
 <figure class="showcase-slide" data-slide="2" hidden="">
@@ -243,8 +243,8 @@
 <figcaption class="showcase-caption">
 <span class="showcase-kicker">03 · KI-Übersetzung &amp; Neuvertonung</span>
 <h3>Übersetzen &amp; synchron neu vertonen</h3>
-<p>Übersetzt mit Gemini, DeepL, Google Translate oder lokalem NLLB-200 und erzeugt eine passende Sprachspur via Edge TTS, gTTS, Google Cloud TTS, Chatterbox oder Piper.</p>
-<div class="showcase-specs"><span>Gemini &amp; DeepL</span><span>NLLB-200 offline</span><span>Edge TTS &amp; Chatterbox</span></div>
+<p>Übersetzt in 38 Zielsprachen mit Gemini, DeepL (34), Google Translate oder NLLB-200 (200+ FLORES-200 offline) und vertont via Edge TTS, gTTS, Chatterbox V2 (23 Sprachen) oder Piper.</p>
+<div class="showcase-specs"><span>38 Zielsprachen</span><span>DeepL 34 · Chatterbox 23</span><span>NLLB 200+ offline</span></div>
 </figcaption>
 </figure>
 <figure class="showcase-slide" data-slide="3" hidden="">
@@ -296,12 +296,30 @@
 </button>
 <button class="nano-bento-card web3-glow-surface" data-reveal="" data-slide-jump="2" style="--reveal-delay: 110ms;" type="button">
 <div class="nano-bento-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M3 5h12M9 3v2m-4 3c2 5 5 7 9 8m-1-11c-1 7-4 10-10 12m12 4 4-10 4 10m-6-3h4"></path></svg></div>
-<div class="nano-bento-body"><span class="nano-bento-kicker">02 · Gemini-Kette</span><strong>4-Modell-Fallback</strong><span>Hydrogen → 3.8 → 3.6 → Flash-Lite</span></div>
+<div class="nano-bento-body"><span class="nano-bento-kicker">02 · 38 Sprachen &amp; Gemini</span><strong>Quell- &amp; Zielsprachen</strong><span>Auto-Erkennung + 38 Katalogsprachen (+200 NLLB)</span></div>
 </button>
 <button class="nano-bento-card web3-glow-surface" data-reveal="" data-slide-jump="3" style="--reveal-delay: 180ms;" type="button">
 <div class="nano-bento-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg></div>
 <div class="nano-bento-body"><span class="nano-bento-kicker">03 · Lernhilfe</span><strong>PDF &amp; HTML-Animation</strong><span>Fakten-Destillat, Lernkarten &amp; Quiz</span></div>
 </button>
+</div>
+<div class="language-matrix-card web3-glow-surface" data-reveal="" id="sprachen">
+<div class="language-matrix-head">
+<div><p class="section-kicker">Weltweit einsetzen</p><h3>38 Quell- &amp; Zielsprachen – plus 200+ offline.</h3></div>
+<a class="text-link" href="/anleitung.html#sprachen">Alle Sprachen &amp; Engines im Detail <span aria-hidden="true">→</span></a>
+</div>
+<div class="language-matrix-grid">
+<div class="language-stat-tile"><span class="language-stat-num">38</span><strong>Direkte Quell- &amp; Zielsprachen</strong><span>In App, Colab und Video Studio direkt wählbar – jede Sprache als Quelle oder Ziel (inkl. Lernhilfe-PDF).</span></div>
+<div class="language-stat-tile"><span class="language-stat-num">Auto · 25</span><strong>Quellspracherkennung</strong><span>Whisper erkennt gesprochene Videosprachen automatisch; Parakeet v3 arbeitet lokal auf CPU in 25 europäischen Sprachen.</span></div>
+<div class="language-stat-tile"><span class="language-stat-num">34 · 23</span><strong>DeepL &amp; Stimmklon</strong><span>DeepL unterstützt 34 Zielsprachen, Chatterbox V2 23 Klon-Sprachen; Gemini, Google Translate &amp; Edge TTS alle 38.</span></div>
+<div class="language-stat-tile"><span class="language-stat-num">200+</span><strong>NLLB-200 offline</strong><span>41 FLORES-200-Kürzel direkt zugeordnet – über 200 Sprachvarianten offline per eigenem NLLB-Code nutzbar.</span></div>
+</div>
+<details class="language-catalog-details">
+<summary>Alle 38 direkt auswählbaren Quell- &amp; Zielsprachen anzeigen <span aria-hidden="true">+</span></summary>
+<div class="language-catalog-chips" data-i18n-ignore="">
+<code>Deutsch [de]</code><code>Englisch [en]</code><code>Ukrainisch [uk]</code><code>Türkisch [tr]</code><code>Spanisch [es]</code><code>Französisch [fr]</code><code>Italienisch [it]</code><code>Portugiesisch [pt]</code><code>Polnisch [pl]</code><code>Niederländisch [nl]</code><code>Russisch [ru]</code><code>Arabisch [ar]</code><code>Bulgarisch [bg]</code><code>Chinesisch [zh-CN]</code><code>Dänisch [da]</code><code>Estnisch [et]</code><code>Filipino [tl]</code><code>Finnisch [fi]</code><code>Griechisch [el]</code><code>Hebräisch [he]</code><code>Hindi [hi]</code><code>Indonesisch [id]</code><code>Japanisch [ja]</code><code>Koreanisch [ko]</code><code>Kroatisch [hr]</code><code>Lettisch [lv]</code><code>Litauisch [lt]</code><code>Malaiisch [ms]</code><code>Maltesisch [mt]</code><code>Norwegisch [no]</code><code>Rumänisch [ro]</code><code>Schwedisch [sv]</code><code>Slowakisch [sk]</code><code>Slowenisch [sl]</code><code>Thai [th]</code><code>Tschechisch [cs]</code><code>Ungarisch [hu]</code><code>Vietnamesisch [vi]</code>
+</div>
+</details>
 </div>
 <p class="simple-honest-note"><svg aria-hidden="true" class="pictogram" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6m0-10h.01"></path></svg><span>Das Bild bleibt erhalten. Die neue Sprachspur ersetzt den gesamten Originalton inklusive Musik und Geräuschen; Lippenbewegungen bleiben unverändert. <a href="/anleitung.html#lernhilfe">Lernhilfe &amp; Fakten-Prompt im Detail →</a></span></p>
 </div></section>
@@ -382,10 +400,10 @@
 <h2>Lokal installieren.</h2>
 <p>Der Windows-Setup-Assistent übernimmt Python, FFmpeg, KI-Module und die Sprachwahl der Desktop-App per Klick. Für Linux oder eigene Builds stehen Quellcode-ZIP und Wheel bereit.</p>
 <div class="download-highlights">
-<div class="download-highlight">Python 3.11 &amp; FFmpeg</div>
+<div class="download-highlight">38 Quell- &amp; Zielsprachen</div>
 <div class="download-highlight">SHA-256 geprüft</div>
 <div class="download-highlight">11 App-Sprachen offline</div>
-<div class="download-highlight">Whisper, Parakeet &amp; NLLB</div>
+<div class="download-highlight">200+ Offline-Codes (NLLB)</div>
 </div>
 <a class="text-link" href="/anleitung.html#desktop">Setup-Anleitung ansehen <span aria-hidden="true">→</span></a>
 </div>
@@ -429,6 +447,12 @@
 </div>
 </div>
 <div class="faq-list">
+<details>
+<summary>In wie viele Quell- und Zielsprachen übersetzt LinguoAI?<span aria-hidden="true">+</span></summary>
+<p>In der Oberfläche sind 38 Sprachen fest als Quell- und Zielsprache wählbar (darunter Deutsch, Englisch, Ukrainisch, Türkisch, Spanisch, Französisch, Italienisch, Portugiesisch, Polnisch, Niederländisch, Russisch, Arabisch, Chinesisch, Japanisch, Koreanisch und Hindi).</p>
+<p>Als Quellsprache erkennt Whisper Videos zudem automatisch; Parakeet v3 arbeitet lokal in 25 europäischen Sprachen. Als Zielsprache unterstützt DeepL 34 Sprachen, Chatterbox V2 23 Stimmklon-Sprachen, Gemini/Google/Edge alle 38 – und lokales NLLB-200 über eigene FLORES-200-Kürzel über 200 Sprachvarianten offline.</p>
+<p><a href="/anleitung.html#sprachen">Alle 38 Sprachen &amp; Engine-Limits →</a></p>
+</details>
 <details>
 <summary>Ist LinguoAI kostenlos?<span aria-hidden="true">+</span></summary>
 <p>Der LinguoAI-Quellcode ist frei verfügbar. Externe Dienste und Colab-Angebote können Kosten verursachen.</p>

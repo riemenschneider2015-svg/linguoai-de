@@ -30,7 +30,7 @@
 <title>LinguoAI — встановлення та додаткові можливості</title>
 <link href="/assets/simple.css?v=20261216-7" rel="stylesheet"/>
 <link href="/assets/guide.css?v=20261013-1" rel="stylesheet"/>
-<link href="/assets/editorial.css?v=20261216-15" rel="stylesheet"/>
+<link href="/assets/editorial.css?v=20261216-16" rel="stylesheet"/>
 <link href="/assets/editorial-guides.css?v=20261216-15" rel="stylesheet"/>
 <script>
       document.documentElement.classList.replace("no-js", "has-js");
@@ -132,7 +132,7 @@
 </div>
 </aside>
 </div>
-<nav aria-label="На цій сторінці" class="guide-toc"><a href="#desktop">Встановлення</a><a href="#erstes-video">Перше відео</a><a href="#installationshilfe">Допомога</a><a href="#lernhilfe">Конспект (PDF)</a><a href="#stimmen">Голоси</a><a href="#cli">Командний рядок</a><a href="#hardware">Обладнання</a><a href="#mehr-optionen">Інші можливості</a></nav>
+<nav aria-label="На цій сторінці" class="guide-toc"><a href="#desktop">Встановлення</a><a href="#erstes-video">Перше відео</a><a href="#sprachen">38 мов</a><a href="#installationshilfe">Допомога</a><a href="#lernhilfe">Конспект (PDF)</a><a href="#stimmen">Голоси</a><a href="#cli">Командний рядок</a><a href="#hardware">Обладнання</a><a href="#mehr-optionen">Інші можливості</a></nav>
 <section aria-labelledby="desktop-title" class="guide-section" id="desktop">
 <p class="section-kicker">Одноразове налаштування</p>
 <h2 id="desktop-title">Встановлення на комп’ютер із Windows</h2>
@@ -178,6 +178,28 @@
 <li class="web3-glow-surface"><span class="step-pill" data-i18n-ignore="">04</span><div><h3>Запуск і збереження</h3><p>Натисніть «Запустити обробку». Коли з’явиться «ГОТОВО», відкрийте відео, PDF-пам’ятку, анімацію або всю папку результатів.</p></div></li>
 </ol>
 <aside class="guide-note"><strong>Варто знати</strong><p>У цьому простому тесті Google і Microsoft отримують текст для перекладу й озвучення. Новий голос замінить увесь початковий звук, зокрема музику. Початковий файл залишиться без змін.</p></aside>
+</section>
+<section aria-labelledby="languages-title" class="guide-section" id="sprachen">
+<p class="section-kicker">Вихідні та цільові мови</p>
+<h2 id="languages-title">Які мови підтримуються.</h2>
+<p>У програмі для ПК, Google Colab і Video Studio 38 мов можна обрати безпосередньо як вихідну та цільову. Whisper також автоматично розпізнає мову відео.</p>
+<div class="guide-engine-grid">
+<article class="web3-glow-surface"><h3>Вихідні мови (вхід)</h3><p>38 мов зі списку, автовизначення через Whisper або 25 європейських мов локально на CPU з NVIDIA Parakeet v3 (плюс німецька модель primeline). Наявні файли SRT працюють із будь-яким кодом мови.</p></article>
+<article class="web3-glow-surface"><h3>Цільові мови (вивід)</h3><p>Усі 38 мов каталогу для Gemini, Google Translate, NLLB-200, Edge TTS, gTTS та PDF-конспекту. DeepL охоплює 34 мови, Chatterbox V2 — 23 мови клонування, а NLLB-200 офлайн через FLORES-200 — понад 200 варіантів.</p></article>
+</div>
+<details class="guide-detail" open="">
+<summary>Огляд усіх 38 вбудованих кодів мов</summary>
+<div>
+<p>Сам інтерфейс програми працює офлайн 11 мовами; для відео, субтитрів, озвучення та PDF доступні такі 38 вихідних і цільових мов:</p>
+<pre><code>ar (Arabisch), bg (Bulgarisch), cs (Tschechisch), da (Dänisch), de (Deutsch), el (Griechisch),
+en (Englisch), es (Spanisch), et (Estnisch), fi (Finnisch), fr (Französisch), he (Hebräisch),
+hi (Hindi), hr (Kroatisch), hu (Ungarisch), id (Indonesisch), it (Italienisch), ja (Japanisch),
+ko (Koreanisch), lt (Litauisch), lv (Lettisch), ms (Malaiisch), mt (Maltesisch), nl (Niederländisch),
+no (Norwegisch), pl (Polnisch), pt (Portugiesisch), ro (Rumänisch), ru (Russisch), sk (Slowakisch),
+sl (Slowenisch), sv (Schwedisch), th (Thai), tl (Filipino), tr (Türkisch), uk (Ukrainisch),
+vi (Vietnamesisch), zh-CN (Chinesisch vereinfacht)</code></pre>
+</div>
+</details>
 </section>
 <section aria-labelledby="setup-help-title" class="guide-section" id="installationshilfe">
 <h2 id="setup-help-title">Якщо щось не виходить</h2>
