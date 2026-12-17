@@ -1047,7 +1047,28 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
 }
+.editorial .legal-shell .draft-notice {
+  border-radius: 16px;
+  border: 1px solid rgba(217, 119, 6, .34);
+  border-left: 4px solid #d97706;
+  background: rgba(255, 247, 237, .88);
+  color: var(--ink);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
+}
+.editorial .legal-shell .draft-notice strong { color: #9a3412; }
+.editorial .legal-shell .draft-notice p { color: var(--muted); }
 [data-theme="dark"] .editorial .legal-main::before {
   background: radial-gradient(600px circle at 14% 12%, rgba(56, 189, 248, .15), transparent 62%),
               radial-gradient(520px circle at 88% 8%, rgba(167, 139, 250, .14), transparent 62%);
 }
+[data-theme="dark"] .editorial .legal-shell .draft-notice {
+  border-color: rgba(251, 146, 60, .36);
+  border-left-color: #fb923c;
+  background: rgba(45, 29, 20, .78);
+  color: #fff7ed;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .34);
+}
+[data-theme="dark"] .editorial .legal-shell .draft-notice strong { color: #fed7aa; }
+[data-theme="dark"] .editorial .legal-shell .draft-notice p { color: #e2d5cb; }
