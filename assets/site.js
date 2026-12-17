@@ -691,32 +691,57 @@
     });
   });
 
-  // Interactive engine filtering across all 38 language flag cards.
+  // Interactive engine filtering + live search across all 38 language flag cards.
   document.querySelectorAll("[data-lang-catalog]").forEach((catalog) => {
     const buttons = [...catalog.querySelectorAll("[data-lang-filter]")];
     const cards = [...catalog.querySelectorAll("[data-engines]")];
+    const searchInput = catalog.querySelector("[data-lang-search]");
     const countNode = catalog.querySelector("[data-lang-count]");
+    const emptyNode = catalog.querySelector("[data-lang-empty]");
     const total = cards.length;
     if (!buttons.length || !total) return;
 
-    const applyFilter = (filterKey) => {
+    const fold = (value) =>
+      String(value || "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+
+    let activeFilter = "all";
+    const applyFilter = () => {
+      const query = fold(searchInput?.value || "");
       let visible = 0;
       cards.forEach((card) => {
         const engines = (card.dataset.engines || "").split(/\s+/);
-        const match = filterKey === "all" || engines.includes(filterKey);
+        const engineMatch = activeFilter === "all" || engines.includes(activeFilter);
+        const haystack = fold(
+          `${card.textContent || ""} ${card.dataset.nllb || ""} ${card.dataset.engines || ""}`
+        );
+        const searchMatch = !query || haystack.includes(query);
+        const match = engineMatch && searchMatch;
         card.hidden = !match;
         if (match) visible += 1;
       });
       buttons.forEach((btn) => {
-        btn.setAttribute("aria-pressed", btn.dataset.langFilter === filterKey ? "true" : "false");
+        btn.setAttribute("aria-pressed", btn.dataset.langFilter === activeFilter ? "true" : "false");
       });
       if (countNode) {
         countNode.textContent = `${visible} / ${total}`;
       }
+      if (emptyNode) {
+        emptyNode.hidden = visible > 0;
+      }
     };
 
     buttons.forEach((btn) => {
-      btn.addEventListener("click", () => applyFilter(btn.dataset.langFilter || "all"));
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.langFilter || "all";
+        applyFilter();
+      });
     });
+    if (searchInput) {
+      searchInput.addEventListener("input", applyFilter);
+    }
   });
 })();
