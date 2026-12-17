@@ -615,6 +615,20 @@
 
   const revealTargets = [...document.querySelectorAll("[data-reveal]")];
   if (revealTargets.length) {
+    const revealElementTree = (node) => {
+      if (!node) return;
+      if (node.hasAttribute?.("data-reveal")) node.classList.add("is-visible");
+      node.querySelectorAll?.("[data-reveal]").forEach((child) => child.classList.add("is-visible"));
+    };
+    const revealNearViewport = () => {
+      const cutoff = window.innerHeight * 1.15;
+      revealTargets.forEach((node) => {
+        if (node.classList.contains("is-visible")) return;
+        if (node.getBoundingClientRect().top <= cutoff) {
+          node.classList.add("is-visible");
+        }
+      });
+    };
     if (prefersReducedMotion || typeof window.IntersectionObserver !== "function") {
       revealTargets.forEach((node) => node.classList.add("is-visible"));
     } else {
@@ -624,8 +638,29 @@
           entry.target.classList.add("is-visible");
           observer.unobserve(entry.target);
         });
-      }, { rootMargin: "0px 0px -36px 0px", threshold: 0.08 });
+      }, { rootMargin: "0px 0px 140px 0px", threshold: 0.01 });
       revealTargets.forEach((node) => revealObserver.observe(node));
+      revealNearViewport();
+      if (window.location.hash.length > 1) {
+        revealElementTree(document.getElementById(window.location.hash.slice(1)));
+      }
+      window.addEventListener("hashchange", () => {
+        if (window.location.hash.length > 1) {
+          revealElementTree(document.getElementById(window.location.hash.slice(1)));
+        }
+        revealNearViewport();
+      });
+      document.querySelectorAll('a[href*="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", () => {
+          const href = anchor.getAttribute("href") || "";
+          const hashIdx = href.indexOf("#");
+          if (hashIdx >= 0) {
+            const targetId = href.slice(hashIdx + 1);
+            if (targetId) revealElementTree(document.getElementById(targetId));
+          }
+          window.requestAnimationFrame(revealNearViewport);
+        });
+      });
     }
   }
 })();

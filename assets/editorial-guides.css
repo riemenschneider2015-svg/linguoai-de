@@ -166,7 +166,7 @@
 
 /* Web 3.0 frosted-glass & interactive surface polish for guide & colab pages */
 .editorial .guide-main,.editorial .colab-start-main{position:relative;overflow-x:clip}
-.editorial .guide-main::before,.editorial .colab-start-main::before{content:"";position:absolute;inset:0 0 auto;height:440px;pointer-events:none;z-index:0;background:radial-gradient(640px circle at 14% 12%,rgba(14,165,233,.13),transparent 62%),radial-gradient(560px circle at 88% 8%,rgba(124,58,237,.11),transparent 62%)}
+.editorial .guide-main::before,.editorial .colab-start-main::before{content:"";position:absolute;inset:0 0 auto;height:520px;pointer-events:none;z-index:0;background:radial-gradient(640px circle at 14% 12%,rgba(14,165,233,.13),transparent 62%),radial-gradient(560px circle at 88% 8%,rgba(124,58,237,.11),transparent 62%);-webkit-mask-image:linear-gradient(to bottom,#000 48%,transparent 100%);mask-image:linear-gradient(to bottom,#000 48%,transparent 100%)}
 .editorial .guide-main>*,.editorial .colab-start-main>*{position:relative;z-index:1}
 .editorial .guide-hero,.editorial .colab-start-hero{position:relative;padding-top:clamp(2.5rem,5vw,4rem);border-bottom:1px solid var(--web3-border)}
 .editorial .guide-toc{gap:.55rem;padding:1.1rem 0 1.35rem;border-bottom:1px solid var(--web3-border)}

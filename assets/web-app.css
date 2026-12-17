@@ -153,11 +153,13 @@
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 420px;
+  height: 500px;
   pointer-events: none;
   z-index: 0;
   background: radial-gradient(640px circle at 14% 10%, rgba(14, 165, 233, .13), transparent 62%),
               radial-gradient(560px circle at 86% 14%, rgba(124, 58, 237, .11), transparent 62%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 48%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 48%, transparent 100%);
 }
 .web-site .web-main > * { position: relative; z-index: 1; }
 .web-site .web-card,
