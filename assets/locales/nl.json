@@ -110,7 +110,6 @@
     "Desktop": "Bureaublad",
     "Desktop (Empfohlen) · Google Colab · Video Studio": "Desktop (Aanbevolen) · Google Colab · Video Studio",
     "Desktop einrichten": "Bureaublad instellen",
-    "Desktop · Cloud · Fakten-PDF": "Desktop · Cloud · Feiten-PDF",
     "Die Antwort hat zu lange gedauert. Versuche es später erneut oder teste unter „Erweitert“ im Feld „Gemini-Modell“ dieses Modell.": "Het antwoord liet te lang op zich wachten. Probeer het later opnieuw of vul onder ‘Erweitert’ het volgende model in bij ‘Gemini-Modell’.",
     "Die Colab-Weboberfläche nimmt bereits Uploads und Google-Drive-Dateipfade an. Sie verarbeitet die Videos auf der laufenden Colab-Maschine und bietet Video und Untertitel zum Download an. Ergebnisse lassen sich zusätzlich in deinem Drive sichern.": "De Colab-webinterface accepteert al uploads en Google Drive-bestandspaden. Het verwerkt de video's op de draaiende Colab-machine en biedt video en ondertitels om te downloaden. Resultaten kunnen ook in uw schijf worden opgeslagen.",
     "Die native Installation ist experimentell; Colab oder Linux ist bei Audio-Paketproblemen verlässlicher.": "De native installatie is experimenteel; Colab of Linux is betrouwbaarder bij problemen met audiopakketten.",

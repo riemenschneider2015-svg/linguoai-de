@@ -110,7 +110,6 @@
     "Desktop": "Desktop",
     "Desktop (Empfohlen) · Google Colab · Video Studio": "Masaüstü (Önerilen) · Google Colab · Video Studio",
     "Desktop einrichten": "Masaüstü sürümünü kur",
-    "Desktop · Cloud · Fakten-PDF": "Masaüstü · Bulut · Gerçekler PDF",
     "Die Antwort hat zu lange gedauert. Versuche es später erneut oder teste unter „Erweitert“ im Feld „Gemini-Modell“ dieses Modell.": "Yanıt zaman aşımına uğradı. Daha sonra tekrar deneyin veya “Erweitert” bölümündeki “Gemini-Modell” alanına aşağıdaki model adını girin.",
     "Die Colab-Weboberfläche nimmt bereits Uploads und Google-Drive-Dateipfade an. Sie verarbeitet die Videos auf der laufenden Colab-Maschine und bietet Video und Untertitel zum Download an. Ergebnisse lassen sich zusätzlich in deinem Drive sichern.": "Colab web arayüzü zaten yüklemeleri ve Google Drive dosya yollarını kabul eder. Videoları çalışan Colab makinesinde işler; videoyu ve altyazıları indirmenizi sağlar. Sonuçları Drive'ınıza da kaydedebilirsiniz.",
     "Die native Installation ist experimentell; Colab oder Linux ist bei Audio-Paketproblemen verlässlicher.": "Yerel kurulum deneyseldir; Colab veya Linux, ses paketi sorunları için daha güvenilirdir.",

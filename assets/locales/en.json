@@ -110,7 +110,6 @@
     "Desktop": "Desktop",
     "Desktop (Empfohlen) · Google Colab · Video Studio": "Desktop (Recommended) · Google Colab · Video Studio",
     "Desktop einrichten": "Set up the desktop app",
-    "Desktop · Cloud · Fakten-PDF": "Desktop · Cloud · Facts PDF",
     "Die Antwort hat zu lange gedauert. Versuche es später erneut oder teste unter „Erweitert“ im Feld „Gemini-Modell“ dieses Modell.": "The request timed out. Try again later or enter the following model in the “Gemini-Modell” field under “Erweitert”.",
     "Die Colab-Weboberfläche nimmt bereits Uploads und Google-Drive-Dateipfade an. Sie verarbeitet die Videos auf der laufenden Colab-Maschine und bietet Video und Untertitel zum Download an. Ergebnisse lassen sich zusätzlich in deinem Drive sichern.": "The Colab web interface already accepts uploads and Google Drive file paths. It processes videos on the active Colab machine and offers the video and subtitles for download. You can also save the results to your Drive.",
     "Die native Installation ist experimentell; Colab oder Linux ist bei Audio-Paketproblemen verlässlicher.": "The native installation is experimental; Colab or Linux is more reliable for audio packet problems.",

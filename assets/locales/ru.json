@@ -110,7 +110,6 @@
     "Desktop": "Desktop",
     "Desktop (Empfohlen) · Google Colab · Video Studio": "ПК (рекомендуется) · Google Colab · Video Studio",
     "Desktop einrichten": "Настроить Desktop",
-    "Desktop · Cloud · Fakten-PDF": "ПК · Облако · PDF-факты",
     "Die Antwort hat zu lange gedauert. Versuche es später erneut oder teste unter „Erweitert“ im Feld „Gemini-Modell“ dieses Modell.": "Время ожидания ответа истекло. Повторите попытку позже или в разделе «Erweitert» введите в поле «Gemini-Modell» название модели, указанное ниже.",
     "Die Colab-Weboberfläche nimmt bereits Uploads und Google-Drive-Dateipfade an. Sie verarbeitet die Videos auf der laufenden Colab-Maschine und bietet Video und Untertitel zum Download an. Ergebnisse lassen sich zusätzlich in deinem Drive sichern.": "Веб-интерфейс Colab уже принимает загруженные файлы и пути к файлам Google Drive. Он обрабатывает видео на активной машине Colab и позволяет скачать видео и субтитры. Результаты также можно сохранить на вашем Drive.",
     "Die native Installation ist experimentell; Colab oder Linux ist bei Audio-Paketproblemen verlässlicher.": "Собственная установка является экспериментальной; Colab или Linux более надежны при проблемах с аудиопакетами.",

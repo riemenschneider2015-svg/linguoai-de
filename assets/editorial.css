@@ -54,7 +54,7 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
 .editorial .simple-hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,rgb(34 86 221 / 5%) 1px,transparent 1px),linear-gradient(to bottom,rgb(34 86 221 / 5%) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 85% 75% at 55% 35%,#000 35%,transparent 95%)}
 [data-theme="dark"] .editorial .simple-hero::before{background-image:linear-gradient(to right,rgb(143 176 255 / 7%) 1px,transparent 1px),linear-gradient(to bottom,rgb(143 176 255 / 7%) 1px,transparent 1px)}
 .editorial .simple-hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.98fr);align-items:center;gap:clamp(2rem,4.5vw,4.25rem)}
-.editorial .simple-hero h1{margin:.85rem 0 1.1rem;font-size:clamp(3.3rem,5.3vw,4.9rem);line-height:1.035;letter-spacing:-.065em;font-weight:800}
+.editorial .simple-hero h1{margin:0 0 1.1rem;font-size:clamp(3.3rem,5.3vw,4.9rem);line-height:1.035;letter-spacing:-.065em;font-weight:800}
 .editorial .simple-hero h1 span{color:var(--brand)}
 .editorial .simple-intro{max-width:42ch;font-size:1.065rem;line-height:1.8;margin:0}
 .editorial .simple-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem 1.1rem;margin-top:1.25rem}
@@ -274,25 +274,6 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
 @media (max-width: 820px) { .no-js .editorial .showcase-stage { grid-template-columns: 1fr; } }
 
 /* Web 3.0 Side-by-Side Bento Grid, Glass Effects, Kinetic Pipeline & Nano Banana 3 Frames */
-.editorial .web3-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
-  padding: .34rem .8rem;
-  border-radius: 999px;
-  border: 1px solid var(--web3-border);
-  background: var(--web3-glass);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 6px 20px rgb(34 86 221 / 8%);
-}
-.editorial .web3-eyebrow-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 0 rgb(34 197 94 / 65%);
-  animation: dotPulse 1.9s ease-out infinite;
-}
 .editorial .web3-gradient-text {
   background: linear-gradient(115deg, var(--brand) 0%, var(--web3-cyan) 58%, var(--web3-violet) 100%);
   -webkit-background-clip: text;
