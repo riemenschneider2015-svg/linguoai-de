@@ -1007,3 +1007,47 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
     padding: .85rem;
   }
 }
+
+/* Web 3.0 frosted-glass styling for legal & 404 pages */
+.editorial .legal-main {
+  position: relative;
+  overflow-x: clip;
+  padding: clamp(2.5rem, 5vw, 4rem) 0 clamp(3.5rem, 6vw, 5rem);
+}
+.editorial .legal-main::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 360px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(600px circle at 14% 12%, rgba(14, 165, 233, .12), transparent 62%),
+              radial-gradient(520px circle at 88% 8%, rgba(124, 58, 237, .10), transparent 62%);
+}
+.editorial .legal-shell {
+  position: relative;
+  z-index: 1;
+}
+.editorial .legal-shell aside {
+  height: fit-content;
+  padding: 1.35rem 1.5rem;
+  border-radius: 18px;
+  border: 1px solid var(--web3-border);
+  background: var(--web3-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--web3-shadow);
+}
+.editorial .legal-shell .legal-note {
+  border-radius: 16px;
+  border: 1px solid var(--web3-border);
+  border-left: 4px solid var(--brand);
+  background: var(--web3-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
+}
+[data-theme="dark"] .editorial .legal-main::before {
+  background: radial-gradient(600px circle at 14% 12%, rgba(56, 189, 248, .15), transparent 62%),
+              radial-gradient(520px circle at 88% 8%, rgba(167, 139, 250, .14), transparent 62%);
+}

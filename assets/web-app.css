@@ -146,3 +146,52 @@
 @media (prefers-reduced-motion: reduce) {
   .web-site *, .web-site *::before, .web-site *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Web 3.0 frosted-glass & interactive studio polish */
+.web-site .web-main { position: relative; overflow-x: clip; }
+.web-site .web-main::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 420px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(640px circle at 14% 10%, rgba(14, 165, 233, .13), transparent 62%),
+              radial-gradient(560px circle at 86% 14%, rgba(124, 58, 237, .11), transparent 62%);
+}
+.web-site .web-main > * { position: relative; z-index: 1; }
+.web-site .web-card,
+.web-site .web-steps,
+.web-site .web-notice,
+.web-site .web-summary-box,
+.web-site .web-recent-list {
+  border-radius: 18px;
+  border: 1px solid var(--web3-border);
+  background: var(--web3-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--web3-shadow);
+}
+.web-site .web-card { border-radius: 22px; }
+.web-site .web-file-area { border-radius: 14px; border-color: var(--web3-border); }
+.web-site .web-output-icon,
+.web-site .web-step-number,
+.web-site .web-login-symbol { border-radius: 12px; }
+.web-site .web-download {
+  border-radius: 12px;
+  border: 1px solid var(--web3-border);
+  background: var(--web3-glass);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.web-site .web-download:hover {
+  transform: translateY(-2px);
+  border-color: rgba(14, 165, 233, .5);
+  box-shadow: 0 10px 24px rgba(31, 79, 255, .12);
+}
+[data-theme="dark"] .web-site .web-main::before {
+  background: radial-gradient(640px circle at 14% 10%, rgba(56, 189, 248, .16), transparent 62%),
+              radial-gradient(560px circle at 86% 14%, rgba(167, 139, 250, .15), transparent 62%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-site .web-download:hover { transform: none; }
+}

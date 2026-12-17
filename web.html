@@ -9,9 +9,9 @@
 <meta content="Lade ein Video hoch, wähle die Sprache und lade deine neue Sprachfassung und Untertitel herunter." name="description"/>
 <title>Video Studio – LinguoAI</title>
 <link href="/assets/favicon.svg" rel="icon" type="image/svg+xml"/>
-<link href="/assets/simple.css?v=20261110-3" rel="stylesheet"/>
-<link href="/assets/editorial.css?v=20261110-4" rel="stylesheet"/>
-<link href="/assets/web-app.css?v=20261110-1" rel="stylesheet"/>
+<link href="/assets/simple.css?v=20261216-7" rel="stylesheet"/>
+<link href="/assets/editorial.css?v=20261216-10" rel="stylesheet"/>
+<link href="/assets/web-app.css?v=20261216-10" rel="stylesheet"/>
 <script>
       try {
         const preferredTheme = window.localStorage.getItem("linguoai-theme");
@@ -21,7 +21,7 @@
       } catch (_themeError) {}
     </script>
 <script defer="" src="/assets/web-app.js?v=20261128-1"></script>
-<script defer="" src="/assets/site.js?v=20261110-4"></script>
+<script defer="" src="/assets/site.js?v=20261216-7"></script>
 </head>
 <body class="simple-site web-site editorial">
 <a class="skip-link" href="#main">Direkt zum Inhalt</a>
@@ -32,6 +32,7 @@
 </a>
 <nav aria-label="Hauptnavigation" class="main-navigation web-nav" data-menu="" id="main-navigation">
 <a href="/#versionen">Version finden</a>
+<a href="/#downloads">Downloads</a>
 <a href="/anleitung.html">Anleitung</a>
 <a aria-current="page" href="/web.html">Video Studio</a>
 <button class="web-text-button" hidden="" id="logout" type="button">Abmelden</button>
@@ -77,7 +78,7 @@
 <a href="https://colab.research.google.com/github/riemenschneider2015-svg/linguoai-de/blob/main/notebooks/LinguoAI_Colab.ipynb">Video mit vorhandener SRT in Google Colab übersetzen</a>
 </div>
 <noscript><p class="web-notice">Für das Studio wird JavaScript benötigt. <a href="https://stayinleipzig.de/linguoai/web.html">Gehostetes Studio öffnen</a> oder <a href="https://linguoai.de/colab.html">mit Video und SRT in Google Colab starten</a>.</p></noscript>
-<section aria-labelledby="login-heading" class="web-card web-login" hidden="" id="login-panel">
+<section aria-labelledby="login-heading" class="web-card web-login web3-glow-surface" hidden="" id="login-panel">
 <div class="web-login-copy">
 <span aria-hidden="true" class="web-login-symbol"><svg aria-hidden="true" class="web-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="11" rx="2" width="14" x="5" y="10"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"></path></svg></span>
 <p class="section-kicker">Dein Arbeitsbereich</p>
@@ -106,7 +107,7 @@
 </form>
 </section>
 <div class="web-workspace" hidden="" id="app-panel">
-<section aria-labelledby="upload-heading" class="web-card web-upload">
+<section aria-labelledby="upload-heading" class="web-card web-upload web3-glow-surface">
 <div class="web-card-heading">
 <div><p class="section-kicker">Neuer Auftrag</p><h2 id="upload-heading">Video übersetzen</h2></div>
 <span class="web-badge" id="engine-badge">Spracherkennung</span>
@@ -195,7 +196,7 @@
 </div>
 </form>
 </section>
-<aside aria-labelledby="result-preview-heading" class="web-card web-result-preview" id="result-preview">
+<aside aria-labelledby="result-preview-heading" class="web-card web-result-preview web3-glow-surface" id="result-preview">
 <p class="section-kicker">Dein Ergebnis</p>
 <h2 id="result-preview-heading">Deine neue Fassung.</h2>
 <p>Wenn dein Auftrag fertig ist, kannst du diese Dateien herunterladen.</p>
@@ -207,7 +208,7 @@
 </ul>
 <div class="web-protection-note"><span aria-hidden="true"><svg aria-hidden="true" class="web-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="11" rx="2" width="14" x="5" y="10"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"></path></svg></span><p>Die Downloads sind deinem Zugang zugeordnet. Wie lange sie verfügbar sind, siehst du beim Ergebnis.</p></div>
 </aside>
-<section aria-labelledby="job-heading" class="web-card web-result" hidden="" id="job-panel">
+<section aria-labelledby="job-heading" class="web-card web-result web3-glow-surface" hidden="" id="job-panel">
 <div class="web-card-heading">
 <div><p class="section-kicker">Dein Auftrag</p><h2 id="job-heading">Wird hochgeladen</h2></div>
 <span class="web-badge" id="job-status">Upload</span>

@@ -166,17 +166,20 @@
 
 /* Web 3.0 frosted-glass & interactive surface polish for guide & colab pages */
 .editorial .guide-main,.editorial .colab-start-main{position:relative;overflow-x:clip}
+.editorial .guide-main::before,.editorial .colab-start-main::before{content:"";position:absolute;inset:0 0 auto;height:440px;pointer-events:none;z-index:0;background:radial-gradient(640px circle at 14% 12%,rgba(14,165,233,.13),transparent 62%),radial-gradient(560px circle at 88% 8%,rgba(124,58,237,.11),transparent 62%)}
+.editorial .guide-main>*,.editorial .colab-start-main>*{position:relative;z-index:1}
 .editorial .guide-hero,.editorial .colab-start-hero{position:relative;padding-top:clamp(2.5rem,5vw,4rem);border-bottom:1px solid var(--web3-border)}
-.editorial .guide-hero::before,.editorial .colab-start-hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(560px circle at 12% 18%,rgba(14,165,233,.12),transparent 62%),radial-gradient(520px circle at 88% 12%,rgba(124,58,237,.10),transparent 62%)}
 .editorial .guide-toc{gap:.55rem;padding:1.1rem 0 1.35rem;border-bottom:1px solid var(--web3-border)}
 .editorial .guide-toc a{min-height:40px;padding:.45rem .95rem;border-radius:999px;border:1px solid var(--web3-border);background:var(--web3-glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 4px 14px rgba(15,23,42,.04);transition:transform .2s cubic-bezier(.16,1,.3,1),border-color .2s,background-color .2s,color .2s,box-shadow .2s}
 .editorial .guide-toc a:hover{transform:translateY(-2px);border-color:rgba(14,165,233,.52);background:var(--brand-soft);color:var(--brand);box-shadow:0 10px 24px rgba(31,79,255,.12)}
 .editorial .setup-profi-box,.editorial .colab-start-summary{position:relative;padding:1.5rem 1.75rem;border-radius:20px;border:1px solid var(--web3-border);background:var(--web3-glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--web3-shadow)}
+.editorial .colab-start-summary li:last-child{border-bottom:0;padding-bottom:0}
 .editorial .setup-profi-box{border-left:4px solid var(--brand)}
 .editorial .guide-engine-grid article,.editorial .colab-start-steps li,.editorial .colab-start-details article,.editorial .beginner-steps>li{padding:1.45rem 1.55rem;border-radius:18px;border:1px solid var(--web3-border);background:var(--web3-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--web3-shadow);transition:transform .24s cubic-bezier(.16,1,.3,1),border-color .24s,box-shadow .24s}
 .editorial .beginner-steps{gap:1rem}
 .editorial .colab-start-steps,.editorial .colab-start-steps.beginner-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.35rem;max-width:none;align-items:stretch}
 .editorial .colab-start-steps.beginner-steps>li{display:flex;flex-direction:column;gap:.9rem;padding:1.5rem 1.55rem}
+.editorial .colab-start-steps .step-pill{display:inline-flex;align-items:center;justify-content:center;width:fit-content;min-width:44px;padding:.28rem .72rem;border-radius:999px;background:var(--brand-soft);border:1px solid var(--web3-border)}
 .editorial .guide-engine-grid article:hover,.editorial .colab-start-steps li:hover,.editorial .colab-start-details article:hover,.editorial .beginner-steps>li:hover{transform:translateY(-3px);border-color:rgba(14,165,233,.46)}
 .editorial .colab-start-details{border-bottom:1px solid var(--web3-border)}
 .editorial .guide-detail,.editorial .colab-help details,.editorial .guide-note,.editorial .colab-policy{border-radius:16px;border:1px solid var(--web3-border);background:var(--web3-glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(15,23,42,.05);transition:border-color .2s,box-shadow .2s}
@@ -184,7 +187,7 @@
 .editorial .guide-detail:hover,.editorial .colab-help details:hover{border-color:rgba(31,79,255,.36)}
 .editorial .guide-detail[open],.editorial .colab-help details[open]{border-color:rgba(14,165,233,.45);box-shadow:0 14px 32px rgba(15,23,42,.08)}
 .editorial .code-card{border-radius:14px;border:1px solid var(--web3-border);overflow:hidden;box-shadow:0 6px 18px rgba(15,23,42,.06)}
-:root[data-theme="dark"] .editorial .guide-hero::before,:root[data-theme="dark"] .editorial .colab-start-hero::before{background:radial-gradient(560px circle at 12% 18%,rgba(56,189,248,.16),transparent 62%),radial-gradient(520px circle at 88% 12%,rgba(167,139,250,.15),transparent 62%)}
+:root[data-theme="dark"] .editorial .guide-main::before,:root[data-theme="dark"] .editorial .colab-start-main::before{background:radial-gradient(640px circle at 14% 12%,rgba(56,189,248,.16),transparent 62%),radial-gradient(560px circle at 88% 8%,rgba(167,139,250,.15),transparent 62%)}
 :root[data-theme="dark"] .editorial .guide-detail[open],:root[data-theme="dark"] .editorial .colab-help details[open]{box-shadow:0 18px 40px rgba(0,0,0,.42)}
 @media (max-width:900px){
   .editorial .colab-start-steps,.editorial .colab-start-steps.beginner-steps{grid-template-columns:1fr;gap:1rem}
