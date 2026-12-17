@@ -763,38 +763,225 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
   background: var(--brand);
   flex-shrink: 0;
 }
-/* Pointer spotlight surface glow + progressive scroll-reveal */
+/* Pointer spotlight + Web 3.0 holographic border halo + 3D mouse rollover */
 .editorial .web3-glow-surface {
   --mx: 50%;
   --my: 0%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --ty: 0px;
+}
+.editorial .web3-glow-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(280px circle at var(--mx) var(--my), rgb(56 189 248 / 95%), rgb(99 102 241 / 60%) 45%, transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity .22s ease;
 }
 .editorial .web3-glow-surface::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(360px circle at var(--mx) var(--my), rgb(56 189 248 / 12%), transparent 65%);
-  transition: opacity .25s ease;
+  background: radial-gradient(360px circle at var(--mx) var(--my), rgb(56 189 248 / 18%), rgb(34 86 221 / 8%) 42%, transparent 68%);
+  transition: opacity .22s ease;
 }
+.editorial .web3-glow-surface:hover::before,
 .editorial .web3-glow-surface:hover::after {
   opacity: 1;
+}
+.editorial .showcase-tab:hover,
+.editorial .download-tab:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgb(34 86 221 / 14%);
+}
+.editorial .button {
+  transition: background .15s, border-color .15s, transform .2s ease, box-shadow .2s ease;
+}
+.editorial .button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgb(34 86 221 / 24%);
+}
+.editorial .showcase-action-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem 1.15rem;
+  margin-top: .35rem;
+}
+.editorial .download-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-bottom: .9rem;
+}
+.editorial .download-card-head .download-badge-row {
+  margin-bottom: 0;
+}
+.editorial .download-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  padding: .24rem;
+  border-radius: 999px;
+  border: 1px solid var(--web3-border);
+  background: var(--paper);
+}
+.editorial .download-tab {
+  min-height: 34px;
+  padding: .3rem .75rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .18s, color .18s, border-color .18s, transform .18s, box-shadow .18s;
+}
+.editorial .download-tab[aria-selected="true"] {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+[data-theme="dark"] .editorial .download-tab[aria-selected="true"] {
+  color: #111a23;
+}
+.editorial .download-panel {
+  display: grid;
+  gap: .75rem;
+}
+.editorial .download-panel h3 {
+  margin-bottom: 0;
+}
+.editorial .download-panel p {
+  font-size: .88rem;
+  line-height: 1.65;
+}
+.editorial .download-file-links {
+  display: grid;
+  gap: .45rem;
+}
+.editorial .download-file-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .55rem .8rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: .82rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: border-color .18s, background-color .18s, transform .18s;
+}
+.editorial .download-file-links a:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  transform: translateX(3px);
+}
+.no-js .editorial .download-panel[hidden] {
+  display: grid !important;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.editorial .download-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgb(11 19 34 / 62%);
+  backdrop-filter: blur(10px);
+}
+.editorial .download-modal {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 2.5rem);
+  overflow-y: auto;
+  display: grid;
+  gap: .95rem;
+  padding: 1.5rem;
+  border-radius: 22px;
+  border: 1px solid var(--web3-border);
+  background: var(--surface);
+  box-shadow: 0 28px 80px rgb(0 0 0 / 32%);
+  animation: showcaseEnter .28s cubic-bezier(.22, .61, .36, 1);
+}
+.editorial .download-modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.editorial .download-modal h2 {
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+}
+.editorial .download-modal-lead {
+  font-size: .88rem;
+  line-height: 1.65;
+}
+.editorial .download-modal-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem 1.2rem;
+}
+.editorial .modal-close-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s, transform .15s;
+}
+.editorial .modal-close-btn:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  transform: rotate(90deg);
 }
 .has-js .editorial [data-reveal] {
   opacity: 0;
   transform: translateY(14px);
-  transition: opacity .55s cubic-bezier(.22, .61, .36, 1), transform .55s cubic-bezier(.22, .61, .36, 1);
+  transition: opacity .55s cubic-bezier(.22, .61, .36, 1), transform .4s cubic-bezier(.22, .61, .36, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .has-js .editorial [data-reveal].is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
+}
+.has-js .editorial .web3-glow-surface.is-tilting {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px));
+  transition: transform .16s ease-out, border-color .22s ease, box-shadow .22s ease;
 }
 @media (prefers-reduced-motion: reduce) {
   .has-js .editorial [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+  }
+  .has-js .editorial .web3-glow-surface.is-tilting {
+    transform: none !important;
   }
 }
 @media (max-width: 1020px) {

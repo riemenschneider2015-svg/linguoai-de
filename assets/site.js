@@ -465,7 +465,14 @@
     };
 
     tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => { showSlide(index); syncTimer(); });
+      tab.addEventListener("click", () => {
+        const alreadyOnSetup = index === 0 && activeIndex === 0;
+        showSlide(index);
+        syncTimer();
+        if (alreadyOnSetup && typeof window.__linguoaiOpenDesktopModal === "function") {
+          window.__linguoaiOpenDesktopModal();
+        }
+      });
       tab.addEventListener("keydown", (event) => {
         if (event.key === "ArrowRight") { event.preventDefault(); showSlide(activeIndex + 1); tabs[activeIndex]?.focus(); syncTimer(); }
         if (event.key === "ArrowLeft") { event.preventDefault(); showSlide(activeIndex - 1); tabs[activeIndex]?.focus(); syncTimer(); }
@@ -501,12 +508,13 @@
     });
   }
 
-  // Subtle Web 3.0 pointer spotlight and scroll-reveal animations.
+  // Web 3.0 pointer spotlight + subtle 3D rollover tilt and scroll-reveal animations.
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(pointer: fine)").matches;
   if (!prefersReducedMotion && finePointer) {
     document.querySelectorAll(".web3-glow-surface").forEach((surface) => {
       let frameId = 0;
+      const maxTilt = surface.classList.contains("showcase-slider") || surface.classList.contains("download-modal") ? 1.1 : 3.2;
       surface.addEventListener("pointermove", (event) => {
         if (frameId) return;
         const { clientX, clientY } = event;
@@ -514,10 +522,94 @@
           frameId = 0;
           const rect = surface.getBoundingClientRect();
           if (!rect.width || !rect.height) return;
-          surface.style.setProperty("--mx", `${(((clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
-          surface.style.setProperty("--my", `${(((clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+          const px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          const py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+          surface.classList.add("is-tilting");
+          surface.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+          surface.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+          surface.style.setProperty("--rx", `${((0.5 - py) * 2 * maxTilt).toFixed(2)}deg`);
+          surface.style.setProperty("--ry", `${((px - 0.5) * 2 * maxTilt).toFixed(2)}deg`);
+          surface.style.setProperty("--ty", "-3px");
         });
       }, { passive: true });
+      surface.addEventListener("pointerleave", () => {
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+        surface.style.setProperty("--rx", "0deg");
+        surface.style.setProperty("--ry", "0deg");
+        surface.style.setProperty("--ty", "0px");
+        surface.classList.remove("is-tilting");
+      });
+    });
+  }
+
+  // Tabbed package switchers (#downloads card + desktop download overlay).
+  document.querySelectorAll("[data-download-tabs]").forEach((group) => {
+    const groupTabs = [...group.querySelectorAll("[data-dl-tab]")];
+    const groupPanels = [...group.querySelectorAll("[data-dl-panel]")];
+    const activateTab = (name) => {
+      groupTabs.forEach((tab) => {
+        const active = tab.dataset.dlTab === name;
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.tabIndex = active ? 0 : -1;
+      });
+      groupPanels.forEach((panel) => {
+        const active = panel.dataset.dlPanel === name;
+        panel.hidden = !active;
+        panel.classList.toggle("is-active", active);
+      });
+    };
+    groupTabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateTab(tab.dataset.dlTab));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        event.preventDefault();
+        const nextIndex = (index + (event.key === "ArrowRight" ? 1 : -1) + groupTabs.length) % groupTabs.length;
+        const nextTab = groupTabs[nextIndex];
+        if (!nextTab) return;
+        activateTab(nextTab.dataset.dlTab);
+        nextTab.focus();
+      });
+    });
+  });
+
+  // Interactive Desktop download modal triggered by Downloads / Desktop tabs.
+  const downloadModal = document.querySelector("[data-download-modal]");
+  if (downloadModal) {
+    let lastFocusedBeforeModal = null;
+    const closeDownloadModal = () => {
+      if (downloadModal.hidden) return;
+      downloadModal.hidden = true;
+      document.body.classList.remove("menu-open");
+      if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+        lastFocusedBeforeModal.focus();
+      }
+      lastFocusedBeforeModal = null;
+    };
+    const openDownloadModal = () => {
+      lastFocusedBeforeModal = document.activeElement;
+      const windowsTab = downloadModal.querySelector('[data-dl-tab="windows"]');
+      windowsTab?.click();
+      downloadModal.hidden = false;
+      closeMenu();
+      downloadModal.querySelector("[data-download-close]")?.focus();
+    };
+    window.__linguoaiOpenDesktopModal = openDownloadModal;
+
+    document.querySelectorAll("[data-desktop-download-open]").forEach((trigger) => {
+      trigger.addEventListener("click", (event) => {
+        event.preventDefault();
+        openDownloadModal();
+      });
+    });
+    downloadModal.querySelectorAll("[data-download-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeDownloadModal());
+    });
+    downloadModal.addEventListener("click", (event) => {
+      if (event.target === downloadModal) closeDownloadModal();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !downloadModal.hidden) closeDownloadModal();
     });
   }
 

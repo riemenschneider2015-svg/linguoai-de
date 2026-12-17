@@ -29,8 +29,8 @@
 <meta content="https://linguoai.de/es/" property="og:url"/>
 <meta content="summary" name="twitter:card"/>
 <title>LinguoAI: tu vídeo en otro idioma</title>
-<link href="/assets/simple.css?v=20261216-5" rel="stylesheet"/>
-<link href="/assets/editorial.css?v=20261216-5" rel="stylesheet"/>
+<link href="/assets/simple.css?v=20261216-6" rel="stylesheet"/>
+<link href="/assets/editorial.css?v=20261216-6" rel="stylesheet"/>
 <script>
       document.documentElement.classList.replace("no-js", "has-js");
       try {
@@ -62,7 +62,7 @@
       })();
     </script>
 <script defer="" src="/assets/locale.js?v=20261110-1"></script>
-<script defer="" src="/assets/site.js?v=20261216-4"></script>
+<script defer="" src="/assets/site.js?v=20261216-6"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -119,7 +119,7 @@
 <a aria-label="LinguoAI Página de inicio" class="brand" href="#top">
 <img alt="" height="34" src="/assets/logo-mark.svg" width="34"/><span>LinguoAI</span>
 </a>
-<nav aria-label="Navegación principal" class="main-navigation" data-menu="" id="main-navigation"><a href="/es/#funktionen">Funciones</a><a href="/es/#versionen">Versiones</a><a href="/es/#ablauf">Cómo funciona</a><a href="/es/anleitung.html">Guía</a><a href="/web.html">Video Studio</a></nav>
+<nav aria-label="Navegación principal" class="main-navigation" data-menu="" id="main-navigation"><a href="/es/#funktionen">Funciones</a><a href="/es/#versionen">Versiones</a><a href="/es/#ablauf">Cómo funciona</a><a data-desktop-download-open="" href="/es/#downloads">Descargas</a><a href="/es/anleitung.html">Guía</a><a href="/web.html">Video Studio</a></nav>
 <div class="header-tools">
 <button aria-label="Tema oscuro" aria-pressed="false" class="theme-toggle" data-theme-toggle="" title="Tema oscuro" type="button">
 <span aria-hidden="true" class="theme-toggle-track">
@@ -237,6 +237,7 @@
 <h3>Instalador nativo de Windows y programa multilingüe</h3>
 <p>El asistente gráfico de instalación (.exe) instala automáticamente Python 3.11, FFmpeg, módulos de IA, accesos directos y la app de escritorio multilingüe (11 idiomas sin conexión, más de 38 elegibles).</p>
 <div class="showcase-specs"><span>Instalación en 1 clic (.exe)</span><span>11 idiomas en la app</span><span>Actualizador automático</span></div>
+<div class="showcase-action-row"><button class="button button-small" data-desktop-download-open="" type="button">Abrir descarga de escritorio <span aria-hidden="true">↓</span></button><a class="text-link" download="" href="https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe">Descargar directo (.exe) <span aria-hidden="true">↓</span></a></div>
 </figcaption>
 </figure>
 <figure class="showcase-slide" data-slide="1" hidden="">
@@ -307,7 +308,7 @@
 </div>
 </div>
 <div class="nano-bento-row">
-<button class="nano-bento-card web3-glow-surface" data-reveal="" data-slide-jump="0" style="--reveal-delay: 40ms;" type="button">
+<button class="nano-bento-card web3-glow-surface" data-desktop-download-open="" data-reveal="" data-slide-jump="0" style="--reveal-delay: 40ms;" type="button">
 <div class="nano-bento-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"></path></svg></div>
 <div class="nano-bento-body"><span class="nano-bento-kicker">01 · Setup Pro</span><strong>11 idiomas en la app</strong><span>Instalador Windows (.exe) y autoactualización</span></div>
 </button>
@@ -401,21 +402,30 @@
 </div>
 <a class="text-link" href="/es/anleitung.html#desktop">Ver guía de instalación <span aria-hidden="true">→</span></a>
 </div>
-<div class="simple-download-card web3-glow-surface" data-reveal="" style="--reveal-delay: 90ms;">
+<div class="simple-download-card web3-glow-surface" data-download-tabs="" data-reveal="" style="--reveal-delay: 90ms;">
+<div class="download-card-head">
 <div class="download-badge-row"><svg aria-hidden="true" class="pictogram" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"></path></svg><span data-i18n-ignore="">LinguoAI 2.5.0</span></div>
+<div aria-label="Paquetes de descarga" class="download-tabs" role="tablist">
+<button aria-selected="true" class="download-tab" data-dl-tab="windows" role="tab" type="button">Instalador de Windows (.exe)</button>
+<button aria-selected="false" class="download-tab" data-dl-tab="manual" role="tab" tabindex="-1" type="button">Linux y archivos</button>
+</div>
+</div>
+<div class="download-panel is-active" data-dl-panel="windows">
 <h3>Instalador de Windows (completamente automático)</h3>
 <p>Abre el instalador, elige idioma y módulos de IA y listo: instala Python 3.11, FFmpeg, LinguoAI 2.5.0 (SHA-256 verificado) y accesos directos automáticamente.</p>
 <a class="button" download="" href="https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe">Descargar instalador Windows (.exe) <span aria-hidden="true">↓</span></a>
-<details class="simple-more">
-<summary>Para usuarios avanzados y Linux</summary>
-<div>
+</div>
+<div class="download-panel" data-dl-panel="manual" hidden="">
+<h3>Código, Wheel y sumas</h3>
+<p>Paquetes para Linux, pruebas en macOS o entornos Python propios con sumas SHA-256 y guía CLI.</p>
+<div class="download-file-links">
 <a download="" href="https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip">Descargar ZIP de código 2.5.0</a>
 <a download="" href="https://linguoai.de/downloads/linguoai-2.5.0-py3-none-any.whl">Descargar Python Wheel</a>
 <a download="" href="https://linguoai.de/downloads/SHA256SUMS-2.5.0.txt">Sumas de comprobación SHA-256 (.txt)</a>
 <a href="/es/anleitung.html#cli">Línea de comandos y más opciones</a>
 <a href="https://github.com/riemenschneider2015-svg/linguoai-de">Código fuente en GitHub</a>
 </div>
-</details>
+</div>
 </div>
 </div>
 </section>
@@ -468,6 +478,36 @@
 </div>
 </div>
 </section>
+<div aria-labelledby="download-modal-title" aria-modal="true" class="download-modal-backdrop" data-download-modal="" hidden="" role="dialog">
+<div class="download-modal web3-glow-surface" data-download-tabs="">
+<div class="download-modal-top">
+<span class="version-tag is-recommended">LinguoAI 2.5.0 · Escritorio</span>
+<button aria-label="Cerrar ventana" class="modal-close-btn" data-download-close="" type="button"><span aria-hidden="true">✕</span></button>
+</div>
+<h2 id="download-modal-title">Descarga para escritorio</h2>
+<p class="download-modal-lead">Elige tu paquete: en Windows el asistente lo configura todo automáticamente; para Linux o compilaciones propias tienes el ZIP fuente y Wheel.</p>
+<div aria-label="Paquetes de descarga" class="download-tabs" role="tablist">
+<button aria-selected="true" class="download-tab" data-dl-tab="windows" role="tab" type="button">Instalador de Windows (.exe)</button>
+<button aria-selected="false" class="download-tab" data-dl-tab="manual" role="tab" tabindex="-1" type="button">Linux y archivos</button>
+</div>
+<div class="download-panel is-active" data-dl-panel="windows">
+<p>Inicia Setup (.exe), elige idioma y módulos de IA: Python 3.11, FFmpeg y la app multilingüe se instalan con verificación SHA-256.</p>
+<div class="download-modal-actions">
+<a class="button" download="" href="https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe">Descargar instalador Windows 2.5.0 (.exe) ↓</a>
+<a class="text-link" data-download-close="" href="/es/anleitung.html#desktop">Ver guía de instalación <span aria-hidden="true">→</span></a>
+</div>
+</div>
+<div class="download-panel" data-dl-panel="manual" hidden="">
+<div class="download-file-links">
+<a download="" href="https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip">Descargar ZIP de código 2.5.0</a>
+<a download="" href="https://linguoai.de/downloads/linguoai-2.5.0-py3-none-any.whl">Descargar Python Wheel</a>
+<a download="" href="https://linguoai.de/downloads/SHA256SUMS-2.5.0.txt">Sumas de comprobación SHA-256 (.txt)</a>
+<a data-download-close="" href="/es/anleitung.html#cli">Línea de comandos y más opciones</a>
+<a href="https://github.com/riemenschneider2015-svg/linguoai-de">Código fuente en GitHub</a>
+</div>
+</div>
+</div>
+</div>
 </main>
 <footer class="site-footer">
 <div class="container footer-main">
