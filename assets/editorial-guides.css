@@ -163,3 +163,31 @@
 .editorial .setup-profi-box p{max-width:74ch;margin:.55rem 0;line-height:1.7;color:var(--muted)}
 .editorial .setup-profi-box p:last-child{margin-top:.9rem;margin-bottom:0}
 .editorial .guide-subhead{margin:1.5rem 0 .65rem;font-size:1.05rem;font-weight:700;color:var(--ink)}
+
+/* Web 3.0 frosted-glass & interactive surface polish for guide & colab pages */
+.editorial .guide-main,.editorial .colab-start-main{position:relative;overflow-x:clip}
+.editorial .guide-hero,.editorial .colab-start-hero{position:relative;padding-top:clamp(2.5rem,5vw,4rem);border-bottom:1px solid var(--web3-border)}
+.editorial .guide-hero::before,.editorial .colab-start-hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(560px circle at 12% 18%,rgba(14,165,233,.12),transparent 62%),radial-gradient(520px circle at 88% 12%,rgba(124,58,237,.10),transparent 62%)}
+.editorial .guide-toc{gap:.55rem;padding:1.1rem 0 1.35rem;border-bottom:1px solid var(--web3-border)}
+.editorial .guide-toc a{min-height:40px;padding:.45rem .95rem;border-radius:999px;border:1px solid var(--web3-border);background:var(--web3-glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 4px 14px rgba(15,23,42,.04);transition:transform .2s cubic-bezier(.16,1,.3,1),border-color .2s,background-color .2s,color .2s,box-shadow .2s}
+.editorial .guide-toc a:hover{transform:translateY(-2px);border-color:rgba(14,165,233,.52);background:var(--brand-soft);color:var(--brand);box-shadow:0 10px 24px rgba(31,79,255,.12)}
+.editorial .setup-profi-box,.editorial .colab-start-summary{position:relative;padding:1.5rem 1.75rem;border-radius:20px;border:1px solid var(--web3-border);background:var(--web3-glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--web3-shadow)}
+.editorial .setup-profi-box{border-left:4px solid var(--brand)}
+.editorial .guide-engine-grid article,.editorial .colab-start-steps li,.editorial .colab-start-details article,.editorial .beginner-steps>li{padding:1.45rem 1.55rem;border-radius:18px;border:1px solid var(--web3-border);background:var(--web3-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--web3-shadow);transition:transform .24s cubic-bezier(.16,1,.3,1),border-color .24s,box-shadow .24s}
+.editorial .guide-engine-grid article:hover,.editorial .colab-start-steps li:hover,.editorial .colab-start-details article:hover,.editorial .beginner-steps>li:hover{transform:translateY(-3px);border-color:rgba(14,165,233,.46)}
+.editorial .colab-start-details{border-bottom:1px solid var(--web3-border)}
+.editorial .guide-detail,.editorial .colab-help details,.editorial .guide-note,.editorial .colab-policy{border-radius:16px;border:1px solid var(--web3-border);background:var(--web3-glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(15,23,42,.05);transition:border-color .2s,box-shadow .2s}
+.editorial .guide-note,.editorial .colab-policy{padding:1.4rem 1.6rem;border-left:4px solid var(--brand)}
+.editorial .guide-detail:hover,.editorial .colab-help details:hover{border-color:rgba(31,79,255,.36)}
+.editorial .guide-detail[open],.editorial .colab-help details[open]{border-color:rgba(14,165,233,.45);box-shadow:0 14px 32px rgba(15,23,42,.08)}
+.editorial .code-card{border-radius:14px;border:1px solid var(--web3-border);overflow:hidden;box-shadow:0 6px 18px rgba(15,23,42,.06)}
+:root[data-theme="dark"] .editorial .guide-hero::before,:root[data-theme="dark"] .editorial .colab-start-hero::before{background:radial-gradient(560px circle at 12% 18%,rgba(56,189,248,.16),transparent 62%),radial-gradient(520px circle at 88% 12%,rgba(167,139,250,.15),transparent 62%)}
+:root[data-theme="dark"] .editorial .guide-detail[open],:root[data-theme="dark"] .editorial .colab-help details[open]{box-shadow:0 18px 40px rgba(0,0,0,.42)}
+@media (max-width:720px){
+  .editorial .guide-engine-grid article,.editorial .colab-start-steps li,.editorial .colab-start-details article,.editorial .beginner-steps>li{padding:1.15rem 1.2rem;border-radius:15px}
+  .editorial .setup-profi-box,.editorial .colab-start-summary{padding:1.2rem 1.25rem;border-radius:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .editorial .guide-toc a,.editorial .guide-engine-grid article,.editorial .colab-start-steps li,.editorial .colab-start-details article,.editorial .beginner-steps>li{transition:none}
+  .editorial .guide-toc a:hover,.editorial .guide-engine-grid article:hover,.editorial .colab-start-steps li:hover,.editorial .colab-start-details article:hover,.editorial .beginner-steps>li:hover{transform:none}
+}
