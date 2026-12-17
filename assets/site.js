@@ -663,4 +663,31 @@
       });
     }
   }
+
+  // Direct launch on version Registerkarten hover-link + whole-card click.
+  document.querySelectorAll("[data-version-tab]").forEach((tab) => {
+    const targetCard = document.getElementById(tab.dataset.versionTab || "");
+    if (!targetCard) return;
+    const toggleHighlight = (active) => targetCard.classList.toggle("is-tab-linked", active);
+    tab.addEventListener("mouseenter", () => toggleHighlight(true));
+    tab.addEventListener("mouseleave", () => toggleHighlight(false));
+    tab.addEventListener("focus", () => toggleHighlight(true));
+    tab.addEventListener("blur", () => toggleHighlight(false));
+  });
+
+  document.querySelectorAll(".version-card[data-card-launch]").forEach((card) => {
+    card.addEventListener("click", (event) => {
+      if (event.target.closest("a, button, summary, input, select, label")) return;
+      if (window.getSelection?.().toString()) return;
+      const mode = card.dataset.cardLaunch;
+      if (mode === "desktop" && typeof window.__linguoaiOpenDesktopModal === "function") {
+        window.__linguoaiOpenDesktopModal();
+        return;
+      }
+      const primaryLink = card.querySelector(".version-card-actions a.button[href]");
+      if (primaryLink) {
+        primaryLink.click();
+      }
+    });
+  });
 })();

@@ -1093,3 +1093,79 @@ body.editorial{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 
 }
 [data-theme="dark"] .editorial .legal-shell .draft-notice strong { color: #fed7aa; }
 [data-theme="dark"] .editorial .legal-shell .draft-notice p { color: #e2d5cb; }
+
+/* Quick-launch Registerkarten & clickable Web 3.0 version cards */
+.editorial .version-quick-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .85rem;
+  margin-bottom: 1.15rem;
+}
+.editorial .version-quick-tab {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 54px;
+  padding: .82rem 1.05rem;
+  border-radius: 14px;
+  border: 1px solid var(--web3-border);
+  background: var(--web3-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--web3-shadow);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: .88rem;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.editorial .version-quick-tab.is-primary {
+  border-left: 3px solid var(--brand);
+}
+.editorial .version-quick-tab strong {
+  font-size: .92rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+.editorial .version-quick-tab-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .74rem;
+  font-weight: 700;
+  color: var(--brand);
+  white-space: nowrap;
+}
+.editorial .version-quick-tab:hover,
+.editorial .version-quick-tab:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+.editorial .version-card[data-card-launch] {
+  cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.editorial .version-card.is-tab-linked {
+  border-color: var(--web3-cyan);
+  box-shadow: 0 0 0 1px rgb(56 189 248 / 38%), var(--web3-shadow);
+  transform: translateY(-2px);
+}
+@media (max-width: 820px) {
+  .editorial .version-quick-tabs {
+    grid-template-columns: 1fr;
+    gap: .65rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorial .version-quick-tab,
+  .editorial .version-card[data-card-launch] {
+    transition: none;
+  }
+  .editorial .version-quick-tab:hover,
+  .editorial .version-card.is-tab-linked {
+    transform: none;
+  }
+}
