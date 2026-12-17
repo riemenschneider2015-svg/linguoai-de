@@ -217,7 +217,7 @@
     "Im Browser arbeiten.": "Tarayıcıda çalışın.",
     "Im Notebook SHARE_PROVIDER auf \"cloudflare\" setzen, CLOUDFLARE_TUNNEL_HOSTNAME mit dem eigenen Hostnamen füllen und CLOUDFLARE_TUNNEL_TOKEN als Colab Secret speichern. Token nie veröffentlichen.": "Notebook içinde SHARE_PROVIDER değerini \"cloudflare\" olarak ayarlayın, CLOUDFLARE_TUNNEL_HOSTNAME alanına kendi ana bilgisayar adınızı girin ve CLOUDFLARE_TUNNEL_TOKEN değerini Colab Secret olarak kaydedin. Belirteci asla yayımlamayın.",
     "Impressum": "Baskı",
-    "In deiner Sprache.": "Sizin dilinizde.",
+    "In deiner Sprache.": "Senin dilinde.",
     "In derselben virtuellen Umgebung installieren und danach eine passende Stimme laden:": "Aynı sanal ortama kurulum yapın ve ardından uygun bir ses yükleyin:",
     "In Desktop und Colab die Spracherkennung, das Profil und den Modellordner wählen. Die Quellsprache ausdrücklich angeben, damit die Übersetzung den richtigen Sprachcode erhält. Parakeet transkribiert; die gewählte Übersetzung und Stimme folgen danach.": "Masaüstü uygulamasında ve Colab'da konuşma tanıma motorunu, profili ve model klasörünü seçin. Çevirinin doğru dil kodunu alması için kaynak dili açıkça belirtin. Parakeet konuşmayı metne dönüştürür; ardından seçilen çeviri ve ses uygulanır.",
     "In drei Schritten fertig.": "Üç adımda hazır.",
