@@ -351,19 +351,61 @@
     if (selected) {
       const label = sample.querySelector("[data-sample-label]");
       const text = sample.querySelector("[data-sample-text]");
-      const code = sample.querySelector("[data-sample-code]");
       const greeting = sample.querySelector("[data-sample-greeting]");
       if (label) label.textContent = `${selected.prefix} · ${selected.name}`;
       if (text) {
         text.textContent = selected.text;
         text.lang = locale;
       }
-      if (code) code.textContent = locale.toUpperCase();
+      sample.querySelectorAll("[data-sample-code]").forEach((codeNode) => {
+        codeNode.textContent = locale.toUpperCase();
+      });
       if (greeting) {
         greeting.textContent = selected.greeting;
         greeting.lang = locale;
       }
     }
+  }
+
+  // Animated interactive hero schematic pipeline cycle.
+  const schematic = document.querySelector("[data-hero-schematic]");
+  if (schematic) {
+    const schematicNodes = [...schematic.querySelectorAll("[data-schematic-step]")];
+    const reducedSchematicMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const progressStops = ["25%", "50%", "75%", "100%"];
+    let schematicIndex = 0;
+    let schematicHover = false;
+    let schematicTimer = 0;
+
+    const setSchematicStep = (nextIndex) => {
+      if (!schematicNodes.length) return;
+      schematicIndex = (nextIndex + schematicNodes.length) % schematicNodes.length;
+      schematicNodes.forEach((node, index) => {
+        const active = index === schematicIndex;
+        node.classList.toggle("is-active", active);
+        node.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      schematic.style.setProperty("--schematic-progress", progressStops[schematicIndex] || "100%");
+    };
+
+    const syncSchematicTimer = () => {
+      window.clearInterval(schematicTimer);
+      if (!reducedSchematicMotion.matches && !schematicHover && schematicNodes.length > 1) {
+        schematicTimer = window.setInterval(() => setSchematicStep(schematicIndex + 1), 1750);
+      }
+    };
+
+    schematicNodes.forEach((node, index) => {
+      node.addEventListener("click", () => {
+        setSchematicStep(index);
+        syncSchematicTimer();
+      });
+    });
+    schematic.addEventListener("mouseenter", () => { schematicHover = true; syncSchematicTimer(); });
+    schematic.addEventListener("mouseleave", () => { schematicHover = false; syncSchematicTimer(); });
+
+    setSchematicStep(0);
+    syncSchematicTimer();
   }
 
   // Interactive 6-feature homepage showcase slider (rendered in the active site language).
