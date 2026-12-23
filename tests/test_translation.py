@@ -291,6 +291,64 @@ class GeminiModelFallbackTests(unittest.TestCase):
             bad_client.rewrite(["OK"], system_instruction="system", task="task")
         self.assertEqual(invalid_calls, ["gemini-4-hydrogen"])
 
+    def test_overload_timeout_empty_and_rpm_switch_without_hanging(self) -> None:
+        rpm_msg = "requests per minute limit. retryDelay: 5s"
+        for scenario, exc_factory in (
+            ("503", lambda: FakeGeminiClientError(503, "UNAVAILABLE: high demand")),
+            ("504", lambda: FakeGeminiClientError(504, "DEADLINE_EXCEEDED")),
+            ("timeout", lambda: TimeoutError("request timed out")),
+            ("empty", None),
+            ("rpm", lambda msg=rpm_msg: FakeGeminiClientError(429, msg)),
+        ):
+            with self.subTest(scenario=scenario):
+                calls: list[str] = []
+
+                class ResilientModels:
+                    def generate_content(self, _calls=calls, _exc=exc_factory, **kwargs):
+                        _calls.append(kwargs["model"])
+                        if kwargs["model"] == "gemini-3.5-flash-lite":
+                            if _exc is None:
+                                return SimpleNamespace(text=None)
+                            raise _exc()
+                        return SimpleNamespace(
+                            text='{"segments": [{"id": "segment-00000", "text": "OK"}]}'
+                        )
+
+                client = GeminiStructuredClient(
+                    api_key="key",
+                    model="gemini-3.5-flash-lite",
+                    fallback_models=("gemini-3.1-flash-lite",),
+                )
+                client._types = SimpleNamespace(GenerateContentConfig=lambda **config: None)
+                client._client = SimpleNamespace(models=ResilientModels())
+                result = client.rewrite(["OK"], system_instruction="system", task="task")
+                self.assertEqual(result, ["OK"])
+                self.assertEqual(calls, ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"])
+
+    def test_ensure_client_disables_hidden_sdk_retries(self) -> None:
+        captured: dict[str, object] = {}
+
+        class FakeGenAI:
+            @staticmethod
+            def Client(**kwargs):
+                captured.update(kwargs)
+                return object()
+
+        fake_types = SimpleNamespace(
+            HttpRetryOptions=lambda **kwargs: SimpleNamespace(**kwargs),
+            HttpOptions=lambda **kwargs: SimpleNamespace(**kwargs),
+        )
+        FakeGenAI.types = fake_types
+        client = GeminiStructuredClient(api_key="key", model="gemini-3.5-flash-lite")
+        fake_modules = {
+            "google": SimpleNamespace(genai=FakeGenAI),
+            "google.genai": FakeGenAI,
+            "google.genai.types": fake_types,
+        }
+        with mock.patch.dict("sys.modules", fake_modules):
+            client._ensure_client()
+        self.assertEqual(captured["http_options"].retry_options.attempts, 1)
+
 
 class TranslationTests(unittest.TestCase):
     def test_only_selected_provider_is_called(self) -> None:

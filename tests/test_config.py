@@ -24,18 +24,20 @@ class AppConfigTests(unittest.TestCase):
         config = AppConfig()
         self.assertIs(config.validated(), config)
 
-    def test_defaults_use_hydrogen_with_tiered_flash_fallbacks(self) -> None:
+    def test_defaults_use_flash_lite_with_tiered_fallbacks(self) -> None:
         config = AppConfig()
-        self.assertEqual(config.gemini_model, "gemini-4-hydrogen")
+        self.assertEqual(config.gemini_model, "gemini-3.5-flash-lite")
         self.assertEqual(
             config.gemini_fallback_models,
-            ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"),
+            ("gemini-3.1-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"),
         )
         self.assertEqual(config.gemini_request_pause_seconds, 6.0)
 
     def test_fallback_models_are_normalised(self) -> None:
-        config = AppConfig(gemini_fallback_models=(" gemini-3.5-flash-lite ", "", "x"))
-        self.assertEqual(config.gemini_fallback_models, ("gemini-3.5-flash-lite", "x"))
+        config = AppConfig(
+            gemini_fallback_models=(" gemini-3.1-flash-lite ", "", "gemini-3.5-flash-lite", "x")
+        )
+        self.assertEqual(config.gemini_fallback_models, ("gemini-3.1-flash-lite", "x"))
 
     def test_deepl_requires_key(self) -> None:
         with self.assertRaisesRegex(ConfigurationError, "DEEPL_API_KEY"):

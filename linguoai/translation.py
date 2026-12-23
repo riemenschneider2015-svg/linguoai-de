@@ -161,6 +161,30 @@ def _gemini_model_unavailable(error: BaseException, *, api_key: str = "") -> str
     return None
 
 
+def _gemini_transient_issue(error: BaseException, *, api_key: str = "") -> str | None:
+    """Erkennt 503/504-Überlastung und Timeouts für sofortigen Modellwechsel."""
+    status = getattr(error, "code", None) or getattr(error, "status_code", None)
+    lowered = redact_secrets(error, api_key).casefold()
+    type_name = type(error).__name__.casefold()
+    if any(marker in lowered for marker in _GEMINI_INVALID_KEY_MARKERS):
+        return None
+    if (
+        status == 503
+        or "unavailable" in lowered
+        or "high demand" in lowered
+        or "overloaded" in lowered
+    ):
+        return "Modell vorübergehend überlastet (HTTP 503)"
+    if (
+        status in {408, 504}
+        or "deadline_exceeded" in lowered
+        or "timeout" in type_name
+        or "timed out" in lowered
+    ):
+        return "Zeitüberschreitung beim Modell (HTTP 504)"
+    return None
+
+
 class GeminiRateLimitError(TranslationError):
     """Gemini hat ein Kontingent überschritten (HTTP 429)."""
 
@@ -594,22 +618,31 @@ class GeminiStructuredClient:
                         contents=prompt,
                         config=config,
                     )
+                    response_text = getattr(response, "text", None)
+                    if not response_text:
+                        if self._switch_model(reason="leere Modellantwort"):
+                            continue
+                        raise TranslationError("Gemini lieferte keine Textantwort.")
                     break
                 except Exception as exc:
                     unavailable = _gemini_model_unavailable(exc, api_key=self.api_key)
                     if unavailable is not None and self._switch_model(reason=unavailable):
                         continue
                     rate_limit = _gemini_rate_limit(exc, api_key=self.api_key)
-                    if rate_limit is None:
-                        raise
-                    if rate_limit.daily and self._switch_model(reason="Tageskontingent erschöpft"):
+                    if rate_limit is not None:
+                        if rate_limit.daily and self._switch_model(
+                            reason="Tageskontingent erschöpft"
+                        ):
+                            continue
+                        if not rate_limit.daily:
+                            self._slow_down()
+                            if self._switch_model(reason="Anfragelimit erreicht (HTTP 429)"):
+                                continue
+                        raise rate_limit from exc
+                    transient = _gemini_transient_issue(exc, api_key=self.api_key)
+                    if transient is not None and self._switch_model(reason=transient):
                         continue
-                    if not rate_limit.daily:
-                        self._slow_down()
-                    raise rate_limit from exc
-        response_text = getattr(response, "text", None)
-        if not response_text:
-            raise TranslationError("Gemini lieferte keine Textantwort.")
+                    raise
         try:
             payload = json.loads(response_text)
         except (json.JSONDecodeError, TypeError) as exc:
@@ -776,12 +809,18 @@ class GeminiStructuredClient:
                 "google-genai fehlt. Installiere Gemini-Support mit 'pip install -e \".[gemini]\"'."
             ) from exc
         self._types = types
+        http_kwargs: dict[str, Any] = {
+            "api_version": "v1",
+            "timeout": max(1, int(self.request_timeout * 1_000)),
+        }
+        # LinguoAI steuert Backoff, Abbruch und Modellwechsel selbst; versteckte SDK-Retries
+        # würden sonst pro 429/503/504 bis zu 5x intern blockieren.
+        retry_options_cls = getattr(types, "HttpRetryOptions", None)
+        if retry_options_cls is not None:
+            http_kwargs["retry_options"] = retry_options_cls(attempts=1)
         self._client = genai.Client(
             api_key=self.api_key,
-            http_options=types.HttpOptions(
-                api_version="v1",
-                timeout=max(1, int(self.request_timeout * 1_000)),
-            ),
+            http_options=types.HttpOptions(**http_kwargs),
         )
 
 

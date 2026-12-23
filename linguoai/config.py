@@ -14,11 +14,11 @@ from .errors import ConfigurationError
 VIDEO_EXTENSIONS = frozenset({".mp4", ".mkv", ".mov", ".avi", ".webm", ".m4v"})
 OUTPUT_EXTENSIONS = frozenset({".mp4", ".mkv", ".mov"})
 TRANSLATION_SERVICES = ("google", "deepl", "gemini", "nllb")
-DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_GEMINI_FALLBACK_MODELS = (
+    "gemini-3.1-flash-lite",
+    "gemini-4-hydrogen",
     "gemini-3.8-flash",
-    "gemini-3.6-flash",
-    "gemini-3.5-flash-lite",
 )
 DEFAULT_GEMINI_FALLBACK_MODEL = ",".join(DEFAULT_GEMINI_FALLBACK_MODELS)
 TTS_ENGINES = ("edge", "gtts", "piper", "chatterbox")

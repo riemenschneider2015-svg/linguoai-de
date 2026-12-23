@@ -621,7 +621,7 @@
       node.querySelectorAll?.("[data-reveal]").forEach((child) => child.classList.add("is-visible"));
     };
     const revealNearViewport = () => {
-      const cutoff = window.innerHeight * 1.15;
+      const cutoff = window.innerHeight * 1.4;
       revealTargets.forEach((node) => {
         if (node.classList.contains("is-visible")) return;
         if (node.getBoundingClientRect().top <= cutoff) {
@@ -638,7 +638,7 @@
           entry.target.classList.add("is-visible");
           observer.unobserve(entry.target);
         });
-      }, { rootMargin: "0px 0px 140px 0px", threshold: 0.01 });
+      }, { rootMargin: "0px 0px 320px 0px", threshold: 0.01 });
       revealTargets.forEach((node) => revealObserver.observe(node));
       revealNearViewport();
       if (window.location.hash.length > 1) {
