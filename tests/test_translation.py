@@ -397,6 +397,30 @@ class GeminiModelFallbackTests(unittest.TestCase):
         # Wechsel zu frischen Fallback-Modellen darf den globalen Takt nicht verlangsamen.
         self.assertEqual(translation_module._gemini_shared_interval, 0.0)
 
+    def test_gemini_uses_large_batches_and_caps_multibatch_context(self) -> None:
+        self.assertEqual(translation_module._gemini_api_version("gemma-4-26b-a4b-it"), "v1beta")
+        adapter = ContextAwareFakeAdapter("gemini", prefix="UK: ")
+        manager = TranslationManager(
+            AppConfig(
+                translation_service="gemini",
+                gemini_api_key="test-key",
+                request_retries=1,
+            ),
+            adapters={"gemini": adapter},
+        )
+        segments = [
+            Segment(float(i), float(i + 1), f"Line {i:03d} " + ("w" * 260)) for i in range(95)
+        ]
+        manager.translate_segments(
+            segments,
+            source_language="de",
+            cancel_event=threading.Event(),
+        )
+        # 95 Zeilen passen in 2 Gemini-Batches (statt 5) mit gekürztem Mehrfachkontext.
+        self.assertEqual(adapter.calls, 2)
+        assert adapter.context is not None
+        self.assertLessEqual(len(adapter.context), 24_000)
+
 
 class TranslationTests(unittest.TestCase):
     def test_only_selected_provider_is_called(self) -> None:

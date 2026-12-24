@@ -966,6 +966,9 @@ _UKRAINIAN: dict[str, str] = {
     "DeepL-Key anlegen": "Створити ключ DeepL",
     "Gemini-Key anlegen": "Створити ключ Gemini",
     "Schlüssel anzeigen": "Показати ключі",
+    "Bei Ausfall Google Translate nutzen": (
+        "У разі збою використовувати Google Translate"
+    ),
     "Ich habe die Erlaubnis, diese Stimme zu verwenden.": (
         "Я маю дозвіл використовувати цей голос."
     ),

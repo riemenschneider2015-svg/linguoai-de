@@ -29,7 +29,12 @@ class AppConfigTests(unittest.TestCase):
         self.assertEqual(config.gemini_model, "gemini-3.5-flash-lite")
         self.assertEqual(
             config.gemini_fallback_models,
-            ("gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-4-hydrogen"),
+            (
+                "gemini-3.1-flash-lite",
+                "gemini-3.1-flash-lite-preview",
+                "gemini-3-flash-preview",
+                "gemini-4-hydrogen",
+            ),
         )
         self.assertEqual(config.gemini_request_pause_seconds, 1.0)
 

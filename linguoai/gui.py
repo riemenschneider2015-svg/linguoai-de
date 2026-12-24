@@ -291,6 +291,9 @@ class LinguoAIApp:
         self.request_timeout = tk.DoubleVar(value=60.0)
         self.request_retries = tk.IntVar(value=4)
         self.optimize = tk.BooleanVar(value=False)
+        self.fallback_to_google = tk.BooleanVar(
+            value=bool(stored_settings.get("fallback_to_google", False))
+        )
         self.study_summary = tk.BooleanVar(value=bool(stored_settings.get("study_summary", False)))
         stored_summary_mode = (
             str(stored_settings.get("study_summary_mode") or "graphics").strip().lower()
@@ -1328,7 +1331,7 @@ class LinguoAIApp:
             credentials,
             "Gemini-Fallback-Modelle (Komma)",
             self.gemini_fallbacks,
-            row=3,
+            row=4,
             column=1,
         )
         show_keys = ttk.Checkbutton(
@@ -1339,8 +1342,15 @@ class LinguoAIApp:
             bootstyle="round-toggle",
         )
         show_keys.grid(row=2, column=0, rowspan=2, sticky="w", pady=(18, 0))
+        fallback_google = ttk.Checkbutton(
+            credentials,
+            text="Bei Ausfall Google Translate nutzen",
+            variable=self.fallback_to_google,
+            bootstyle="round-toggle",
+        )
+        fallback_google.grid(row=4, column=0, rowspan=2, sticky="w", pady=(18, 0))
         links = ttk.Frame(credentials)
-        links.grid(row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        links.grid(row=6, column=0, columnspan=2, sticky="w", pady=(8, 0))
         ttk.Button(
             links,
             text="DeepL-Key anlegen",
@@ -1358,6 +1368,7 @@ class LinguoAIApp:
         self._register(self.gemini_entry, "normal", provider="gemini")
         self._register(gemini_model, "normal", provider="gemini")
         self._register(gemini_fallbacks, "normal", provider="gemini")
+        self._register(fallback_google, "normal")
         self._register(show_keys, "normal")
 
         limits = ttk.Labelframe(tab, text="Audio und Netzwerk", padding=12)
@@ -2043,6 +2054,9 @@ class LinguoAIApp:
             subtitle_path=self._source_subtitle(),
             source_language=source_code,
             translation_service=service_code,
+            fallback_services=(
+                ("google",) if self.fallback_to_google.get() and service_code != "google" else ()
+            ),
             whisper_model=WHISPER_DISPLAY.get(
                 self.whisper_model.get(), self.whisper_model.get().strip()
             ),
@@ -2786,6 +2800,7 @@ class LinguoAIApp:
                 "asr_engine": ASR_ENGINE_DISPLAY.get(self.asr_engine.get(), "whisper"),
                 "study_summary": bool(self.study_summary.get()),
                 "study_summary_mode": self.study_summary_mode.get(),
+                "fallback_to_google": bool(self.fallback_to_google.get()),
                 "parakeet_model_directory": self.parakeet_model_directory.get().strip(),
                 "parakeet_profile": PARAKEET_PROFILE_DISPLAY.get(
                     self.parakeet_profile.get(), "multilingual-v3"

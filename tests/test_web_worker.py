@@ -632,6 +632,7 @@ def test_worker_gemini_configuration_uses_its_own_environment(monkeypatch):
     assert config.gemini_model == "gemini-3.5-flash-lite"
     assert config.gemini_fallback_models == (
         "gemini-3.1-flash-lite",
+        "gemini-3.1-flash-lite-preview",
         "gemini-3-flash-preview",
         "gemini-4-hydrogen",
     )

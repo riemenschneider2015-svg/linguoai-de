@@ -1593,6 +1593,17 @@ DESKTOP_TRANSLATIONS: dict[str, dict[str, str]] = {
         "pl": "Wyniki pojawią się tutaj po zakończeniu pracy.",
         "nl": "Na voltooiing verschijnen hier de resultaten.",
     },
+    "Bei Ausfall Google Translate nutzen": {
+        "en": "Use Google Translate on failure",
+        "ru": "Использовать Google Translate при сбое",
+        "tr": "Hata durumunda Google Translate kullan",
+        "es": "Usar Google Translate si falla",
+        "it": "Usa Google Translate in caso di errore",
+        "fr": "Utiliser Google Translate en cas d’échec",
+        "pt": "Usar Google Translate se falhar",
+        "pl": "Użyj Google Translate w razie awarii",
+        "nl": "Google Translate gebruiken bij storing",
+    },
 }
 
 DESKTOP_LOCALES: tuple[str, ...] = ("en", "ru", "tr", "es", "it", "fr", "pt", "pl", "nl")

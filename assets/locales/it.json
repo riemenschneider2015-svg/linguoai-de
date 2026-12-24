@@ -236,7 +236,7 @@
     "Geht Upload und Download direkt im Browser?": "Posso caricare e scaricare direttamente nel browser?",
     "Gemini": "Gemini",
     "Gemini meldet Fehler 504": "Gemini mostra l’errore 504",
-    "Gemini startet schnell und zuverlässig mit gemini-3.5-flash-lite und wechselt bei Überlastung, Timeout oder ausgeschöpftem Tageskontingent direkt weiter auf gemini-3.1-flash-lite, gemini-3-flash-preview und gemini-4-hydrogen.": "Gemini parte veloce e affidabile con gemini-3.5-flash-lite e passa direttamente a gemini-3.1-flash-lite, gemini-3-flash-preview e gemini-4-hydrogen in caso di sovraccarico, timeout o limite di quota.",
+    "Gemini startet schnell und zuverlässig mit gemini-3.5-flash-lite und wechselt bei Überlastung, Timeout oder ausgeschöpftem Tageskontingent direkt weiter auf gemini-3.1-flash-lite, gemini-3.1-flash-lite-preview, gemini-3-flash-preview und gemini-4-hydrogen.": "Gemini parte veloce e affidabile con gemini-3.5-flash-lite e passa direttamente a gemini-3.1-flash-lite, gemini-3.1-flash-lite-preview, gemini-3-flash-preview e gemini-4-hydrogen in caso di sovraccarico, timeout o limite di quota.",
     "Gemini · DeepL · Chatterbox": "Gemini · DeepL · Chatterbox",
     "Geschützte Gradio-Weboberfläche mit zufälligem Passwort pro Sitzung.": "Interfaccia web Gradio protetta con password casuale per sessione.",
     "GitHub": "GitHub",

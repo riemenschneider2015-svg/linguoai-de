@@ -680,7 +680,7 @@ $env:DEEPL_API_KEY = "dein-key"
 python -m linguoai -i quelle.mp4 -o ziel.mp4 -l de -s deepl
 ```
 
-Gemini startet schnell mit `gemini-3.5-flash-lite`. Bei Überlastung (503/504), leeren Antworten oder ausgeschöpftem Tageskontingent wechselt der Client direkt ohne Wartezeit weiter auf `gemini-3.1-flash-lite`, `gemini-3-flash-preview` und `gemini-4-hydrogen`. Kurzfristige Ratenlimits berücksichtigt er über Googles Wartezeit
+Gemini startet schnell mit `gemini-3.5-flash-lite`. Bei Überlastung (503/504), leeren Antworten oder ausgeschöpftem Tageskontingent wechselt der Client direkt ohne Wartezeit weiter auf `gemini-3.1-flash-lite`, `gemini-3.1-flash-lite-preview`, `gemini-3-flash-preview` und `gemini-4-hydrogen` (mit größeren 80er-Batches gegen schnellen Kontingentverbrauch). Kurzfristige Ratenlimits berücksichtigt er über Googles Wartezeit
 und einen gemeinsamen Anfragetakt für Übersetzung, Korrektur und Timing. Der Mindestabstand
 beträgt anfangs eine Sekunde (bei Fallbacks maximal 15 s pro Modell-Timeout). Du kannst das Startmodell über `--gemini-model` oder
 `LINGUOAI_GEMINI_MODEL` wählen. Für die Modellreihenfolge gibt es `--gemini-fallback-model`

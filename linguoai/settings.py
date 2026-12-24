@@ -12,6 +12,7 @@ from typing import Any
 
 _STORED_FIELDS = {
     "check_updates_on_start",
+    "fallback_to_google",
     "skipped_update",
     "asr_engine",
     "parakeet_model_directory",
