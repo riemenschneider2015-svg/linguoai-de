@@ -515,6 +515,13 @@ namespace LinguoAISetupApp
             );
             RunProcess(
                 venvPython,
+                "-m pip install --upgrade \"google-genai>=2,<3\"",
+                installDir,
+                "Gemini SDK aktualisieren",
+                true
+            );
+            RunProcess(
+                venvPython,
                 "-m pip install -e \".[" + extraSpec + "]\"",
                 installDir,
                 "Abhängigkeiten installieren"
@@ -535,6 +542,7 @@ namespace LinguoAISetupApp
 
             // Schritt 5: FFmpeg-Zugriff sicherstellen, .env schreiben, Verknüpfungen & Deinstallation
             _report(88, "Schritt 5/6: Verknüpfungen & Konfiguration einrichten …", "Richte FFmpeg, .env und Verknüpfungen ein …");
+            ClearPendingUpdates(venvDir);
             EnsureFfmpegInVenv(ffmpegDir, Path.Combine(venvDir, "Scripts"));
             MergeEnvFile(Path.Combine(installDir, ".env"), cfg.GeminiApiKey, cfg.DeepLApiKey);
             if (cfg.RegisterUninstaller)
@@ -549,7 +557,7 @@ namespace LinguoAISetupApp
             _report(95, "Schritt 6/6: Installation prüfen …", "Prüfe Import von LinguoAI " + Program.AppVersion);
             string verify = ProbePythonPath(
                 venvPython,
-                "-c \"import linguoai, sys; from linguoai.study_summary import FACT_SUMMARY_SYSTEM_PROMPT; assert linguoai.__version__ == '" + Program.AppVersion + "'; print(sys.executable)\""
+                "-c \"import linguoai, sys; from linguoai.config import AppConfig; from linguoai.study_summary import FACT_SUMMARY_SYSTEM_PROMPT; c = AppConfig(); assert linguoai.__version__ == '" + Program.AppVersion + "'; assert c.gemini_model == 'gemini-3.5-flash-lite'; assert 'gemini-2.5-flash-lite' in c.gemini_fallback_models; print(sys.executable)\""
             );
             if (string.IsNullOrEmpty(verify))
             {
@@ -653,6 +661,15 @@ namespace LinguoAISetupApp
                 }
             }
             throw new InvalidOperationException("FFmpeg / ffprobe konnten nicht automatisch installiert werden.");
+        }
+
+        private static void ClearPendingUpdates(string venvDir)
+        {
+            string updateDir = Path.Combine(venvDir, "linguoai-updates");
+            if (Directory.Exists(updateDir))
+            {
+                try { Directory.Delete(updateDir, true); } catch { }
+            }
         }
 
         private static void EnsureFfmpegInVenv(string ffmpegDir, string venvScripts)
@@ -1098,7 +1115,7 @@ namespace LinguoAISetupApp
                 "Installationsordner",
                 "Wählen …",
                 "Komponenten & KI-Funktionen",
-                "Basis-Desktop + Video-Dubbing + Lernzusammenfassung (PDF & Grafik)",
+                "Basis-Desktop + Video-Dubbing + Fast Gemini + Lernhilfe (PDF/Grafik)",
                 "Whisper (Offline-Spracherkennung für Videos ohne Untertitel)",
                 "Parakeet (Schnelle Offline-CPU-Spracherkennung)",
                 "Parakeet v3 Sprachmodell (~670 MB) gleich vorladen",
@@ -1137,7 +1154,7 @@ namespace LinguoAISetupApp
                 "Installation folder",
                 "Browse…",
                 "Components & AI Modules",
-                "Core Desktop + Video Dubbing + Study Summary (PDF & Graphics)",
+                "Core Desktop + Video Dubbing + Fast Gemini + Study Summary (PDF/Graphics)",
                 "Whisper (Offline speech recognition for videos without subtitles)",
                 "Parakeet (Fast offline CPU speech recognition)",
                 "Pre-download Parakeet v3 model (~670 MB)",

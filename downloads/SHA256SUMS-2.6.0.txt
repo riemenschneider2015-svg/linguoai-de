@@ -1,0 +1,4 @@
+d9eacdf6925b823410a81817250eead216ae1b32ddf54b6f8e88ca3f95fee218  LinguoAI-2.6.0-source.zip
+fc191d14666ce357e5402df4ccbfcd046931718745b70a26b93cdd34a978a9a5  linguoai-2.6.0-py3-none-any.whl
+c1abf90d519fa253d427d1c8b62b0b731be37ba82b112ceb2ed286bfcacdcc17  LinguoAI_Colab.ipynb
+bd8f83799f3db5ca8231ddecf68513053ce3fa160aaf974143c538d085828d74  LinguoAI-Setup-2.6.0.exe

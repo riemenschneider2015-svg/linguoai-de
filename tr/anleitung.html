@@ -118,7 +118,7 @@
 <h1>LinguoAI'yi bilgisayarına <span class="web3-gradient-text">hemen kur.</span></h1>
 <p>Burada nereye tıklayacağını, ne yazacağını ve ne zaman işinin bittiğini görebilirsin. 1. adımdan başla. Ek seçenekler sayfanın en altında.</p>
 <div class="guide-actions">
-<a class="button" download="" href="/downloads/LinguoAI-Setup-2.5.0.exe">Windows Setup 2.5.0 (.exe) <span aria-hidden="true">↓</span></a>
+<a class="button" download="" href="/downloads/LinguoAI-Setup-2.6.0.exe">Windows Setup 2.6.0 (.exe) <span aria-hidden="true">↓</span></a>
 <a class="button button-secondary" href="#desktop">1. adımdan başla <span aria-hidden="true">→</span></a>
 <a class="text-link" href="/tr/colab.html">Colab kılavuzunu açın <span aria-hidden="true">→</span></a>
 </div>
@@ -141,8 +141,8 @@
 <div class="setup-profi-box web3-glow-surface">
 <p class="section-kicker">Önerilen · Windows Kurulum Sihirbazı (11 Dil)</p>
 <h3>Windows Kurulum Yükleyicisi (Tam Otomatik)</h3>
-<p>Terminal gerekmez: çok dilli kurulum sihirbazı (.exe) sistem dilinizi otomatik algılar; Python 3.11, FFmpeg, LinguoAI 2.5.0 (SHA-256 doğrulamalı), isteğe bağlı yapay zeka modüllerini (Whisper, Parakeet, NLLB, NVIDIA CUDA), kısayolları ve çok dilli masaüstü arayüzünü tam otomatik kurar.</p>
-<p><a class="button" download="" href="/downloads/LinguoAI-Setup-2.5.0.exe">Windows Setup 2.5.0 İndir (.exe) ↓</a></p>
+<p>Terminal gerekmez: çok dilli kurulum sihirbazı (.exe) sistem dilinizi otomatik algılar; Python 3.11, FFmpeg, LinguoAI 2.6.0 (SHA-256 doğrulamalı), isteğe bağlı yapay zeka modüllerini (Whisper, Parakeet, NLLB, NVIDIA CUDA), kısayolları ve çok dilli masaüstü arayüzünü tam otomatik kurar.</p>
+<p><a class="button" download="" href="/downloads/LinguoAI-Setup-2.6.0.exe">Windows Setup 2.6.0 İndir (.exe) ↓</a></p>
 </div>
 <details class="guide-detail">
 <summary>Linux ve ileri düzey kullanıcılar için alternatif: 3 adımda manuel kurulum (Kaynak ZIP ve PowerShell)</summary>
@@ -150,7 +150,7 @@
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
 <h3>LinguoAI’ı indir ve dosyalarını ayıkla</h3>
-<p><a class="button" download="" href="/downloads/LinguoAI-2.5.0-source.zip">LinguoAI 2.5.0 indir ↓</a></p>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.6.0-source.zip">LinguoAI 2.6.0 indir ↓</a></p>
 <p>ZIP dosyasını indir. İndirilenler klasöründe dosyaya sağ tıkla ve «Tümünü ayıkla» seçeneğini seç. Ardından ayıklanan klasörü aç.</p>
 <p class="step-result">Doğru klasördeysen <code>pyproject.toml</code> dosyasını ve <code>linguoai</code> klasörünü görürsün.</p>
 </div></li>
@@ -380,8 +380,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <summary>Python-Wheel</summary>
 <div>
 <p>Mevcut bir Python ortamı için tamamlanmış paket; FFmpeg hala gereklidir.</p>
-<p><a class="text-link" download="" href="/downloads/linguoai-2.5.0-py3-none-any.whl">Yük Wheel ↓</a></p>
-<pre><code>python -m pip install ".\linguoai-2.5.0-py3-none-any.whl[desktop]"
+<p><a class="text-link" download="" href="/downloads/linguoai-2.6.0-py3-none-any.whl">Yük Wheel ↓</a></p>
+<pre><code>python -m pip install ".\linguoai-2.6.0-py3-none-any.whl[desktop]"
 python -m linguoai</code></pre>
 </div>
 </details>
@@ -474,7 +474,7 @@ python -m linguoai</code></pre>
 <div>
 <ul>
 <li>NLLB-200 yerel, anahtarsız Google Translate, DeepL-SDK veya Gemini.</li>
-<li>Gemini, gemini-3.5-flash-lite ile hızlı ve kararlı başlar; aşırı yük, zaman aşımı veya kota sınırında doğrudan gemini-3.1-flash-lite, gemini-3.1-flash-lite-preview, gemini-3-flash-preview ve gemini-4-hydrogen modellerine geçer.</li>
+<li>Gemini, gemini-3.5-flash-lite ile hızlı başlar; kotayı korumak için 80 segmentlik büyük gruplar kullanır ve sorunsuz biçimde gemini-3.1-flash-lite, gemini-3.1-flash-lite-preview, gemini-3-flash-preview, gemini-3.6-flash, gemini-4-hydrogen ile yüksek limitli eski modellere (gemini-2.5-flash-lite, gemini-2.5-flash) ve isteğe bağlı Google Çeviri yedeğine geçer.</li>
 <li>Yalnızca açık seçimden sonra isteğe bağlı geri dönüş - aksi takdirde yalnızca bir sağlayıcıyla iletişime geçilecektir.</li>
 <li>URL'ler, e-posta adresleri, para birimleri, birimler ve yüzdeler çeviri sırasında korunur.</li>
 <li>Aynı metin bölümleri için zaman aşımları, sınırlı tekrarlar ve önbellek.</li>

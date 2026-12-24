@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing Git tag (e.g. v2.5.0)"
+        description: "Existing Git tag (e.g. v2.6.0)"
         required: true
         type: string
 

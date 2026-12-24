@@ -33,7 +33,10 @@ class AppConfigTests(unittest.TestCase):
                 "gemini-3.1-flash-lite",
                 "gemini-3.1-flash-lite-preview",
                 "gemini-3-flash-preview",
+                "gemini-3.6-flash",
                 "gemini-4-hydrogen",
+                "gemini-2.5-flash-lite",
+                "gemini-2.5-flash",
             ),
         )
         self.assertEqual(config.gemini_request_pause_seconds, 1.0)

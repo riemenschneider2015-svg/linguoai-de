@@ -389,8 +389,8 @@ class GeminiModelFallbackTests(unittest.TestCase):
         self.assertEqual(
             calls,
             [
-                ("gemini-3.5-flash-lite", "v1", 15_000),
-                ("gemini-3.1-flash-lite", "v1", 15_000),
+                ("gemini-3.5-flash-lite", "v1", 22_000),
+                ("gemini-3.1-flash-lite", "v1", 22_000),
                 ("gemini-3-flash-preview", "v1beta", 60_000),
             ],
         )
@@ -399,6 +399,7 @@ class GeminiModelFallbackTests(unittest.TestCase):
 
     def test_gemini_uses_large_batches_and_caps_multibatch_context(self) -> None:
         self.assertEqual(translation_module._gemini_api_version("gemma-4-26b-a4b-it"), "v1beta")
+        self.assertEqual(translation_module._gemini_api_version("gemini-2.5-flash-lite"), "v1")
         adapter = ContextAwareFakeAdapter("gemini", prefix="UK: ")
         manager = TranslationManager(
             AppConfig(

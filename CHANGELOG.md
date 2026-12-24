@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## 2.6.0
+
+- **Schnelleres Gemini & geschützte Kontingente**: Standardmodell `gemini-3.5-flash-lite` mit reduzierter Anfragepause (`1,0 s`), `22 s` Fallback-Timeout und deaktivierten versteckten SDK-Wiederholungen (`HttpRetryOptions(attempts=1)`), damit Ausweichmodelle ohne Warte-Hänger greifen.
+- **Erweiterte Fallback-Kette inklusive älterer High-Limit-Modelle**: Automatischer Wechsel über `gemini-3.1-flash-lite`, `gemini-3.1-flash-lite-preview` (`v1beta`), `gemini-3-flash-preview` (`v1beta`), `gemini-3.6-flash`, `gemini-4-hydrogen`, `gemini-2.5-flash-lite` und `gemini-2.5-flash` bei Limits (`429`), Überlastung (`503`/`504`), leeren Antworten oder nicht freigeschalteten Modellen (`403`/`404`).
+- **Bis zu 4× weniger API-Requests**: Gemini verarbeitet bis zu `80` Segmente / `16.000` Zeichen pro Batch und kappt mitgesendeten Mehrfach-Kontext auf `24.000` Zeichen.
+- **Desktop Google-Fallback**: Neuer Schalter *„Bei Ausfall Google Translate nutzen“* (in allen 11 Offline-UI-Sprachen, dauerhaft gespeichert) übernimmt nahtlos, falls alle Gemini-Kontingente erschöpft sind.
+- **Website & Profi-Setup aktualisiert**: WebP-/Font-Preload-Optimierung auf `linguoai.de` sowie **Windows Profi-Setup `2.6.0` (`LinguoAI-Setup-2.6.0.exe`)** mit sauberem Bestands-Upgrade (Update-Cache-Bereinigung, `google-genai`-Aktualisierung und erweitertem Selbsttest).
+
 ## 2.5.0
 
 - Optionale **Fakten-Lernzusammenfassung als PDF**: Desktop-App, CLI (`--study-summary`), Google Colab und Video Studio bieten einen eigenen Haken zum Erzeugen einer kompakten Lernhilfe aus den wichtigsten Fakten, Zahlen, Definitionen und Kernregeln des Videos.

@@ -118,7 +118,7 @@
 <h1>Configura LinguoAI <span class="web3-gradient-text">sul tuo PC.</span></h1>
 <p>Qui trovi dove fare clic, cosa scrivere e come capire quando hai finito. Inizia dal passaggio 1. Trovi altre opzioni in fondo alla pagina.</p>
 <div class="guide-actions">
-<a class="button" download="" href="/downloads/LinguoAI-Setup-2.5.0.exe">Setup Windows 2.5.0 (.exe) <span aria-hidden="true">↓</span></a>
+<a class="button" download="" href="/downloads/LinguoAI-Setup-2.6.0.exe">Setup Windows 2.6.0 (.exe) <span aria-hidden="true">↓</span></a>
 <a class="button button-secondary" href="#desktop">Inizia dal passaggio 1 <span aria-hidden="true">→</span></a>
 <a class="text-link" href="/it/colab.html">Aprire il manuale Colab <span aria-hidden="true">→</span></a>
 </div>
@@ -141,8 +141,8 @@
 <div class="setup-profi-box web3-glow-surface">
 <p class="section-kicker">Consigliato · Procedura guidata Windows (11 lingue)</p>
 <h3>Installer Setup Windows (completamente automatico)</h3>
-<p>Nessun terminale necessario: la procedura guidata multilingua (.exe) rileva la lingua del sistema, scarica e installa Python 3.11, FFmpeg, LinguoAI 2.5.0 (verificato SHA-256), moduli IA opzionali (Whisper, Parakeet, NLLB, NVIDIA CUDA), collegamenti e interfaccia multilingua in automatico.</p>
-<p><a class="button" download="" href="/downloads/LinguoAI-Setup-2.5.0.exe">Scarica Setup Windows 2.5.0 (.exe) ↓</a></p>
+<p>Nessun terminale necessario: la procedura guidata multilingua (.exe) rileva la lingua del sistema, scarica e installa Python 3.11, FFmpeg, LinguoAI 2.6.0 (verificato SHA-256), moduli IA opzionali (Whisper, Parakeet, NLLB, NVIDIA CUDA), collegamenti e interfaccia multilingua in automatico.</p>
+<p><a class="button" download="" href="/downloads/LinguoAI-Setup-2.6.0.exe">Scarica Setup Windows 2.6.0 (.exe) ↓</a></p>
 </div>
 <details class="guide-detail">
 <summary>Alternativa per Linux e utenti esperti: installazione manuale in 3 passaggi (ZIP sorgente e PowerShell)</summary>
@@ -150,7 +150,7 @@
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
 <h3>Scaricare ed estrarre LinguoAI</h3>
-<p><a class="button" download="" href="/downloads/LinguoAI-2.5.0-source.zip">Scarica LinguoAI 2.5.0 ↓</a></p>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.6.0-source.zip">Scarica LinguoAI 2.6.0 ↓</a></p>
 <p>Scarica il file ZIP. Nella cartella dei download, fai clic sul file con il tasto destro e scegli «Estrai tutto». Poi apri la cartella estratta.</p>
 <p class="step-result">Sei nella cartella giusta se vedi il file <code>pyproject.toml</code> e la cartella <code>linguoai</code> in quella cartella.</p>
 </div></li>
@@ -380,8 +380,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <summary>Python-Wheel</summary>
 <div>
 <p>Il pacchetto finito per un ambiente Python esistente; FFmpeg è ancora necessario.</p>
-<p><a class="text-link" download="" href="/downloads/linguoai-2.5.0-py3-none-any.whl">Carica Wheel ↓</a></p>
-<pre><code>python -m pip install ".\linguoai-2.5.0-py3-none-any.whl[desktop]"
+<p><a class="text-link" download="" href="/downloads/linguoai-2.6.0-py3-none-any.whl">Carica Wheel ↓</a></p>
+<pre><code>python -m pip install ".\linguoai-2.6.0-py3-none-any.whl[desktop]"
 python -m linguoai</code></pre>
 </div>
 </details>
@@ -474,7 +474,7 @@ python -m linguoai</code></pre>
 <div>
 <ul>
 <li>NLLB-200 locale, Google Translate senza chiave, DeepL-SDK o Gemini.</li>
-<li>Gemini parte veloce e affidabile con gemini-3.5-flash-lite e passa direttamente a gemini-3.1-flash-lite, gemini-3.1-flash-lite-preview, gemini-3-flash-preview e gemini-4-hydrogen in caso di sovraccarico, timeout o limite di quota.</li>
+<li>Gemini parte veloce con gemini-3.5-flash-lite, usa batch ampi da 80 segmenti per risparmiare quota e passa senza interruzioni a gemini-3.1-flash-lite, gemini-3.1-flash-lite-preview, gemini-3-flash-preview, gemini-3.6-flash, gemini-4-hydrogen e ai modelli precedenti con limiti più ampi (gemini-2.5-flash-lite, gemini-2.5-flash), fino al fallback opzionale su Google Traduttore.</li>
 <li>Fallback opzionale solo dopo selezione esplicita, altrimenti verrà contattato solo un fornitore.</li>
 <li>URL, indirizzi e-mail, valute, unità e percentuali sono protetti durante la traduzione.</li>
 <li>Timeout, ripetizioni limitate e cache per sezioni di testo identiche.</li>

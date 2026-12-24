@@ -9,10 +9,10 @@ Repository: [riemenschneider2015-svg/linguoai-de](https://github.com/riemenschne
 Direkte Einstiege:
 
 - [Projektwebsite mit Download und Anleitung](https://linguoai.de/)
-- [Windows Profi-Setup 2.5.0 (.exe, vollautomatisch)](https://linguoai.de/downloads/LinguoAI-Setup-2.5.0.exe)
+- [Windows Profi-Setup 2.6.0 (.exe, vollautomatisch)](https://linguoai.de/downloads/LinguoAI-Setup-2.6.0.exe)
 - [Google-Colab-Anleitung öffnen](https://linguoai.de/colab.html)
-- [Quellcode-ZIP 2.5.0 herunterladen](https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip)
-- [Änderungen in Version 2.5.0](CHANGELOG.md)
+- [Quellcode-ZIP 2.6.0 herunterladen](https://linguoai.de/downloads/LinguoAI-2.6.0-source.zip)
+- [Änderungen in Version 2.6.0](CHANGELOG.md)
 
 ## Desktop aktualisieren
 
@@ -38,7 +38,7 @@ Kommandozeile, Studio und Colab werden durch Desktop-Updates nicht verändert.
 
 ## Video mit vorhandenen Untertiteln übersetzen
 
-LinguoAI 2.5.0 übernimmt Text und Zeitmarken aus einer SRT-Datei. Für diesen Weg brauchst du
+LinguoAI 2.6.0 übernimmt Text und Zeitmarken aus einer SRT-Datei. Für diesen Weg brauchst du
 Python, FFmpeg und den gewählten Übersetzungs- und Stimmdienst. Whisper und Parakeet sind optional.
 
 ```powershell
@@ -608,7 +608,7 @@ Das Notebook liegt außerdem unter
    eintragen, den Auftrag starten und die Ergebnisdateien herunterladen oder nach Drive kopieren.
 
 Alternativ kann in der Startzelle `PROJECT_SOURCE = "upload_zip"` gewählt und das
-[Quellcode-ZIP](https://linguoai.de/downloads/LinguoAI-2.5.0-source.zip) ungeöffnet
+[Quellcode-ZIP](https://linguoai.de/downloads/LinguoAI-2.6.0-source.zip) ungeöffnet
 hochgeladen werden. Eine eigene installierbare Git-Quelle kann über `PROJECT_SOURCE = "git"`
 und `GIT_URL` verwendet werden. Beide Wege sind für eigene oder zuvor geänderte Projektfassungen
 nützlich.
@@ -680,9 +680,9 @@ $env:DEEPL_API_KEY = "dein-key"
 python -m linguoai -i quelle.mp4 -o ziel.mp4 -l de -s deepl
 ```
 
-Gemini startet schnell mit `gemini-3.5-flash-lite`. Bei Überlastung (503/504), leeren Antworten oder ausgeschöpftem Tageskontingent wechselt der Client direkt ohne Wartezeit weiter auf `gemini-3.1-flash-lite`, `gemini-3.1-flash-lite-preview`, `gemini-3-flash-preview` und `gemini-4-hydrogen` (mit größeren 80er-Batches gegen schnellen Kontingentverbrauch). Kurzfristige Ratenlimits berücksichtigt er über Googles Wartezeit
+Gemini startet schnell mit `gemini-3.5-flash-lite`. Bei Überlastung (503/504), leeren Antworten oder ausgeschöpftem Tageskontingent wechselt der Client direkt ohne Wartezeit weiter über `gemini-3.1-flash-lite`, `gemini-3.1-flash-lite-preview`, `gemini-3-flash-preview`, `gemini-3.6-flash` und `gemini-4-hydrogen` bis hin zu den älteren Modellen `gemini-2.5-flash-lite` und `gemini-2.5-flash` (mit größeren 80er-Batches und optionalem Google-Translate-Fallback auf dem Desktop). Kurzfristige Ratenlimits berücksichtigt er über Googles Wartezeit
 und einen gemeinsamen Anfragetakt für Übersetzung, Korrektur und Timing. Der Mindestabstand
-beträgt anfangs eine Sekunde (bei Fallbacks maximal 15 s pro Modell-Timeout). Du kannst das Startmodell über `--gemini-model` oder
+beträgt anfangs eine Sekunde (bei Fallbacks maximal 22 s pro Modell-Timeout). Du kannst das Startmodell über `--gemini-model` oder
 `LINGUOAI_GEMINI_MODEL` wählen. Für die Modellreihenfolge gibt es `--gemini-fallback-model`
 (mehrfach nutzbar) und `LINGUOAI_GEMINI_FALLBACK_MODELS` (kommagetrennt).
 Die Desktop-App bietet dafür eigene Felder.

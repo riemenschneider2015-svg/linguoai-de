@@ -118,7 +118,7 @@
 <h1>Set up LinguoAI <span class="web3-gradient-text">on your PC.</span></h1>
 <p>Here you can see what to click, what to type and how to know when you are done. Start with step 1. More options are at the bottom.</p>
 <div class="guide-actions">
-<a class="button" download="" href="/downloads/LinguoAI-Setup-2.5.0.exe">Windows Setup 2.5.0 (.exe) <span aria-hidden="true">↓</span></a>
+<a class="button" download="" href="/downloads/LinguoAI-Setup-2.6.0.exe">Windows Setup 2.6.0 (.exe) <span aria-hidden="true">↓</span></a>
 <a class="button button-secondary" href="#desktop">Start with step 1 <span aria-hidden="true">→</span></a>
 <a class="text-link" href="/en/colab.html">Open Colab manual <span aria-hidden="true">→</span></a>
 </div>
@@ -141,8 +141,8 @@
 <div class="setup-profi-box web3-glow-surface">
 <p class="section-kicker">Recommended · Native Windows Setup Wizard (11 Languages)</p>
 <h3>Windows Setup Installer (Fully Automatic)</h3>
-<p>No terminal required: the multilingual setup wizard (.exe) detects your OS language automatically, downloads and installs Python 3.11, FFmpeg, LinguoAI 2.5.0 (SHA-256 verified), optional AI modules (Whisper, Parakeet, NLLB, NVIDIA CUDA), shortcuts, and the multilingual desktop UI completely automatically.</p>
-<p><a class="button" download="" href="/downloads/LinguoAI-Setup-2.5.0.exe">Download Windows Setup 2.5.0 (.exe) ↓</a></p>
+<p>No terminal required: the multilingual setup wizard (.exe) detects your OS language automatically, downloads and installs Python 3.11, FFmpeg, LinguoAI 2.6.0 (SHA-256 verified), optional AI modules (Whisper, Parakeet, NLLB, NVIDIA CUDA), shortcuts, and the multilingual desktop UI completely automatically.</p>
+<p><a class="button" download="" href="/downloads/LinguoAI-Setup-2.6.0.exe">Download Windows Setup 2.6.0 (.exe) ↓</a></p>
 </div>
 <details class="guide-detail">
 <summary>Alternative for Linux &amp; advanced users: Manual 3-step setup (Source ZIP &amp; PowerShell)</summary>
@@ -150,7 +150,7 @@
 <ol class="beginner-steps install-steps">
 <li><div class="step-card-header"><span class="step-pill">01</span></div><div>
 <h3>Download and unzip LinguoAI</h3>
-<p><a class="button" download="" href="/downloads/LinguoAI-2.5.0-source.zip">Download LinguoAI 2.5.0 ↓</a></p>
+<p><a class="button" download="" href="/downloads/LinguoAI-2.6.0-source.zip">Download LinguoAI 2.6.0 ↓</a></p>
 <p>Download the ZIP file. Right-click it in your Downloads folder and choose “Extract All”. Then open the extracted folder.</p>
 <p class="step-result">You are in the right place if you can see the file <code>pyproject.toml</code> and the folder <code>linguoai</code> .</p>
 </div></li>
@@ -380,8 +380,8 @@ New-Item -ItemType Directory -Force ".\Stimmen"
 <summary>Python-Wheel</summary>
 <div>
 <p>The finished package for an existing Python environment; FFmpeg is still required.</p>
-<p><a class="text-link" download="" href="/downloads/linguoai-2.5.0-py3-none-any.whl">Load Wheel ↓</a></p>
-<pre><code>python -m pip install ".\linguoai-2.5.0-py3-none-any.whl[desktop]"
+<p><a class="text-link" download="" href="/downloads/linguoai-2.6.0-py3-none-any.whl">Load Wheel ↓</a></p>
+<pre><code>python -m pip install ".\linguoai-2.6.0-py3-none-any.whl[desktop]"
 python -m linguoai</code></pre>
 </div>
 </details>
@@ -474,7 +474,7 @@ python -m linguoai</code></pre>
 <div>
 <ul>
 <li>NLLB-200 local, Google Translate without key, DeepL-SDK or Gemini.</li>
-<li>Gemini starts fast and reliably with gemini-3.5-flash-lite and switches directly through gemini-3.1-flash-lite, gemini-3.1-flash-lite-preview, gemini-3-flash-preview, and gemini-4-hydrogen on overload, timeout, or quota limits.</li>
+<li>Gemini starts fast with gemini-3.5-flash-lite, uses large 80-segment batches to save quota, and falls back smoothly across gemini-3.1-flash-lite, gemini-3.1-flash-lite-preview, gemini-3-flash-preview, gemini-3.6-flash, gemini-4-hydrogen, and older high-limit models (gemini-2.5-flash-lite, gemini-2.5-flash) plus optional Google Translate.</li>
 <li>Optional fallback only after explicit selection - otherwise only one provider will be contacted.</li>
 <li>URLs, email addresses, currencies, units and percentages are protected during translation.</li>
 <li>Timeouts, limited repeats and cache for identical text sections.</li>
