@@ -21,6 +21,7 @@ from ttkbootstrap.scrolled import ScrolledFrame
 from . import __version__
 from .config import (
     CHATTERBOX_LANGUAGES,
+    DEFAULT_GEMINI_REQUEST_PAUSE_SECONDS,
     LANGUAGES,
     VIDEO_EXTENSIONS,
     AppConfig,
@@ -303,7 +304,7 @@ class LinguoAIApp:
         self.gemini_key = tk.StringVar(value=gemini_api_key_from_env(os.environ))
         self.gemini_model = tk.StringVar(value=gemini_model_from_env())
         self.gemini_fallbacks = tk.StringVar(value=", ".join(gemini_fallback_models_from_env()))
-        self.gemini_pause = tk.DoubleVar(value=6.0)
+        self.gemini_pause = tk.DoubleVar(value=DEFAULT_GEMINI_REQUEST_PAUSE_SECONDS)
         self.deepl_key = tk.StringVar(value=os.environ.get("DEEPL_API_KEY", ""))
         self.session_log = SessionLog(
             title=(

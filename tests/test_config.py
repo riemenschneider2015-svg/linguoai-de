@@ -29,9 +29,9 @@ class AppConfigTests(unittest.TestCase):
         self.assertEqual(config.gemini_model, "gemini-3.5-flash-lite")
         self.assertEqual(
             config.gemini_fallback_models,
-            ("gemini-3.1-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"),
+            ("gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-4-hydrogen"),
         )
-        self.assertEqual(config.gemini_request_pause_seconds, 6.0)
+        self.assertEqual(config.gemini_request_pause_seconds, 1.0)
 
     def test_fallback_models_are_normalised(self) -> None:
         config = AppConfig(

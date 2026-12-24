@@ -349,6 +349,54 @@ class GeminiModelFallbackTests(unittest.TestCase):
             client._ensure_client()
         self.assertEqual(captured["http_options"].retry_options.attempts, 1)
 
+    def test_fallback_uses_fast_timeout_v1beta_routing_and_no_shared_slowdown(self) -> None:
+        calls: list[tuple[str, str | None, int | None]] = []
+
+        class RoutingModels:
+            def generate_content(self, **kwargs):
+                opts = getattr(kwargs["config"], "http_options", None)
+                calls.append(
+                    (
+                        kwargs["model"],
+                        getattr(opts, "api_version", None),
+                        getattr(opts, "timeout", None),
+                    )
+                )
+                if kwargs["model"] == "gemini-3.5-flash-lite":
+                    raise FakeGeminiClientError(429, "requests per minute limit exceeded")
+                if kwargs["model"] == "gemini-3.1-flash-lite":
+                    raise FakeGeminiClientError(503, "UNAVAILABLE: high demand")
+                return SimpleNamespace(
+                    text='{"segments": [{"id": "segment-00000", "text": "OK"}]}'
+                )
+
+        client = GeminiStructuredClient(
+            api_key="key",
+            model="gemini-3.5-flash-lite",
+            fallback_models=("gemini-3.1-flash-lite", "gemini-3-flash-preview"),
+            request_timeout=60.0,
+            minimum_interval_seconds=1.0,
+        )
+        client._types = SimpleNamespace(
+            GenerateContentConfig=lambda **kwargs: SimpleNamespace(**kwargs),
+            HttpOptions=lambda **kwargs: SimpleNamespace(**kwargs),
+            HttpRetryOptions=lambda **kwargs: SimpleNamespace(**kwargs),
+        )
+        client._client = SimpleNamespace(models=RoutingModels())
+
+        result = client.rewrite(["OK"], system_instruction="system", task="task")
+        self.assertEqual(result, ["OK"])
+        self.assertEqual(
+            calls,
+            [
+                ("gemini-3.5-flash-lite", "v1", 15_000),
+                ("gemini-3.1-flash-lite", "v1", 15_000),
+                ("gemini-3-flash-preview", "v1beta", 60_000),
+            ],
+        )
+        # Wechsel zu frischen Fallback-Modellen darf den globalen Takt nicht verlangsamen.
+        self.assertEqual(translation_module._gemini_shared_interval, 0.0)
+
 
 class TranslationTests(unittest.TestCase):
     def test_only_selected_provider_is_called(self) -> None:

@@ -24,6 +24,7 @@ from urllib.request import ProxyHandler, build_opener
 
 from .config import (
     ASR_ENGINES,
+    DEFAULT_GEMINI_REQUEST_PAUSE_SECONDS,
     LANGUAGES,
     PARAKEET_PROFILES,
     TTS_DEVICES,
@@ -200,7 +201,7 @@ def process_colab_job(
     fallback_to_google: bool = True,
     request_retries: int = 4,
     request_retry_base_seconds: float = 2.0,
-    gemini_request_pause_seconds: float = 6.0,
+    gemini_request_pause_seconds: float = DEFAULT_GEMINI_REQUEST_PAUSE_SECONDS,
     study_summary: bool = False,
     study_summary_mode: str = "graphics",
     progress_callback: Callable[[float, str], None] | None = None,
@@ -531,7 +532,7 @@ def process_colab_batch(
     fallback_to_google: bool = True,
     request_retries: int = 4,
     request_retry_base_seconds: float = 2.0,
-    gemini_request_pause_seconds: float = 6.0,
+    gemini_request_pause_seconds: float = DEFAULT_GEMINI_REQUEST_PAUSE_SECONDS,
     continue_after_error: bool = True,
     study_summary: bool = False,
     study_summary_mode: str = "graphics",
@@ -921,7 +922,7 @@ def build_demo(
                 gemini_request_pause_seconds = gr.Slider(
                     0.0,
                     20.0,
-                    value=6.0,
+                    value=DEFAULT_GEMINI_REQUEST_PAUSE_SECONDS,
                     step=0.5,
                     label="Mindestpause zwischen Gemini-Anfragen",
                 )

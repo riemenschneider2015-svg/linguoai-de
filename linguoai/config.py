@@ -17,10 +17,11 @@ TRANSLATION_SERVICES = ("google", "deepl", "gemini", "nllb")
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_GEMINI_FALLBACK_MODELS = (
     "gemini-3.1-flash-lite",
+    "gemini-3-flash-preview",
     "gemini-4-hydrogen",
-    "gemini-3.8-flash",
 )
 DEFAULT_GEMINI_FALLBACK_MODEL = ",".join(DEFAULT_GEMINI_FALLBACK_MODELS)
+DEFAULT_GEMINI_REQUEST_PAUSE_SECONDS = 1.0
 TTS_ENGINES = ("edge", "gtts", "piper", "chatterbox")
 TTS_DEVICES = ("auto", "cpu", "cuda")
 ASR_ENGINES = ("whisper", "parakeet")
@@ -226,7 +227,7 @@ class AppConfig:
     request_retries: int = 4
     request_retry_base_seconds: float = 2.0
     request_retry_max_seconds: float = 30.0
-    gemini_request_pause_seconds: float = 6.0
+    gemini_request_pause_seconds: float = DEFAULT_GEMINI_REQUEST_PAUSE_SECONDS
     overwrite: bool = False
     temp_directory: Path | None = None
     subtitle_path: Path | None = None

@@ -113,9 +113,10 @@ class GoogleBatchFormatError(TranslationError):
     """A successful response lost cue boundaries; only then retry individual cues."""
 
 
-_GEMINI_MINIMUM_RETRY_SECONDS = 5.0
-_GEMINI_MAXIMUM_RETRY_SECONDS = 90.0
-_GEMINI_MAXIMUM_INTERVAL_SECONDS = 30.0
+_GEMINI_MINIMUM_RETRY_SECONDS = 2.0
+_GEMINI_MAXIMUM_RETRY_SECONDS = 45.0
+_GEMINI_MAXIMUM_INTERVAL_SECONDS = 15.0
+_GEMINI_FALLBACK_ATTEMPT_TIMEOUT_SECONDS = 15.0
 
 # Gemini limits gelten pro Projekt, nicht pro Client. Übersetzung, Optimierung und
 # Timing-Kürzung teilen sich daher einen gemeinsamen Anfragetakt.
@@ -159,6 +160,18 @@ def _gemini_model_unavailable(error: BaseException, *, api_key: str = "") -> str
     ):
         return "Modell im aktuellen Tarif nicht freigeschaltet"
     return None
+
+
+def _gemini_api_version(model: str) -> str:
+    """Preview- und Alias-Modelle wie gemini-3-flash-preview liegen auf v1beta."""
+    lowered = model.strip().casefold()
+    if (
+        "-preview" in lowered
+        or lowered.endswith("-latest")
+        or lowered.startswith(("gemini-flash-", "gemini-pro-"))
+    ):
+        return "v1beta"
+    return "v1"
 
 
 def _gemini_transient_issue(error: BaseException, *, api_key: str = "") -> str | None:
@@ -254,7 +267,7 @@ def _gemini_rate_limit(error: BaseException, *, api_key: str = "") -> GeminiRate
     else:
         retry_after = max(
             _GEMINI_MINIMUM_RETRY_SECONDS,
-            min(_GEMINI_MAXIMUM_RETRY_SECONDS, delay or 20.0),
+            min(_GEMINI_MAXIMUM_RETRY_SECONDS, delay or 6.0),
         )
     return GeminiRateLimitError(daily=daily, retry_after_seconds=retry_after, detail=text)
 
@@ -589,6 +602,49 @@ class GeminiStructuredClient:
         self._types: Any | None = None
         self._request_lock = threading.Lock()
 
+    def _has_unused_fallback(self) -> bool:
+        with _gemini_pacing_lock:
+            return any(
+                candidate and candidate != self.model and candidate not in self._exhausted_models
+                for candidate in self._fallback_models
+            )
+
+    def _effective_timeout_ms(self) -> int:
+        timeout_seconds = self.request_timeout
+        if self._has_unused_fallback() and timeout_seconds >= 10.0:
+            timeout_seconds = min(
+                timeout_seconds,
+                max(10.0, _GEMINI_FALLBACK_ATTEMPT_TIMEOUT_SECONDS),
+            )
+        return max(1, int(timeout_seconds * 1_000))
+
+    def _build_request_config(
+        self,
+        *,
+        system_instruction: str,
+        schema: dict[str, Any],
+        temperature: float,
+        max_output_tokens: int,
+    ) -> Any:
+        config_kwargs: dict[str, Any] = {
+            "system_instruction": system_instruction,
+            "temperature": temperature,
+            "max_output_tokens": max_output_tokens,
+            "response_mime_type": "application/json",
+            "response_json_schema": schema,
+        }
+        http_options_cls = getattr(self._types, "HttpOptions", None)
+        if http_options_cls is not None:
+            http_kwargs: dict[str, Any] = {
+                "api_version": _gemini_api_version(self.model),
+                "timeout": self._effective_timeout_ms(),
+            }
+            retry_options_cls = getattr(self._types, "HttpRetryOptions", None)
+            if retry_options_cls is not None:
+                http_kwargs["retry_options"] = retry_options_cls(attempts=1)
+            config_kwargs["http_options"] = http_options_cls(**http_kwargs)
+        return self._types.GenerateContentConfig(**config_kwargs)
+
     def generate_json(
         self,
         *,
@@ -601,17 +657,19 @@ class GeminiStructuredClient:
     ) -> dict[str, Any]:
         """Sendet einen strukturierten JSON-Prompt mit gemeinsamem Takt und Modell-Fallback."""
         self._ensure_client()
-        config = self._types.GenerateContentConfig(
-            system_instruction=system_instruction,
-            temperature=temperature,
-            max_output_tokens=max_output_tokens,
-            response_mime_type="application/json",
-            response_json_schema=schema,
-        )
         with self._request_lock:
+            wait_for_slot = True
             while True:
                 self._advance_past_exhausted()
-                self._wait_for_request_slot(cancel_event)
+                if wait_for_slot:
+                    self._wait_for_request_slot(cancel_event)
+                wait_for_slot = True
+                config = self._build_request_config(
+                    system_instruction=system_instruction,
+                    schema=schema,
+                    temperature=temperature,
+                    max_output_tokens=max_output_tokens,
+                )
                 try:
                     response = self._client.models.generate_content(
                         model=self.model,
@@ -621,26 +679,31 @@ class GeminiStructuredClient:
                     response_text = getattr(response, "text", None)
                     if not response_text:
                         if self._switch_model(reason="leere Modellantwort"):
+                            wait_for_slot = False
                             continue
                         raise TranslationError("Gemini lieferte keine Textantwort.")
                     break
                 except Exception as exc:
                     unavailable = _gemini_model_unavailable(exc, api_key=self.api_key)
                     if unavailable is not None and self._switch_model(reason=unavailable):
+                        wait_for_slot = False
                         continue
                     rate_limit = _gemini_rate_limit(exc, api_key=self.api_key)
                     if rate_limit is not None:
                         if rate_limit.daily and self._switch_model(
                             reason="Tageskontingent erschöpft"
                         ):
+                            wait_for_slot = False
                             continue
                         if not rate_limit.daily:
-                            self._slow_down()
                             if self._switch_model(reason="Anfragelimit erreicht (HTTP 429)"):
+                                wait_for_slot = False
                                 continue
+                            self._slow_down()
                         raise rate_limit from exc
                     transient = _gemini_transient_issue(exc, api_key=self.api_key)
                     if transient is not None and self._switch_model(reason=transient):
+                        wait_for_slot = False
                         continue
                     raise
         try:

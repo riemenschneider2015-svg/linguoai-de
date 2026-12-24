@@ -236,7 +236,7 @@
     "Geht Upload und Download direkt im Browser?": "Doğrudan tarayıcıda yükleme ve indirme mümkün mü?",
     "Gemini": "Gemini",
     "Gemini meldet Fehler 504": "Gemini 504 hatası veriyor",
-    "Gemini startet schnell und zuverlässig mit gemini-3.5-flash-lite und wechselt bei Überlastung, Timeout oder ausgeschöpftem Tageskontingent direkt weiter auf gemini-3.1-flash-lite, gemini-4-hydrogen und gemini-3.8-flash.": "Gemini, gemini-3.5-flash-lite ile hızlı ve kararlı başlar; aşırı yük, zaman aşımı veya kota sınırında doğrudan gemini-3.1-flash-lite, gemini-4-hydrogen ve gemini-3.8-flash modellerine geçer.",
+    "Gemini startet schnell und zuverlässig mit gemini-3.5-flash-lite und wechselt bei Überlastung, Timeout oder ausgeschöpftem Tageskontingent direkt weiter auf gemini-3.1-flash-lite, gemini-3-flash-preview und gemini-4-hydrogen.": "Gemini, gemini-3.5-flash-lite ile hızlı ve kararlı başlar; aşırı yük, zaman aşımı veya kota sınırında doğrudan gemini-3.1-flash-lite, gemini-3-flash-preview ve gemini-4-hydrogen modellerine geçer.",
     "Gemini · DeepL · Chatterbox": "Gemini · DeepL · Chatterbox",
     "Geschützte Gradio-Weboberfläche mit zufälligem Passwort pro Sitzung.": "Oturum başına rastgele parolayla korumalı Gradio web arayüzü.",
     "GitHub": "GitHub",
